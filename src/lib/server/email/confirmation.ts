@@ -34,7 +34,7 @@ export function renderLocalConfirmation(input: {
     <h1 style="color:#33563a;font-size:26px">${heading}</h1><p>${escapeHtml(greeting)}</p>
     <p><strong>${labels[0]}:</strong> ${escapeHtml(when)}<br><strong>${labels[1]}:</strong> ${escapeHtml(where)}</p>
     ${chef.map(line => `<p>${escapeHtml(line)}</p>`).join('')}
-    <p><a href="${escapeHtml(url)}" style="display:inline-block;background:#33563a;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:bold">${button}</a></p>
+    <p><a href="${escapeHtml(url)}" style="color:#33563a;text-decoration:underline;font-weight:bold">${button}</a></p>
     <p>${hint}</p><p>${signOff}<br>Tilburg Goes Vegan</p><p style="font-size:13px;color:#5e6353">${local}</p>
   </div></body></html>`;
   return { subject, body, html };
