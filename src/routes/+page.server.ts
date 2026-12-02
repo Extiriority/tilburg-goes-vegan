@@ -37,7 +37,7 @@ export const load = async ({ platform, locals }: Parameters<PageServerLoad>[0]) 
       occurrenceKey: row.occurrence_key, slug: row.slug, startsAt: row.starts_at, endsAt: row.ends_at,
       registrationOpensAt:opensAt, id:row.id, canRegister:now>=opensAt && ready && row.status==='scheduled' && now<row.registration_cutoff,
       registrationCutoff: row.registration_cutoff,
-      venue: row.venue, address: row.address, mapsUrl: row.address === confirmedSite.address ? confirmedSite.mapsUrl : `https://www.openstreetmap.org/search?query=${encodeURIComponent(row.address)}`,
+      venue: row.venue, address: row.address, mapsUrl: row.address === confirmedSite.address ? confirmedSite.mapsUrl : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(row.address)}`,
       availability: availability({ registrationOpensAt:opensAt, status: row.status, registrationCutoff: row.registration_cutoff, capacity: row.capacity }, row.confirmed, now)
     };
   }));

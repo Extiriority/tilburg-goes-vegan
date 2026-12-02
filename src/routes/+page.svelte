@@ -154,7 +154,7 @@
           <span>
             <strong>{first.venue}</strong>
             <span>{first.address}</span>
-            <span>{locale === 'nl' ? 'Opent OpenStreetMap voor de route ↗' : 'Opens OpenStreetMap for directions ↗'}</span>
+            <span>{locale === 'nl' ? 'Opent Google Maps voor de route ↗' : 'Opens Google Maps for directions ↗'}</span>
           </span>
         </a>
       </aside>

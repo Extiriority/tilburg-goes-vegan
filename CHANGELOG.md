@@ -1,5 +1,7 @@
 # Changelog
 
+- Restored click-to-load Google Maps, clarified dinner at 19:00 with optional earlier cooking/socializing in both languages, and added gentle scroll-driven desktop/mobile plant motion with reduced-motion support.
+
 - Replaced the old local-test privacy notice with bilingual operational information using the confirmed Tilburg Goes Vegan name/contact, retention, providers, consent and privacy-request details; final organizer review precedes public cutover.
 
 - Added gated production registration/admin, atomic public-write limits, one-time organizer password resets, private scheduled retention/recurrence/wait-list/reminder processing, live EU SMTP notification rendering and failure review, isolated production bootstrap, and a private daily backup workflow. Domain cutover and live validation remain pending.

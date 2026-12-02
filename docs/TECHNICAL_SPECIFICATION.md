@@ -2,6 +2,8 @@
 
 Version 1.0 | 14 October 2026
 
+2 December 2026 homepage amendment: use click-to-load Google Maps and Google Maps directions. Dinner at 19:00 is the main arrival option; cooking from 17:00 and chat/games from 18:00 are optional alternatives. Hero plants respond smoothly to desktop scrolling and sway continuously on mobile while visible, respecting reduced-motion preferences.
+
 Private management deadline amendment: participants can edit or cancel before the scheduled dinner start. Their private link remains available for viewing until dinner ends. The earlier Saturday confirmation deadline still applies.
 
 Gathering horizon amendment: maintain six upcoming fortnightly occurrences for planning. The homepage and its registration picker receive only the next four, with the existing next-two registration opening rules. Dates beyond the public horizon are labelled admin-only in the organizer picker. Local operations replenish the horizon without replacing edits or cancellations; production scheduling remains pending.

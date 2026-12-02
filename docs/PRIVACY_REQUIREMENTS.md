@@ -22,7 +22,7 @@ Personal-data deletion must account for email copies, backups, logs and the sepa
 
 ## Operational checks
 
-The homepage location card contacts OpenStreetMap only after the visitor clicks “Show map”. Before that click it renders a local decorative placeholder with no OpenStreetMap resources or preconnect. The address and external directions link remain available independently. Include this optional third-party map in the bilingual privacy notice before launch.
+The homepage location card contacts Google Maps only after the visitor clicks “Show map”. Before that click it renders a local decorative placeholder with no Google Maps resources or preconnect. The address and external directions link remain available independently. The bilingual privacy notice explains this optional third-party map, IP sharing and possible Google cookies.
 
 - Review privacy notice in English and Dutch before publication.
 - Validate lawful basis and consent UX with the organizers.
