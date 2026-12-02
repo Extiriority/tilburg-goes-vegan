@@ -18,4 +18,8 @@ it('renders a localized, escaped confirmation with the same private link in both
   expect(staging.html).toContain('href="' + stagingUrl + '"');
   expect(staging.body).toContain('Manage my registration: ' + stagingUrl);
   expect(staging.body).toContain('Cloudflare Access');
+  const chef=renderLocalConfirmation({...input,role:'chef'});
+  expect(chef.body).toContain('We vergoeden de volledige kosten.');
+  expect(chef.html).toContain('welke ingrediënten we al hebben');
+  expect(mail.body).not.toContain('boodschappen');
 });

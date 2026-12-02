@@ -1,5 +1,7 @@
 # Changelog
 
+- Clarified Main Chef grocery shopping and full reimbursement on the homepage and in bilingual confirmation emails, including organizer contact before shopping to coordinate dishes, budget and existing ingredients.
+
 - Simplified public registration to four visible fields with expandable guests/allergies/comments, consent inside the allergy section, a separate reminder-only option and a shorter privacy footer. Collapsing sections preserves entered values.
 
 - Replaced the venue card's leading diagonal arrow with a matching SVG map icon, retaining the external-link arrow in its directions text.
