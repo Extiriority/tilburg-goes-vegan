@@ -95,14 +95,29 @@ const count = async (table: string) =>
   (await db.prepare(`SELECT count(*) AS n FROM ${table}`).first<{ n: number }>())!.n;
 const pantryValue=(overrides:Record<string,unknown>={})=>pantryInput.parse({id:'pantry-cumin',version:0,nameEn:'Ground cumin',nameNl:'Gemalen komijn',category:'spices',quantity:'12.125',unit:'g',...overrides});
 
-it('starts pantry staples uncounted and distinguishes exact zero from unknown stock',async()=>{
-  expect(await db.prepare('SELECT quantity_milli FROM pantry_items WHERE id=?').bind('pantry-cumin').first()).toEqual({quantity_milli:null});
+it('imports pantry stock and distinguishes exact zero from unknown stock',async()=>{
+  expect(await count('pantry_items')).toBe(74);
+  expect(await db.prepare("SELECT quantity_milli,unit,notes FROM pantry_items WHERE id='pantry-baking-powder'").first()).toEqual({quantity_milli:60000,unit:'g',notes:'4 × 15 g'});
+  expect(await db.prepare("SELECT quantity_milli,unit FROM pantry_items WHERE id='pantry-garlic'").first()).toEqual({quantity_milli:500,unit:'bulbs'});
+  expect(await db.prepare('SELECT quantity_milli FROM pantry_items WHERE id=?').bind('pantry-cumin').first()).toEqual({quantity_milli:10000});
   await savePantryItem(db,pantryValue());
   expect(await db.prepare('SELECT quantity_milli,unit FROM pantry_items WHERE id=?').bind('pantry-cumin').first()).toEqual({quantity_milli:12125,unit:'g'});
   await savePantryItem(db,pantryValue({version:1,quantity:'0'}));
   expect((await db.prepare('SELECT id FROM pantry_items WHERE quantity_milli=0').all()).results).toEqual([{id:'pantry-cumin'}]);
   await savePantryItem(db,pantryValue({version:2,quantity:''}));
   expect((await db.prepare('SELECT id FROM pantry_items WHERE quantity_milli=0').all()).results).toEqual([]);
+});
+
+it('preserves organizer edits and custom entries during the stock import',async()=>{
+  await db.prepare('DROP TABLE pantry_items').run();
+  const apply=async(file:string)=>db.batch(readFileSync(file,'utf8').split('--> statement-breakpoint').map(s=>s.trim()).filter(Boolean).map(s=>db.prepare(s)));
+  await apply('drizzle/0023_misty_doctor_faustus.sql');
+  await db.prepare("UPDATE pantry_items SET quantity_milli=1234,version=1 WHERE id='pantry-cumin'").run();
+  await db.prepare("INSERT INTO pantry_items(id,name_en,name_nl,category,quantity_milli,unit,updated_at) VALUES ('custom','Custom','Eigen','spices',0,'g',1)").run();
+  await apply('drizzle/0024_dashing_luminals.sql');
+  expect(await db.prepare("SELECT quantity_milli,version FROM pantry_items WHERE id='pantry-cumin'").first()).toEqual({quantity_milli:1234,version:1});
+  expect(await db.prepare("SELECT quantity_milli FROM pantry_items WHERE id='custom'").first()).toEqual({quantity_milli:0});
+  expect(await count('pantry_items')).toBe(75);
 });
 
 it('rejects stale pantry writes, negative quantities and duplicate ingredient names',async()=>{
@@ -118,7 +133,7 @@ it('requires organizer authentication for pantry reads and writes',async()=>{
   const event={locals:{admin:null},platform:{env:{DB:db}},url:new URL('http://localhost/admin/pantry')} as any;
   await expect(pantryLoad(event)).rejects.toThrow();
   await expect(pantryActions.save(event)).rejects.toThrow();
-  expect((await db.prepare('SELECT quantity_milli FROM pantry_items WHERE id=?').bind('pantry-cumin').first())).toEqual({quantity_milli:null});
+  expect((await db.prepare('SELECT quantity_milli FROM pantry_items WHERE id=?').bind('pantry-cumin').first())).toEqual({quantity_milli:10000});
 });
 const eventInput = () =>
   eventEdit.parse({

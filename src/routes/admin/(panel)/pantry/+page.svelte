@@ -65,6 +65,7 @@
           <label class="full">{nl?'Categorie':'Category'}<select name="category" value={data.selected?.category??'spices'}>{#each pantryCategories as category}<option value={category}>{pantryCategoryLabels[category][$locale]}</option>{/each}</select></label>
           <label>{nl?'Resterend':'Remaining'}<input name="quantity" type="number" min="0" max="1000000" step="0.001" inputmode="decimal" value={data.selected?.quantity_milli==null?'':data.selected.quantity_milli/1000}/></label>
           <label>{nl?'Eenheid':'Unit'}<select name="unit" value={data.selected?.unit??'g'}>{#each pantryUnits as unit}<option value={unit}>{pantryUnitLabels[unit][$locale]}</option>{/each}</select></label>
+          <label class="full">{nl?'Verpakking / opmerking (optioneel)':'Packaging / note (optional)'}<input name="notes" maxlength="100" placeholder="4 × 15 g" value={data.selected?.notes??''}/></label>
           <p class="small muted full">{nl?'0 = op. Leeg = nog niet geteld.':'0 = empty. Blank = not counted yet.'}</p>
           <button class="button full" disabled={saving}>{saving?(nl?'Opslaan…':'Saving…'):(nl?'Opslaan':'Save')}</button>
         </form>

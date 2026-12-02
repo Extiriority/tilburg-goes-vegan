@@ -76,3 +76,5 @@ Migration 0013_naive_vapor adds role (legacy default guest), chef_cost_cents, ch
 Migration 0020 adds announcements.sort_order (non-null integer, default 0), preserving the publication order of existing announcements.
 
 Migration 0021 adds seo_metadata (page+locale primary key and editable description) and nullable recipes.meta_description. Existing recipes fall back to their description.
+
+Pantry stock import (2 December 2026): 74 supplied items, four inventory sections, tbsp/cubes/bulbs alongside existing units, and optional packaging notes (up to 100 characters), included in the WhatsApp copy. Migration preserves edited or counted entries and custom items.
