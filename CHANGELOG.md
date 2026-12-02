@@ -1,5 +1,7 @@
 # Changelog
 
+- Added adjustable servings to public recipes with a saved portion count. Ingredient amounts scale from original values, including fractions/ranges and package counts; package sizes stay fixed and ambiguous quantities are flagged. Original instruction prose, timings, temperatures, per-serving nutrition and SEO data remain unchanged.
+
 - Show a single labelled management link in HTML participant emails, without the long visible private URL or a duplicate button. Plain-text emails retain the full URL; NL/EN and test emails use the same link style.
 
 - Connected Matomo site 2 at stats.noregt.com for opt-in public page statistics, including client navigation. No remote tracking JavaScript, cookies, visitor IDs, form data, queries, referrers, admin/private pages or staging tracking. Visitors can decline/withdraw, and DNT/GPC are respected.
