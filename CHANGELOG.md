@@ -1,5 +1,7 @@
 # Changelog
 
+- Grouped privacy subheadings visually with their following paragraphs using larger section gaps and tighter heading-to-body spacing.
+
 - Restored click-to-load Google Maps, clarified dinner at 19:00 with optional earlier cooking/socializing in both languages, and added gentle scroll-driven desktop/mobile plant motion with reduced-motion support.
 
 - Replaced the old local-test privacy notice with bilingual operational information using the confirmed Tilburg Goes Vegan name/contact, retention, providers, consent and privacy-request details; final organizer review precedes public cutover.
