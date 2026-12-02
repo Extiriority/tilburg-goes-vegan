@@ -22,10 +22,12 @@ beforeEach(async () => {
   for (const file of readdirSync('drizzle').filter(file=>file.endsWith('.sql')).sort()) {
     for (const statement of readFileSync(`drizzle/${file}`,'utf8').split('--> statement-breakpoint').map(s=>s.trim()).filter(Boolean)) await db.prepare(statement).run();
   }
+  // Most state-machine tests isolate participant mail; organizer delivery is tested explicitly below.
+  await db.prepare('UPDATE settings SET organizer_email=NULL,additional_recipients=NULL WHERE id=1').run();
   await db.prepare("INSERT INTO events (id,occurrence_key,slug,starts_at,ends_at,venue_id,capacity,registration_cutoff,created_at) VALUES ('e','test-occurrence','test-event',?,?,'tgv-v39',30,?,?)").bind(now+14*86400000,now+14*86400000+10800000,now+12*86400000,now).run();
 });
 afterEach(async()=>{await mf?.dispose();});
-const input=async(email='test@example.invalid',role:'guest'|'chef'|'helper_chef'='guest',undecided=false)=>registrationInput.parse({eventId:'e',fullName:'Test person',email,role,language:'nl',undecided,dietaryNotes:'',dietaryConsent:false,comments:'',submissionToken:await createSubmissionToken(secret)});
+const input=async(email='test@example.invalid',role:'guest'|'chef'|'helper_chef'='guest',undecided=false)=>({...registrationInput.parse({eventId:'e',fullName:'Test person',email,role:role==='chef'?'guest':role,language:'nl',undecided,dietaryNotes:'',dietaryConsent:false,comments:'',submissionToken:await createSubmissionToken(secret)}),role});
 const n=async(table:string,where='1=1')=>(await db.prepare(`SELECT count(*) AS n FROM ${table} WHERE ${where}`).first<{n:number}>())!.n;
 
 it('claims production messages once and holds uncertain sends without exposing another participant link', async () => {
@@ -244,6 +246,7 @@ it('allows only one racing edit and records no losing email intent',async()=>{
 });
 
 it('requires consent and queues late dietary alerts without copying dietary text',async()=>{
+  await db.prepare("UPDATE settings SET organizer_email='organizer@example.invalid' WHERE id=1").run();
   expect(registrationInput.safeParse({...await input(),dietaryNotes:'Test dietary note',dietaryConsent:false}).success).toBe(false);
   const original=await register(db,secret,await input(),now);
   await db.prepare("UPDATE events SET registration_cutoff=? WHERE id='e'").bind(now).run();
@@ -300,4 +303,44 @@ it('reserves whole groups atomically, including a chef plus paying guests, and r
   const repeated=await register(db,secret,values[0],now);expect(repeated.registration.id).toBe(results[0].registration.id);
   await expect(register(db,secret,{...values[0],extraGuests:3},now)).rejects.toMatchObject({code:'conflict'});
   await expect(db.prepare("UPDATE events SET capacity=8 WHERE id='e'").run()).rejects.toThrow();
+});
+
+
+it('rejects Main Chef on public signup while keeping guest and helper available', async () => {
+  const guest = {...await input(),dietaryNotes:'',comments:''};
+  expect(registrationInput.safeParse({...guest,role:'chef'}).success).toBe(false);
+  expect(registrationInput.safeParse({...guest,role:'helper_chef'}).success).toBe(true);
+});
+
+it('queues one organizer alert per signup with reply details and notes but no dietary data or private token', async () => {
+  await db.prepare("UPDATE settings SET organizer_email='organizer@example.invalid' WHERE id=1").run();
+  const value={...await input(),comments:'Can I bring a board game? <script>',dietaryNotes:'Private dietary detail',dietaryConsent:true};
+  const [person] = await Promise.all([register(db,secret,value,now),register(db,secret,value,now)]);
+  await register(db,secret,value,now);
+  expect(await n('email_outbox',"template='organizer_signup'")).toBe(1);
+  expect(await n('email_outbox',"template='volunteer_signup'")).toBe(0);
+  await db.prepare("UPDATE email_outbox SET status='sent' WHERE template!='organizer_signup'").run();
+  const claim=(await claimNotification(db,now))!;
+  const mail=(await renderClaimedNotification(db,claim,secret,now))!;
+  expect(mail.body).toContain(value.email);
+  expect(mail.replyTo).toBe(value.email);
+  expect(mail.body).toContain(value.comments);
+  expect(mail.html).toContain('&lt;script&gt;');
+  expect(mail.body).not.toContain('Private dietary detail');
+  expect(mail.body).not.toContain(person.token);
+  expect(mail.body).toContain('/admin/events');
+  expect(JSON.stringify(await db.prepare('SELECT * FROM email_outbox').all())).not.toContain(value.comments);
+  await deleteParticipant(db,'e',person.registration.id,0,now);
+  expect(await n('email_outbox')).toBe(0);
+});
+
+it('includes the private community invitation in guest confirmation as a labelled HTML link', async () => {
+  await register(db,secret,await input(),now);
+  const claim=(await claimNotification(db,now))!;
+  const invite='https://chat.whatsapp.com/synthetic-test-only';
+  const mail=(await renderClaimedNotification(db,claim,secret,now,invite))!;
+  expect(mail.body).toContain(invite);
+  expect(mail.html).toContain('href="'+invite+'"');
+  expect(mail.html.replace(/<[^>]*>/g,'')).not.toContain(invite);
+  expect(mail.body).toContain('vrijwillig');
 });

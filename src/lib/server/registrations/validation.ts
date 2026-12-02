@@ -14,7 +14,7 @@ export const registrationInput = z.object({
   dietaryConsent: z.boolean(),
   comments: optionalText(2000),
   submissionToken: z.string().min(50).max(150)
-}).refine(value => !value.dietaryNotes || value.dietaryConsent, { path: ['dietaryConsent'], message: 'dietary_consent' });
+}).refine(value => value.role !== 'chef', { path: ['role'], message: 'chef_by_organizer_only' }).refine(value => !value.dietaryNotes || value.dietaryConsent, { path: ['dietaryConsent'], message: 'dietary_consent' });
 
 export const detailsInput = z.object({
   version: z.coerce.number().int().nonnegative(),

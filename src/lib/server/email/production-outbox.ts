@@ -13,9 +13,12 @@ export async function claimNotification(db: D1Database, now: number) {
 }
 
 export async function renderClaimedNotification(db: D1Database, claim: {id:string; attempts:number; locale:'en'|'nl'; template:string; recipient:string}, secret: string, now: number, invite?: string) {
-  if (claim.template==='password_reset') return renderPasswordReset(db,claim.id,claim.recipient,secret,now);
+  if (claim.template==='password_reset') {
+    const message = await renderPasswordReset(db,claim.id,claim.recipient,secret,now);
+    return message ? {...message, replyTo: undefined as string | undefined} : null;
+  }
   const organizer = organizerTemplates.includes(claim.template);
-  const row = await db.prepare(`SELECT r.id,r.full_name,r.email_normalized,r.role,r.status,r.extra_guests,
+  const row = await db.prepare(`SELECT r.id,r.full_name,r.email_normalized,r.role,r.status,r.extra_guests,r.comments,
     e.starts_at,e.ends_at,e.status AS event_status,v.name AS venue,v.address,t.token_hash,t.expires_at,t.revoked_at
     FROM email_outbox o JOIN registrations r ON r.id=o.registration_id AND r.event_id=o.event_id
     JOIN events e ON e.id=r.event_id JOIN venues v ON v.id=e.venue_id
@@ -24,7 +27,7 @@ export async function renderClaimedNotification(db: D1Database, claim: {id:strin
       AND (o.recipient=r.email_normalized OR o.recipient IN (
         SELECT organizer_email FROM settings WHERE id=1 UNION SELECT value FROM settings,json_each(COALESCE(additional_recipients,'[]')) WHERE settings.id=1))`)
     .bind(claim.id, claim.attempts, now, now).first<{
-      id:string; full_name:string; email_normalized:string; role:string; status:string; extra_guests:number;
+      id:string; full_name:string; email_normalized:string; role:string; status:string; extra_guests:number; comments:string|null;
       starts_at:number; ends_at:number; event_status:string; venue:string; address:string;
       token_hash:string|null; expires_at:number|null; revoked_at:number|null;
     }>();
@@ -38,11 +41,12 @@ export async function renderClaimedNotification(db: D1Database, claim: {id:strin
   }
   if (['reminder_confirmed','reminder_undecided'].includes(claim.template) && now >= row.starts_at) return null;
   let coordination: string | undefined;
-  if (!organizer && row.role !== 'guest' && ['confirmed','waiting_list'].includes(row.status) && invite) {
+  if (!organizer && ['confirmed','waiting_list'].includes(row.status) && invite) {
     try { const parsed = new URL(invite); if (parsed.protocol === 'https:' && parsed.hostname === 'chat.whatsapp.com') coordination = parsed.href; } catch { /* No invalid invitations in messages. */ }
   }
-  return renderNotification({ template:claim.template, locale:claim.locale, fullName:row.full_name, startsAt:row.starts_at,
-    venue:row.venue, address:row.address, role:row.role, extraGuests:row.extra_guests, status:row.status, url, organizer, invite:coordination });
+  const message = renderNotification({ template:claim.template, locale:claim.locale, fullName:row.full_name, startsAt:row.starts_at,
+    venue:row.venue, address:row.address, role:row.role, extraGuests:row.extra_guests, status:row.status, url, organizer, invite:coordination, email:row.email_normalized, comments:organizer ? row.comments : undefined });
+  return message ? { ...message, replyTo: organizer && claim.template === 'organizer_signup' ? row.email_normalized : undefined } : null;
 }
 
 export async function finishNotification(db:D1Database, claim:{id:string;attempts:number}, outcome:'accepted'|'temporary'|'permanent'|'uncertain'|'obsolete', now:number) {
