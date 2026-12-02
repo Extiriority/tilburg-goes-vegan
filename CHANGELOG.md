@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-03
+- Notify organizers of every new registration with contact details and optional notes; include private community links in participant emails.
+- Reserve Main Chef assignment for organizers after coordination through WhatsApp; explain prior attendance and community membership requirements.
+
 - Added adjustable servings to public recipes with a saved portion count. Ingredient amounts scale from original values, including fractions/ranges and package counts; package sizes stay fixed and ambiguous quantities are flagged. Original instruction prose, timings, temperatures, per-serving nutrition and SEO data remain unchanged.
 
 - Show a single labelled management link in HTML participant emails, without the long visible private URL or a duplicate button. Plain-text emails retain the full URL; NL/EN and test emails use the same link style.

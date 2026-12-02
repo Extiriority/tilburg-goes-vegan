@@ -27,7 +27,7 @@ export default {
         let outcome:'accepted'|'temporary'|'permanent'|'uncertain'|'obsolete'='obsolete';
         if (message) {
           try {
-            const result=await transport.sendMail({from:{name:'Tilburg Goes Vegan',address:'hallo@mailgun.tilburggoesvegan.nl'},replyTo:'tilburg@goesvegan.nl',to:claim.recipient,
+            const result=await transport.sendMail({from:{name:'Tilburg Goes Vegan',address:'hallo@mailgun.tilburggoesvegan.nl'},replyTo:message.replyTo ?? 'tilburg@goesvegan.nl',to:claim.recipient,
               subject:message.subject,text:message.body,html:message.html,headers:{'X-Mailgun-Track-Clicks':'no','X-Mailgun-Track-Opens':'no'}});
             outcome=result.accepted.length===1?'accepted':'uncertain';
           } catch (error) {
