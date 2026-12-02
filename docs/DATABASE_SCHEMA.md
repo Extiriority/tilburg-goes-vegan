@@ -1,5 +1,12 @@
 # Database design
 
+Migration 0023 adds pantry_items with bilingual names, category, unit, nullable
+integer quantity_milli, optimistic version and UTC update timestamp. Amounts use
+thousandths of the chosen unit; NULL means uncounted, zero means empty. A unique
+case-insensitive English-name index prevents duplicates. Migration seeds common
+ingredients without claiming stock. These non-personal shared counts persist
+across gatherings and are separate from recipe ingredients/participant retention.
+
 Migration 0022 adds expiring request_limits with a keyed hash per action/IP/time
 window and an atomic attempt counter. No raw IP or participant ID is stored.
 

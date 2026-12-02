@@ -1,5 +1,7 @@
 # Changelog
 
+- Added an organizer pantry with 65 uncounted starter ingredients, exact quantities/units, red empty-item links, editable entries with stale-write protection, bilingual fuzzy search/highlighting, SVG category icons and a WhatsApp clipboard summary.
+
 - Clarified Main Chef grocery shopping and full reimbursement on the homepage and in bilingual confirmation emails, including organizer contact before shopping to coordinate dishes, budget and existing ingredients.
 
 - Simplified public registration to four visible fields with expandable guests/allergies/comments, consent inside the allergy section, a separate reminder-only option and a shorter privacy footer. Collapsing sections preserves entered values.
