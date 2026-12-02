@@ -2,6 +2,7 @@
   import CookMode from '$lib/components/CookMode.svelte';
   import { allergens } from '$lib/dietary';
   import { readRecipeAllergens } from '$lib/recipe-content';
+  import { scaleRecipeQuantity, validServings } from '$lib/recipe-servings';
   import { getLocaleStore } from '$lib/locale-context';
   let { data } = $props();
   const locale = getLocaleStore();
@@ -10,6 +11,12 @@
   let recipeAllergens = $derived(readRecipeAllergens(data.recipe.allergens));
   let highlightedSteps = $state<number[]>([]);
   const recipeId = $derived(data.recipe.id);
+  let portions = $state<{id: string; count: number} | null>(null);
+  const baseServings = $derived(data.recipe.servings);
+  const selectedServings = $derived(portions?.id === recipeId ? portions.count : baseServings);
+  const adjusted = $derived(!!baseServings && selectedServings !== baseServings);
+  const ingredientAmounts = $derived(data.ingredients.map(item => baseServings && selectedServings ? scaleRecipeQuantity(item.quantity, baseServings, selectedServings, $locale) : {quantity: item.quantity, needsReview: false}));
+  function setServings(count: number) { if (validServings(count)) portions = {id: recipeId, count}; }
   $effect(() => { recipeId; highlightedSteps = []; });
 </script>
 
@@ -24,7 +31,7 @@
       </div>
       {#if data.recipe.description}<p class="section-intro">{data.recipe.description}</p>{/if}
       <div class="recipe-meta">
-        {#if data.recipe.servings !== null}<span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="7" r="3"/><path d="M5 21v-3a7 7 0 0 1 14 0v3"/></svg>{data.recipe.servings} {nl ? 'porties' : 'servings'}</span>{/if}
+        {#if data.recipe.servings !== null}<span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="7" r="3"/><path d="M5 21v-3a7 7 0 0 1 14 0v3"/></svg>{selectedServings} {nl ? 'porties' : 'servings'}</span>{/if}
         {#if data.recipe.total_minutes !== null}<span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span class="sr-only">{nl ? 'Totale tijd:' : 'Total time:'} </span>{data.recipe.total_minutes} min</span>{/if}
       </div>
     {#if recipeAllergens.length}<section class="recipe-allergen-summary" aria-label={nl ? 'Mogelijke allergenen' : 'Possible allergens'}><p class="small">{nl ? 'Mogelijke allergenen' : 'Possible allergens'}</p><ul role="list">{#each allergens.filter(item => recipeAllergens.includes(item.id)) as item}<li><span class="allergen-icon" style={`--allergen-icon: url('${item.icon}')`} aria-hidden="true"></span>{item.id === 'gluten' ? 'Gluten' : nl ? item.nl : item.en}</li>{/each}</ul></section>{/if}
@@ -49,15 +56,29 @@
   </section>{/if}
     </div>
     <div class="recipe-body">
-  <h2>{nl ? 'Ingrediënten' : 'Ingredients'}</h2>
+  <div class="ingredients-heading"><h2>{nl ? 'Ingrediënten' : 'Ingredients'}</h2>
+    {#if baseServings && selectedServings}
+      <div class="servings-control">
+        <label for="recipe-servings">{nl ? 'Porties' : 'Servings'}</label>
+        <div class="servings-stepper">
+          <button type="button" aria-label={nl ? 'Eén portie minder' : 'One fewer serving'} disabled={selectedServings <= 1} onclick={() => setServings(selectedServings! - 1)}>−</button>
+          <input id="recipe-servings" type="number" min="1" max="1000" step="1" inputmode="numeric" value={selectedServings} oninput={event => setServings(event.currentTarget.valueAsNumber)} onblur={event => event.currentTarget.value = String(selectedServings)} />
+          <button type="button" aria-label={nl ? 'Eén portie meer' : 'One more serving'} disabled={selectedServings >= 1000} onclick={() => setServings(selectedServings! + 1)}>+</button>
+        </div>
+      </div>
+    {/if}
+  </div>
+  {#if adjusted}<p class="servings-hint small muted" role="status">{nl ? `Ingrediënten omgerekend van ${baseServings} naar ${selectedServings} porties.` : `Ingredients scaled from ${baseServings} to ${selectedServings} servings.`} <button type="button" onclick={() => setServings(baseServings!)}>{nl ? 'Herstellen' : 'Reset'}</button></p>{/if}
   <ul class="ingredient-checklist" role="list">
     {#each data.ingredients as ingredient, i}<li id={`ingredient-${i+1}`}>
-        <label><input type="checkbox" /><span>{ingredient.quantity} {ingredient.ingredient}</span></label>
+        <label><input type="checkbox" /><span>{ingredientAmounts[i].quantity} {ingredient.ingredient}</span></label>
+        {#if ingredientAmounts[i].needsReview}<span class="quantity-review small">{nl ? 'Controleer hoeveelheid' : 'Check amount'}</span>{/if}
         {#each data.notes as note, n}{#if note.targets.some(t => t.kind === 'ingredient' && t.index === i)} <a class="recipe-note-link" href={`#recipe-note-${n+1}`}>{nl ? 'Notitie' : 'Note'} {n+1}</a>{/if}{/each}
       </li>{/each}
   </ul>
   <CookMode {nl} />
   <h2>{nl ? 'Bereiding' : 'Preparation'}</h2>
+  {#if adjusted}<p class="small muted">{nl ? `De bereidingstekst is voor de oorspronkelijke ${baseServings} porties. Controleer genoemde hoeveelheden; tijden en temperaturen worden niet omgerekend.` : `Instructions describe the original ${baseServings} servings. Check any amounts mentioned; times and temperatures are not scaled.`}</p>{/if}
   <ol class="preparation-checklist" role="list">
     {#each data.steps as step, i}<li id={`step-${i+1}`} class:step-highlighted={highlightedSteps.includes(i)}>
       <button type="button" class="preparation-step" aria-pressed={highlightedSteps.includes(i)} onclick={() => highlightedSteps = highlightedSteps.includes(i) ? highlightedSteps.filter(value => value !== i) : [...highlightedSteps, i]}>
@@ -86,6 +107,17 @@
   .recipe-meta { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 20px; color: var(--color-inksoft); font-size: .9rem; }
   .recipe-meta > span { display: inline-flex; align-items: center; gap: 7px; }
   .recipe-body { grid-column: 1; min-width: 0; }
+  .ingredients-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  .recipe-detail .ingredients-heading h2 { margin: 0; }
+  .servings-control { display: flex; align-items: center; gap: 8px; font-size: .85rem; }
+  .servings-stepper { display: flex; align-items: center; border: 1px solid var(--color-line); border-radius: 999px; overflow: hidden; }
+  .servings-stepper button { width: 40px; min-height: 44px; cursor: pointer; color: var(--color-forest); font-size: 1.2rem; }
+  .servings-stepper button:disabled { opacity: .4; cursor: default; }
+  .servings-stepper input { width: 60px; min-height: 44px; text-align: center; border: 0; background: transparent; appearance: textfield; padding: 4px; }
+  .servings-stepper input::-webkit-inner-spin-button { appearance: none; }
+  .servings-hint { margin-bottom: 10px; }
+  .servings-hint button { text-decoration: underline; cursor: pointer; margin-inline-start: 6px; }
+  .quantity-review { color: var(--color-raspd); }
   .recipe-sidebar { grid-column: 2; grid-row: 1 / span 2; min-width: 0; }
   .recipe-video-panel { margin-top: 24px; }
   .recipe-video-panel h2 { margin-top: 0; margin-bottom: 16px; }
