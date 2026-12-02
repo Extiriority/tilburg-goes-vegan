@@ -1,7 +1,8 @@
 <script lang="ts">
   import { allergens, parseDietary } from '$lib/dietary';
-  let { nl, notes = null, invalid = false, error = '', expanded = false, onCollapse, includeExtra = false, compact = false }: {
-    nl: boolean; notes?: string | null; invalid?: boolean; error?: string; expanded?: boolean; onCollapse?: () => void; includeExtra?: boolean; compact?: boolean;
+  import type { Snippet } from 'svelte';
+  let { nl, notes = null, invalid = false, error = '', expanded = false, onCollapse, includeExtra = false, compact = false, children }: {
+    nl: boolean; notes?: string | null; invalid?: boolean; error?: string; expanded?: boolean; onCollapse?: () => void; includeExtra?: boolean; compact?: boolean; children?: Snippet;
   } = $props();
   let initial = $derived(parseDietary(notes));
   let choices = $derived(allergens.filter(item => !('extra' in item) || includeExtra || initial.allergens.includes(item.id)));
@@ -31,6 +32,7 @@
   <p id="dietary-text-help" class="small">{nl ? 'Noem ingrediënten en noodzakelijke bereidingsdetails, geen namen of medische geschiedenis.' : 'List ingredients and necessary preparation details; don’t include names or medical history.'}</p>
   {#if initial.legacy}<label>{nl ? 'Eerder ingevulde informatie' : 'Previously entered information'}<textarea name="dietaryLegacy" rows="2" maxlength="2000" value={initial.legacy}></textarea></label>{/if}
   </details>
+  {@render children?.()}
   {#if invalid}<p id="dietary-error" class="field-error" role="alert">{error}</p>{/if}
 </fieldset>
 </details>

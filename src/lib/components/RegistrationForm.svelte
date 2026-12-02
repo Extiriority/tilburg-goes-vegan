@@ -34,6 +34,10 @@
   let networkError = $state(false);
   let formElement = $state<HTMLFormElement>();
   let errorSummary = $state<HTMLParagraphElement>();
+  let extraGuests = $state<number | undefined>(0);
+  let extraOpen = $state(false);
+  let commentsOpen = $state(false);
+  let reminderOnly = $state(false);
   let available = $derived(ready && gatherings.some((event) => event.canRegister));
   let effectiveEventId = $derived(gatherings.find(event => event.id === selectedEventId && event.canRegister)?.id ?? gatherings.find(event => event.canRegister)?.id ?? '');
   let formatter = $derived(
@@ -59,6 +63,13 @@
       if (result.type === 'failure') {
         await tick();
         const invalid = formElement?.querySelector<HTMLElement>('[aria-invalid="true"]');
+        // A visitor may have closed a section after an earlier failed submit.
+        // Reopen every enclosing disclosure before focusing the invalid field.
+        let parent = invalid?.parentElement;
+        while (parent && parent !== formElement) {
+          if (parent instanceof HTMLDetailsElement) parent.open = true;
+          parent = parent.parentElement;
+        }
         (invalid ?? errorSummary)?.focus();
       }
     };
@@ -67,7 +78,7 @@
 
 <div class="card lift registration-preview">
   <h3>{t.formTitle}</h3>
-  <p id="form-notice" class="form-notice">{available ? r.localNotice : r.unavailable}</p>
+  {#if !available}<p id="form-notice" class="form-notice">{r.unavailable}</p>{/if}
   {#if error || networkError}<p
       bind:this={errorSummary}
       tabindex="-1"
@@ -83,7 +94,7 @@
     method="POST"
     action="?/register"
     use:enhance={submit}
-    aria-describedby="form-notice"
+    aria-describedby={available ? 'registration-privacy' : 'form-notice'}
     aria-busy={pending}
   >
     <fieldset disabled={!available || pending}>
@@ -147,13 +158,16 @@
               >{r.fields.eventId}</span
             >{/if}</label
         >
-        <label class="full"
+        <details class="full form-extra" open={extraOpen || fields.includes('extraGuests')} ontoggle={(event) => extraOpen = event.currentTarget.open}>
+          <summary>{$locale === 'nl' ? 'Neem je iemand mee?' : 'Bringing someone?'}{#if extraGuests} <span class="optional">(+{extraGuests})</span>{/if}</summary>
+        <label
           >{$locale === 'nl'
-            ? 'Hoeveel extra mensen neem je mee?'
-            : 'How many additional people are you bringing?'}<input
+            ? 'Aantal extra gasten'
+            : 'Extra guests'}<input
             name="extraGuests"
             type="number"
-            value="0"
+            bind:value={extraGuests}
+            oninvalid={(event) => { extraOpen = true; const section = event.currentTarget.closest('details'); if (section) section.open = true; }}
             min="0"
             max="99"
             required
@@ -161,11 +175,13 @@
             aria-describedby="extra-guests-help"
           /><span id="extra-guests-help" class="small muted"
             >{$locale === 'nl'
-              ? 'Tel jezelf niet mee. Extra gasten betalen €7 per persoon. Jullie groep reserveert samen of komt samen op de wachtlijst.'
-              : 'Do not include yourself. Additional guests pay €7 each. Your group reserves together or joins the waiting list together.'}</span
+              ? 'Zonder jezelf · €7 per extra gast. Jullie groep blijft bij elkaar, ook op de wachtlijst.'
+              : 'Excluding you · €7 per extra guest. Your group stays together, including on the waiting list.'}</span
           ></label
         >
-        <DietaryFields nl={$locale === 'nl'} invalid={fields.includes('dietaryNotes')} error={r.fields.dietaryNotes} />
+        </details>
+        <DietaryFields nl={$locale === 'nl'} compact invalid={fields.includes('dietaryNotes')} expanded={fields.includes('dietaryConsent')} error={r.fields.dietaryNotes}>
+        <p class="small muted">{$locale === 'nl' ? 'Voor jou en je gasten. Selecteer alles wat vermeden moet worden.' : 'For you and your guests. Select everything that must be avoided.'}</p>
         <label class="consent full"
           ><input
             type="checkbox"
@@ -181,8 +197,11 @@
               >{/if}</span
           ></label
         >
+        </DietaryFields>
+        <details class="full form-extra" open={commentsOpen || fields.includes('comments')} ontoggle={(event) => commentsOpen = event.currentTarget.open}>
+          <summary>{t.comments} <span class="optional">({t.optional})</span></summary>
         <label class="full"
-          >{t.comments} <span class="optional">({t.optional})</span><textarea
+          ><span class="sr-only">{t.comments}</span><textarea
             name="comments"
             rows="2"
             maxlength="2000"
@@ -192,14 +211,29 @@
               >{r.fields.comments}</span
             >{/if}</label
         >
-        <label class="consent full"
-          ><input type="checkbox" name="undecided" /><span>{r.unsure}</span></label
-        >
+        </details>
       </div>
       <button class="button button-wide" type="submit"
-        >{pending ? r.loading : available ? r.submit : t.submit}</button
+        >{pending ? r.loading : reminderOnly ? ($locale === 'nl' ? 'Herinnering aanvragen' : 'Request reminder') : available ? r.submit : t.submit}</button
       >
+      <details class="reminder-option">
+        <summary>{$locale === 'nl' ? 'Nog niet zeker? Ontvang een herinnering' : 'Not sure yet? Get a reminder'}</summary>
+        <label class="consent"><input type="checkbox" name="undecided" bind:checked={reminderOnly} /><span>{$locale === 'nl' ? 'Mail me een herinnering voor dit diner. Er wordt geen plek gereserveerd.' : 'Email me a reminder for this dinner. No place is reserved.'}</span></label>
+      </details>
     </fieldset>
   </form>
-  <p class="small muted retention-note">{t.privacyBrief}</p>
+  <p id="registration-privacy" class="small muted retention-note">{$locale === 'nl' ? 'Na het diner: allergieën 1 dag bewaard, overige gegevens 7 dagen.' : 'After dinner: allergies kept for 1 day, other details for 7 days.'} <a href={`/${$locale}/privacy`}>Privacy</a></p>
 </div>
+
+<style>
+  .registration-preview :global(.form-grid) { gap: 16px; }
+  .registration-preview :global(.form-extra > summary), .registration-preview :global(.dietary-fields > summary) { cursor: pointer; font-family: var(--font-display); font-size: .95rem; padding-block: 5px; }
+  .registration-preview :global(.form-extra > label) { display: block; margin-top: 10px; }
+  .registration-preview :global(.dietary-fields) { border: 0; padding: 0; }
+  .registration-preview :global(.dietary-fields .consent) { display: flex; margin-top: 18px; }
+  .reminder-option { margin-top: 16px; font-size: .85rem; }
+  .reminder-option > summary { cursor: pointer; color: var(--color-forest); text-decoration: underline; text-underline-offset: 3px; }
+  .reminder-option .consent { display: flex; gap: 10px; align-items: start; margin-top: 12px; line-height: 1.5; }
+  .retention-note { font-size: .78rem; line-height: 1.5; }
+  .retention-note a { color: var(--color-forest); text-underline-offset: 3px; }
+</style>
