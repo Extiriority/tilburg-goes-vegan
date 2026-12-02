@@ -1,20 +1,22 @@
-export const pantryUnits = ['g','kg','ml','l','pcs','jars','cans','packets'] as const;
-export const pantryCategories = ['spices','sauces','oils','dry','canned'] as const;
+export const pantryUnits = ['g','kg','ml','l','pcs','jars','cans','packets','tbsp','cubes','bulbs'] as const;
+export const pantryCategories = ['spices','liquids','baking','other','sauces','oils','dry','canned'] as const;
 export type PantryCategory = typeof pantryCategories[number];
 export type PantryUnit = typeof pantryUnits[number];
-export type PantryItem = {id:string;name_en:string;name_nl:string;category:PantryCategory;quantity_milli:number|null;unit:PantryUnit;version:number;updated_at:number};
+export type PantryItem = {id:string;name_en:string;name_nl:string;category:PantryCategory;quantity_milli:number|null;unit:PantryUnit;version:number;updated_at:number;notes?:string};
 export const pantryCategoryLabels = {
+  liquids:{en:'Liquids',nl:'Vloeistoffen'}, baking:{en:'Baking',nl:'Bakken'}, other:{en:'Other',nl:'Overig'},
   spices:{en:'Herbs & spices',nl:'Kruiden & specerijen'}, sauces:{en:'Sauces & condiments',nl:'Sauzen & smaakmakers'},
   oils:{en:'Oils & vinegars',nl:'Olie & azijn'}, dry:{en:'Dry staples',nl:'Droge voorraad'},canned:{en:'Tins & jars',nl:'Blikken & potten'},
 };
 export const pantryUnitLabels = {
   g:{en:'g',nl:'g'},kg:{en:'kg',nl:'kg'},ml:{en:'ml',nl:'ml'},l:{en:'l',nl:'l'},pcs:{en:'pieces',nl:'stuks'},
+  tbsp:{en:'tbsp',nl:'el'},cubes:{en:'cubes',nl:'blokjes'},bulbs:{en:'bulbs',nl:'bollen'},
   jars:{en:'jars',nl:'potten'},cans:{en:'cans',nl:'blikken'},packets:{en:'packets',nl:'pakken'},
 };
 
 export function formatPantryAmount(item:PantryItem,locale:'en'|'nl') {
   if(item.quantity_milli===null) return locale==='nl'?'Nog niet geteld':'Not counted';
-  return `${new Intl.NumberFormat(locale==='nl'?'nl-NL':'en-GB',{maximumFractionDigits:3}).format(item.quantity_milli/1000)} ${pantryUnitLabels[item.unit][locale]}`;
+  return `${new Intl.NumberFormat(locale==='nl'?'nl-NL':'en-GB',{maximumFractionDigits:3}).format(item.quantity_milli/1000)} ${pantryUnitLabels[item.unit][locale]}${item.notes?` (${item.notes})`:""}`;
 }
 
 export function pantryWhatsapp(items:PantryItem[],locale:'en'|'nl') {

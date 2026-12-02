@@ -13,11 +13,11 @@ const created = () => integer('created_at').notNull(); // UTC epoch milliseconds
 
 export const pantryItems = sqliteTable('pantry_items', {
   id: id(), nameEn: text('name_en').notNull(), nameNl: text('name_nl').notNull(),
-  category: text('category').notNull(), quantityMilli: integer('quantity_milli'), unit: text('unit').notNull(),
+  category: text('category').notNull(), quantityMilli: integer('quantity_milli'), unit: text('unit').notNull(), notes: text('notes').notNull().default(''),
   version: integer('version').notNull().default(0), updatedAt: integer('updated_at').notNull(),
 }, t => [
   uniqueIndex('pantry_name_en').on(sql`lower(${t.nameEn})`),
-  check('pantry_values',sql`${t.category} IN ('spices','sauces','oils','dry','canned') AND ${t.unit} IN ('g','kg','ml','l','pcs','jars','cans','packets') AND (${t.quantityMilli} IS NULL OR (typeof(${t.quantityMilli})='integer' AND ${t.quantityMilli} BETWEEN 0 AND 1000000000)) AND ${t.version}>=0`),
+  check('pantry_values',sql`${t.category} IN ('spices','liquids','baking','other','sauces','oils','dry','canned') AND ${t.unit} IN ('g','kg','ml','l','pcs','jars','cans','packets','tbsp','cubes','bulbs') AND (${t.quantityMilli} IS NULL OR (typeof(${t.quantityMilli})='integer' AND ${t.quantityMilli} BETWEEN 0 AND 1000000000)) AND ${t.version}>=0`),
 ]);
 
 export const seoMetadata = sqliteTable('seo_metadata', {

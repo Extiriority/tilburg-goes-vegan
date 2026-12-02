@@ -1,5 +1,7 @@
 # Changelog
 
+- Imported the organizers’ 74 pantry items and exact stock into four sections, retaining mixed units and packet-size notes. Existing edited/countable stock is preserved.
+
 - Added an organizer pantry with 65 uncounted starter ingredients, exact quantities/units, red empty-item links, editable entries with stale-write protection, bilingual fuzzy search/highlighting, SVG category icons and a WhatsApp clipboard summary.
 
 - Clarified Main Chef grocery shopping and full reimbursement on the homepage and in bilingual confirmation emails, including organizer contact before shopping to coordinate dishes, budget and existing ingredients.
