@@ -206,6 +206,8 @@
   .mobile-action .button { flex-shrink: 0; font-size: .9rem; padding: 12px 18px; }
   .privacy-page { max-width: 760px; padding-block: 70px; }
   .privacy-page > p { margin-top: 24px; }
+  .privacy-page > h2 { margin-top: 36px; font-size: 1.15rem; line-height: 1.35; color: var(--color-forest); }
+  .privacy-page > h2 + p { margin-top: 10px; }
   .privacy-page a { color: var(--color-raspd); }
   .form-error,.field-error { color: #972840; }
   .form-error { margin-block: 18px; padding: 14px 16px; background: #fff0f1; border-left: 3px solid #972840; }

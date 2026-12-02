@@ -2,15 +2,15 @@
   let { venue, address, mapsUrl, mapsEmbedUrl, locale }: { venue: string; address: string; mapsUrl: string; mapsEmbedUrl?: string; locale: 'en' | 'nl' } = $props();
   let mapVisible = $state(false);
   let copy = $derived(locale === 'nl'
-    ? { show: 'Toon kaart', note: 'Laadt OpenStreetMap na je klik.', directions: 'Route bekijken', title: `Kaart: ${venue}` }
-    : { show: 'Show map', note: 'Loads OpenStreetMap after you click.', directions: 'Get directions', title: `Map: ${venue}` });
+    ? { show: 'Toon kaart', note: 'Laadt Google Maps na je klik.', directions: 'Route bekijken', title: `Kaart: ${venue}` }
+    : { show: 'Show map', note: 'Loads Google Maps after you click.', directions: 'Get directions', title: `Map: ${venue}` });
 </script>
 
 <div class="card location-card">
   <div class="map-preview">
     {#if !mapsEmbedUrl}
       <a class="map-placeholder" href={mapsUrl} target="_blank" rel="noopener noreferrer">
-        <strong>{locale==='nl'?'Bekijk op OpenStreetMap ↗':'View on OpenStreetMap ↗'}</strong>
+        <strong>{locale==='nl'?'Bekijk op Google Maps ↗':'View on Google Maps ↗'}</strong>
         <span>{locale==='nl'?'Opent in een nieuw tabblad.':'Opens in a new tab.'}</span>
       </a>
     {:else if mapVisible}
