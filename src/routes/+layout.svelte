@@ -5,6 +5,7 @@
   import { LOCALE_CONTEXT } from '$lib/locale-context';
   import type { Locale } from '$lib/i18n';
   import Seo from '$lib/components/Seo.svelte';
+  import Analytics from '$lib/components/Analytics.svelte';
   import LanguageLinks from '$lib/components/LanguageLinks.svelte';
   import { page } from '$app/state';
   import { publicPath, stripLocale } from '$lib/public-paths';
@@ -20,5 +21,6 @@
   <div class="page-width public-language-links"><LanguageLinks /></div>
 {/if}
 {@render children()}
+<Analytics enabled={data.analyticsEnabled} />
 
 <style>.public-language-links { display: flex; justify-content: flex-end; padding-top: 12px; }</style>
