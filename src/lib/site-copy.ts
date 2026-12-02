@@ -7,7 +7,7 @@ export const siteCopy = {
     join: 'Join the table',
     headline: 'On Monday, we eat together.',
     priceLead: 'Pull up a chair for',
-    intro: 'We’re a nonprofit community initiative bringing people together over plant-based food. Every other Monday, we cook a plant-based three-course dinner at V39 and share it around one big table. Good food, familiar faces and new people from in and around Tilburg.',
+    intro: 'We’re a nonprofit community initiative bringing people together over plant-based food. Every other Monday, we cook a plant-based three-course dinner at V39 and share it around one big table. Good food, familiar faces and new people from Tilburg and the surrounding area.',
     welcome: 'You don’t have to be vegan.',
     welcomeText: 'Everyone is welcome at our table.',
     solo: 'Come on your own.',
