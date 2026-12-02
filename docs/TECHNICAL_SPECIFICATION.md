@@ -2,6 +2,8 @@
 
 Version 1.0 | 14 October 2026
 
+Registration layout amendment: initially show name, email, role and date. Use native disclosures for extra guests (default zero), allergies with explicit consent inside, and optional comments. Keep values when collapsed. Reminder-only selection sits below the primary button and changes its label to Request reminder; it still reserves no place. Use a short retention note linking to the full privacy notice. Validation opens the affected optional section.
+
 2 December 2026 homepage amendment: use click-to-load Google Maps and Google Maps directions. Dinner at 19:00 is the main arrival option; cooking from 17:00 and chat/games from 18:00 are optional alternatives. Hero plants respond smoothly to desktop scrolling and sway continuously on mobile while visible, respecting reduced-motion preferences.
 
 Private management deadline amendment: participants can edit or cancel before the scheduled dinner start. Their private link remains available for viewing until dinner ends. The earlier Saturday confirmation deadline still applies.

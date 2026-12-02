@@ -1,5 +1,9 @@
 # Changelog
 
+- Simplified public registration to four visible fields with expandable guests/allergies/comments, consent inside the allergy section, a separate reminder-only option and a shorter privacy footer. Collapsing sections preserves entered values.
+
+- Replaced the venue card's leading diagonal arrow with a matching SVG map icon, retaining the external-link arrow in its directions text.
+
 - Grouped privacy subheadings visually with their following paragraphs using larger section gaps and tighter heading-to-body spacing.
 
 - Restored click-to-load Google Maps, clarified dinner at 19:00 with optional earlier cooking/socializing in both languages, and added gentle scroll-driven desktop/mobile plant motion with reduced-motion support.
