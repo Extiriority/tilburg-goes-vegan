@@ -1,5 +1,7 @@
 # Changelog
 
+- Replaced the old local-test privacy notice with bilingual operational information using the confirmed Tilburg Goes Vegan name/contact, retention, providers, consent and privacy-request details; final organizer review precedes public cutover.
+
 - Added gated production registration/admin, atomic public-write limits, one-time organizer password resets, private scheduled retention/recurrence/wait-list/reminder processing, live EU SMTP notification rendering and failure review, isolated production bootstrap, and a private daily backup workflow. Domain cutover and live validation remain pending.
 
 - Added verified branch deployments (staging → private staging, main → gated production), Amsterdam date-based release tags, isolated resource configuration and demo-domain cutover instructions. Production launch requirements remain pending.
