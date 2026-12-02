@@ -53,8 +53,4 @@
     {/each}
   {/each}
 </details>
-<p class="form-notice">
-  {nl
-    ? 'Lokale beheerversie. E-mails worden klaargezet, nog niet verstuurd.'
-    : 'Local organizer panel. Emails are queued, not sent yet.'}
-</p>
+<p><a href="/admin/email-failures">{nl?'E-mailproblemen bekijken':'View email failures'}</a></p>

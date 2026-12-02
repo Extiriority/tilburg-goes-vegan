@@ -1,5 +1,8 @@
 # Database design
 
+Migration 0022 adds expiring request_limits with a keyed hash per action/IP/time
+window and an atomic attempt counter. No raw IP or participant ID is stored.
+
 Migration 0019 adds announcements with a title, plain-text message, UTC update/publication timestamps and optimistic version. A null publication timestamp hides the entry; the public query returns only the five newest published posts.
 
 Migration 0018 adds recipes.allergens, a JSON array of canonical allergen IDs (default []). Server validation rejects unknown IDs and canonicalizes duplicates before version-checked publication.

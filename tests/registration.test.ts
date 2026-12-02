@@ -6,6 +6,10 @@ import { createSubmissionToken, hashToken, managementToken, verifySubmissionToke
 import { registrationInput, detailsInput } from '../src/lib/server/registrations/validation';
 import { claimLocalConfirmation, finishLocalConfirmation } from '../src/lib/server/email/local-outbox';
 import { deleteParticipant } from '../src/lib/server/privacy/delete-participant';
+import { claimNotification, renderClaimedNotification, finishNotification } from '../src/lib/server/email/production-outbox';
+import { allowPublicWrite } from '../src/lib/server/request-limits';
+import { runOperations } from '../src/lib/server/operations';
+import { requestPasswordReset,resetPassword,renderPasswordReset } from '../src/lib/server/admin/reset';
 
 const secret='test-only-key-not-for-production-use-123456789';
 let mf: Miniflare;
@@ -23,6 +27,57 @@ beforeEach(async () => {
 afterEach(async()=>{await mf?.dispose();});
 const input=async(email='test@example.invalid',role:'guest'|'chef'|'helper_chef'='guest',undecided=false)=>registrationInput.parse({eventId:'e',fullName:'Test person',email,role,language:'nl',undecided,dietaryNotes:'',dietaryConsent:false,comments:'',submissionToken:await createSubmissionToken(secret)});
 const n=async(table:string,where='1=1')=>(await db.prepare(`SELECT count(*) AS n FROM ${table} WHERE ${where}`).first<{n:number}>())!.n;
+
+it('claims production messages once and holds uncertain sends without exposing another participant link', async () => {
+  const person=await register(db,secret,await input(),now);
+  const claims=await Promise.all([claimNotification(db,now),claimNotification(db,now)]);
+  expect(claims.filter(Boolean)).toHaveLength(1);
+  const claim=claims.find(Boolean)!;
+  const mail=await renderClaimedNotification(db,claim,secret,now);
+  expect(mail?.body).toContain('https://www.tilburggoesvegan.nl/registration/manage/'+person.token);
+  await finishNotification(db,claim,'uncertain',now);
+  expect(await claimNotification(db,now+600000)).toBeNull();
+  expect(await n('email_attempts',"outcome_code='uncertain'")).toBe(1);
+});
+
+it('suppresses an obsolete production confirmation after cancellation and sends the cancellation', async () => {
+  const person=await register(db,secret,await input(),now);
+  const old=(await claimNotification(db,now))!;
+  await changeRegistration(db,person.token,'cancel',0,undefined,now+1);
+  expect(await renderClaimedNotification(db,old,secret,now+2)).toBeNull();
+  await finishNotification(db,old,'obsolete',now+2);
+  const cancel=(await claimNotification(db,now+3))!;
+  expect(cancel.template).toBe('registration_cancel');
+  expect((await renderClaimedNotification(db,cancel,secret,now+3))?.body).toContain('geannuleerd');
+});
+
+it('bounds concurrent public writes without storing IPs and deletes expired limiter records', async () => {
+  const results=await Promise.all(Array.from({length:12},()=>allowPublicWrite(db,secret,'192.0.2.1','register',now)));
+  expect(results.filter(Boolean)).toHaveLength(10);
+  const row=await db.prepare('SELECT key FROM request_limits').first<{key:string}>();
+  expect(row?.key).toMatch(/^[a-f0-9]{64}$/);
+  expect(await allowPublicWrite(db,secret,'192.0.2.1','register',now+600001)).toBe(true);
+  await runOperations(db,now+600001);
+  expect(await n('request_limits')).toBe(1);
+});
+
+it('uses one-time password reset tokens and invalidates every organizer session atomically', async () => {
+  await db.prepare("INSERT INTO admin_users (id,email,password_hash,created_at) VALUES ('admin','admin@example.invalid','old',?)").bind(now).run();
+  await db.prepare("INSERT INTO admin_sessions (id,admin_id,session_hash,expires_at,created_at) VALUES ('s','admin','hash',?,?)").bind(now+86400000,now).run();
+  await requestPasswordReset(db,'unknown@example.invalid',secret,now);
+  expect(await n('password_reset_tokens')).toBe(0);
+  await requestPasswordReset(db,'admin@example.invalid',secret,now);
+  const reset=(await db.prepare('SELECT id FROM password_reset_tokens').first<{id:string}>())!;
+  const token=await managementToken(secret,reset.id);
+  const mail=await renderPasswordReset(db,'password-reset:'+reset.id,'admin@example.invalid',secret,now);
+  expect(mail?.body).toContain(token);
+  expect(await renderPasswordReset(db,'password-reset:'+reset.id,'other@example.invalid',secret,now)).toBeNull();
+  const results=await Promise.all([resetPassword(db,token,'new-password-for-test',now),resetPassword(db,token,'new-password-for-test',now)]);
+  expect(results.filter(Boolean)).toHaveLength(1);
+  expect(await n('admin_sessions')).toBe(0);
+  expect(await n('password_reset_tokens')).toBe(0);
+  expect(await resetPassword(db,token,'new-password-for-test',now)).toBe(false);
+});
 
 it('allows late edits before dinner but switches the private link to view-only at the start', async () => {
   const { token, registration } = await register(db, secret, await input(), now);

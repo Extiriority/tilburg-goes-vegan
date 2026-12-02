@@ -1,5 +1,9 @@
 # Changelog
 
+- Added gated production registration/admin, atomic public-write limits, one-time organizer password resets, private scheduled retention/recurrence/wait-list/reminder processing, live EU SMTP notification rendering and failure review, isolated production bootstrap, and a private daily backup workflow. Domain cutover and live validation remain pending.
+
+- Added verified branch deployments (staging → private staging, main → gated production), Amsterdam date-based release tags, isolated resource configuration and demo-domain cutover instructions. Production launch requirements remain pending.
+
 - Replaced the colleague-named SMTP address in outgoing From headers with hallo@mailgun.tilburggoesvegan.nl; replies use the existing organizer mailbox.
 
 - Connected automatic staging confirmations to the verified Mailgun EU domain, with replies directed to the organizer mailbox and the two-address test restriction retained.

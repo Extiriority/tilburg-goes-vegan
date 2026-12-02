@@ -1,5 +1,10 @@
 # Implementation plan
 
+Release management: dev → staging → main, with main reserved for production.
+CI verifies before environment-scoped deployment and tags successful deployments
+using Amsterdam date plus workflow run number. Production deployment remains
+gated pending the existing launch requirements; see DEPLOYMENT.md.
+
 The local operations runner now maintains six upcoming fortnightly occurrences, with only the first four visible on the public homepage. Use `npm run operations:watch:local` for ongoing local replenishment or `npm run operations:run:local -- --schedule-only` for a one-off refill without reminders or cleanup. Production scheduling is still a separate launch step.
 
 Recipe editor increment: growing ingredient/preparation/note fields, clickable numbered note references, automatic title slugs, optional grams/kcal and YouTube tutorial, existing optional photo workflow, and public Cook Mode. See RECIPES.md. Local-only; no deployment.

@@ -1,5 +1,12 @@
-name: Verify
-on: [push, pull_request]
+name: Verify and deploy
+on:
+  push:
+    branches: [dev, staging, main]
+  pull_request:
+    branches: [dev, staging, main]
+  workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   foundation:
     runs-on: ubuntu-latest
@@ -14,3 +21,52 @@ jobs:
       - run: npm test
       - run: npm run db:migrate:local
       - run: npm run build
+  deploy:
+    needs: foundation
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    environment: ${{ github.ref == 'refs/heads/main' && 'production' || 'staging' }}
+    concurrency:
+      group: deploy-${{ github.ref_name }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    env:
+      TARGET: ${{ github.ref == 'refs/heads/main' && 'production' || 'staging' }}
+      TGV_DEPLOY_CONFIG: wrangler.release.local.jsonc
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_D1_DATABASE_ID: ${{ vars.CLOUDFLARE_D1_DATABASE_ID }}
+      STAGING_ORIGIN: ${{ vars.STAGING_ORIGIN }}
+      ACCESS_ISSUER: ${{ vars.ACCESS_ISSUER }}
+      ACCESS_AUDIENCE: ${{ vars.ACCESS_AUDIENCE }}
+      PRODUCTION_READY: ${{ vars.PRODUCTION_READY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Validate deployment settings and generate date version
+        id: release
+        run: node scripts/deployment-config.mjs "$TARGET"
+      - run: npm run build
+      - name: Apply additive database migrations
+        run: npx wrangler d1 migrations apply "tgv-$TARGET" --remote --config "$TGV_DEPLOY_CONFIG"
+      - name: Deploy verified commit
+        run: npx wrangler deploy --config "$TGV_DEPLOY_CONFIG" --no-autoconfig --strict --message "${{ steps.release.outputs.version }} ($GITHUB_SHA)"
+      - name: Deploy production scheduler and sender
+        if: env.TARGET == 'production'
+        run: npx wrangler deploy --config wrangler.operations.local.jsonc --no-autoconfig --strict --message "${{ steps.release.outputs.version }} ($GITHUB_SHA)"
+      - name: Tag successful deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          tag="v$VERSION"
+          if [ "$TARGET" = staging ]; then tag="$tag-staging"; fi
+          if gh release view "$tag" >/dev/null 2>&1; then exit 0; fi
+          options=()
+          if [ "$TARGET" = staging ]; then options+=(--prerelease); fi
+          gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --notes "Deployed $GITHUB_SHA to $TARGET." "${options[@]}"
