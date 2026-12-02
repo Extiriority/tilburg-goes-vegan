@@ -73,7 +73,7 @@ inbox and open the private link while signed in to staging.
 The hosted SMTP sender is a separate Worker, `tilburg-goes-vegan-staging-mail`,
 with no public routes. Its ignored `wrangler.staging-mail.local.jsonc` config
 uses the staging D1 binding, `nodejs_compat`, `APP_ENV=staging`, the staging
-origin, the sandbox SMTP username, the two approved recipient addresses, and
+origin, the configured Mailgun SMTP username, the two approved recipient addresses, and
 a once-per-minute Cron Trigger. Deploy it with the staging management signing
 key and use Wrangler's interactive secret prompt for the SMTP password:
 
@@ -87,3 +87,11 @@ and checks SMTP authentication before claiming eligible confirmations.
 It shares the manual sender's atomic claim, retry and uncertain-send handling.
 Check the inbox after making a fresh confirmed test registration. To disable
 delivery, delete the sender’s `MAILGUN_SMTP_PASSWORD` secret.
+
+For `noregt@mailgun.tilburggoesvegan.nl`, the sender uses the EU SMTP endpoint
+`smtp.eu.mailgun.org`. Sandbox usernames continue to use `smtp.mailgun.org`.
+The custom-domain visible sender is `Tilburg Goes Vegan <hallo@mailgun.tilburggoesvegan.nl>`;
+Reply-To is `tilburg@goesvegan.nl`. The SMTP login remains the supplied account.
+Using `tilburg@goesvegan.nl` as From requires authentication aligned with
+`goesvegan.nl`, whose current DMARC policy is quarantine. The two-address recipient restriction still
+applies. Update the username and password together when switching domains.

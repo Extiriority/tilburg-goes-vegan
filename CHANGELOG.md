@@ -1,5 +1,9 @@
 # Changelog
 
+- Replaced the colleague-named SMTP address in outgoing From headers with hallo@mailgun.tilburggoesvegan.nl; replies use the existing organizer mailbox.
+
+- Connected automatic staging confirmations to the verified Mailgun EU domain, with replies directed to the organizer mailbox and the two-address test restriction retained.
+
 - Added a playful bilingual error page with a licensed, locally hosted photograph of carrots by Wayne Pulford.
 
 - Removed gathering detail links from homepage cards while keeping the public pages and production sitemap entries.

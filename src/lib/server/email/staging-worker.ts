@@ -3,6 +3,7 @@ import { connect } from 'cloudflare:sockets';
 import { Duplex } from 'node:stream';
 import type { Socket } from 'node:net';
 import type { SMTPTransportOptions } from 'nodemailer/lib/smtp-transport';
+import { stagingMailgunSettings } from './mailgun.ts';
 import {
   claimLocalConfirmation, finishLocalConfirmation, renderClaimedConfirmation, type SendOutcome,
 } from './local-outbox.ts';
@@ -27,8 +28,9 @@ function smtpOutcome(error: unknown): SendOutcome {
 export default {
   async scheduled(_controller, env) {
     const { DB, STAGING_ORIGIN, MAILGUN_SMTP_USERNAME: user, MAILGUN_SMTP_PASSWORD: pass, MANAGEMENT_TOKEN_SECRET: secret } = env;
+    const smtp = stagingMailgunSettings(user);
     if (env.APP_ENV !== 'staging' || !/^https:\/\/tilburg-goes-vegan-staging\.[a-z0-9-]+\.workers\.dev$/.test(STAGING_ORIGIN) ||
-        !user || !/^postmaster@sandbox[a-z0-9]+\.mailgun\.org$/.test(user) || !pass || !secret || secret.length < 32) return;
+        !user || !smtp || !pass || !secret || secret.length < 32) return;
     const recipients = [...new Set(env.MAILGUN_STAGING_RECIPIENTS?.split(',').map(email => email.trim().toLowerCase()))];
     if (recipients.length !== 2 || recipients.some(email => !/^[^\s<>,;@]+@[^\s<>,;@]+\.[^\s<>,;@]+$/.test(email))) return;
 
@@ -40,11 +42,11 @@ export default {
     if (!pending) return;
 
     const transportOptions: SMTPTransportOptions = {
-      host: 'smtp.mailgun.org', port: 465, secure: true, auth: { user, pass },
+      host: smtp.host, port: 465, secure: true, auth: { user, pass },
       connectionTimeout: 8000, greetingTimeout: 8000, socketTimeout: 10000,
       disableFileAccess: true, disableUrlAccess: true,
       getSocket(_options, callback) {
-        const socket = connect({ hostname: 'smtp.mailgun.org', port: 465 }, { secureTransport: 'on', allowHalfOpen: false });
+        const socket = connect({ hostname: smtp.host, port: 465 }, { secureTransport: 'on', allowHalfOpen: false });
         const timer = setTimeout(() => void socket.close().catch(() => {}), 20000);
         void socket.closed.then(() => clearTimeout(timer), () => clearTimeout(timer));
         void socket.opened.then(() => {
@@ -74,7 +76,7 @@ export default {
       let outcome: SendOutcome = 'permanent';
       if (message) {
         try {
-          const result = await transport.sendMail({ from: user, to: recipient, subject: message.subject,
+          const result = await transport.sendMail({ from: smtp.from, replyTo: smtp.replyTo, to: recipient, subject: message.subject,
             text: message.body, html: message.html,
             headers: { 'X-Mailgun-Track-Clicks': 'no', 'X-Mailgun-Track-Opens': 'no' },
           });
