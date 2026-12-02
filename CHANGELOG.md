@@ -1,5 +1,7 @@
 # Changelog
 
+- Connected Matomo site 2 at stats.noregt.com for opt-in public page statistics, including client navigation. No remote tracking JavaScript, cookies, visitor IDs, form data, queries, referrers, admin/private pages or staging tracking. Visitors can decline/withdraw, and DNT/GPC are respected.
+
 - Imported the organizers’ 74 pantry items and exact stock into four sections, retaining mixed units and packet-size notes. Existing edited/countable stock is preserved.
 
 - Added an organizer pantry with 65 uncounted starter ingredients, exact quantities/units, red empty-item links, editable entries with stale-write protection, bilingual fuzzy search/highlighting, SVG category icons and a WhatsApp clipboard summary.
