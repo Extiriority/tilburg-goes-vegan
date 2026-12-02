@@ -1,5 +1,21 @@
 # Database design
 
+Migration 0023 adds pantry_items with bilingual names, category, unit, nullable
+integer quantity_milli, optimistic version and UTC update timestamp. Amounts use
+thousandths of the chosen unit; NULL means uncounted, zero means empty. A unique
+case-insensitive English-name index prevents duplicates. Migration seeds common
+ingredients without claiming stock. These non-personal shared counts persist
+across gatherings and are separate from recipe ingredients/participant retention.
+
+Migration 0022 adds expiring request_limits with a keyed hash per action/IP/time
+window and an atomic attempt counter. No raw IP or participant ID is stored.
+
+Migration 0019 adds announcements with a title, plain-text message, UTC update/publication timestamps and optimistic version. A null publication timestamp hides the entry; the public query returns only the five newest published posts.
+
+Migration 0018 adds recipes.allergens, a JSON array of canonical allergen IDs (default []). Server validation rejects unknown IDs and canonicalizes duplicates before version-checked publication.
+
+Migration 0016 adds recipes.notes (validated numbered-note/target JSON, default []), youtube_video_id (validated video ID), nullable serving_grams and calories_kcal. Existing ordered recipe ingredient/step tables remain unchanged. The server validates reference indices and list limits before atomic publication.
+
 Admin migration `0005_nifty_silver_surfer.sql` adds `admin_login_limits`, non-identifying `admin_write_receipts`, and optimistic recipe versions. Existing event/registration versions and foreign-key/capacity constraints remain in use. `schema.ts` is formatted and grouped by domain; formatting alone produced no schema changes. See ADMIN.md.
 
 Meal allocation is confirmed as the Saturday-cutoff confirmed count. The existing `events.meal_allocation` field stores the one-time snapshot; cancellation/edit services freeze it before post-cutoff writes, and existing capacity triggers enforce the ceiling. No new migration is needed. See WAITING_LIST.md.
@@ -56,3 +72,9 @@ Migration 0011_short_whiplash adds gathering_dietary: one event-keyed notes valu
 Migration 0012_damp_frog_thor adds walk_in_guests.source (WhatsApp/unannounced for new quick adds; legacy rows retain other). Existing override columns remain compatible: quick-add accommodation stores a system-generated source reason, never asks for participant/private text. Source is deleted with the walk-in at +7 days.
 
 Migration 0013_naive_vapor adds role (legacy default guest), chef_cost_cents, chef_reimbursed_cents and chef_cost_recorded_at to walk_in_guests. Rebuilt confirmed_participants exposes stored organizer roles. Added role/expense validity and combined volunteer-slot trigger guards. Preserve these custom SQL definitions in later migrations.
+
+Migration 0020 adds announcements.sort_order (non-null integer, default 0), preserving the publication order of existing announcements.
+
+Migration 0021 adds seo_metadata (page+locale primary key and editable description) and nullable recipes.meta_description. Existing recipes fall back to their description.
+
+Pantry stock import (2 December 2026): 74 supplied items, four inventory sections, tbsp/cubes/bulbs alongside existing units, and optional packaging notes (up to 100 characters), included in the WhatsApp copy. Migration preserves edited or counted entries and custom items.

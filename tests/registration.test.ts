@@ -4,6 +4,12 @@ import { beforeEach, afterEach, expect, it } from 'vitest';
 import { register, changeRegistration, getManagedRegistration } from '../src/lib/server/registrations/service';
 import { createSubmissionToken, hashToken, managementToken, verifySubmissionToken } from '../src/lib/server/registrations/tokens';
 import { registrationInput, detailsInput } from '../src/lib/server/registrations/validation';
+import { claimLocalConfirmation, finishLocalConfirmation } from '../src/lib/server/email/local-outbox';
+import { deleteParticipant } from '../src/lib/server/privacy/delete-participant';
+import { claimNotification, renderClaimedNotification, finishNotification } from '../src/lib/server/email/production-outbox';
+import { allowPublicWrite } from '../src/lib/server/request-limits';
+import { runOperations } from '../src/lib/server/operations';
+import { requestPasswordReset,resetPassword,renderPasswordReset } from '../src/lib/server/admin/reset';
 
 const secret='test-only-key-not-for-production-use-123456789';
 let mf: Miniflare;
@@ -21,6 +27,115 @@ beforeEach(async () => {
 afterEach(async()=>{await mf?.dispose();});
 const input=async(email='test@example.invalid',role:'guest'|'chef'|'helper_chef'='guest',undecided=false)=>registrationInput.parse({eventId:'e',fullName:'Test person',email,role,language:'nl',undecided,dietaryNotes:'',dietaryConsent:false,comments:'',submissionToken:await createSubmissionToken(secret)});
 const n=async(table:string,where='1=1')=>(await db.prepare(`SELECT count(*) AS n FROM ${table} WHERE ${where}`).first<{n:number}>())!.n;
+
+it('claims production messages once and holds uncertain sends without exposing another participant link', async () => {
+  const person=await register(db,secret,await input(),now);
+  const claims=await Promise.all([claimNotification(db,now),claimNotification(db,now)]);
+  expect(claims.filter(Boolean)).toHaveLength(1);
+  const claim=claims.find(Boolean)!;
+  const mail=await renderClaimedNotification(db,claim,secret,now);
+  expect(mail?.body).toContain('https://www.tilburggoesvegan.nl/registration/manage/'+person.token);
+  await finishNotification(db,claim,'uncertain',now);
+  expect(await claimNotification(db,now+600000)).toBeNull();
+  expect(await n('email_attempts',"outcome_code='uncertain'")).toBe(1);
+});
+
+it('suppresses an obsolete production confirmation after cancellation and sends the cancellation', async () => {
+  const person=await register(db,secret,await input(),now);
+  const old=(await claimNotification(db,now))!;
+  await changeRegistration(db,person.token,'cancel',0,undefined,now+1);
+  expect(await renderClaimedNotification(db,old,secret,now+2)).toBeNull();
+  await finishNotification(db,old,'obsolete',now+2);
+  const cancel=(await claimNotification(db,now+3))!;
+  expect(cancel.template).toBe('registration_cancel');
+  expect((await renderClaimedNotification(db,cancel,secret,now+3))?.body).toContain('geannuleerd');
+});
+
+it('bounds concurrent public writes without storing IPs and deletes expired limiter records', async () => {
+  const results=await Promise.all(Array.from({length:12},()=>allowPublicWrite(db,secret,'192.0.2.1','register',now)));
+  expect(results.filter(Boolean)).toHaveLength(10);
+  const row=await db.prepare('SELECT key FROM request_limits').first<{key:string}>();
+  expect(row?.key).toMatch(/^[a-f0-9]{64}$/);
+  expect(await allowPublicWrite(db,secret,'192.0.2.1','register',now+600001)).toBe(true);
+  await runOperations(db,now+600001);
+  expect(await n('request_limits')).toBe(1);
+});
+
+it('uses one-time password reset tokens and invalidates every organizer session atomically', async () => {
+  await db.prepare("INSERT INTO admin_users (id,email,password_hash,created_at) VALUES ('admin','admin@example.invalid','old',?)").bind(now).run();
+  await db.prepare("INSERT INTO admin_sessions (id,admin_id,session_hash,expires_at,created_at) VALUES ('s','admin','hash',?,?)").bind(now+86400000,now).run();
+  await requestPasswordReset(db,'unknown@example.invalid',secret,now);
+  expect(await n('password_reset_tokens')).toBe(0);
+  await requestPasswordReset(db,'admin@example.invalid',secret,now);
+  const reset=(await db.prepare('SELECT id FROM password_reset_tokens').first<{id:string}>())!;
+  const token=await managementToken(secret,reset.id);
+  const mail=await renderPasswordReset(db,'password-reset:'+reset.id,'admin@example.invalid',secret,now);
+  expect(mail?.body).toContain(token);
+  expect(await renderPasswordReset(db,'password-reset:'+reset.id,'other@example.invalid',secret,now)).toBeNull();
+  const results=await Promise.all([resetPassword(db,token,'new-password-for-test',now),resetPassword(db,token,'new-password-for-test',now)]);
+  expect(results.filter(Boolean)).toHaveLength(1);
+  expect(await n('admin_sessions')).toBe(0);
+  expect(await n('password_reset_tokens')).toBe(0);
+  expect(await resetPassword(db,token,'new-password-for-test',now)).toBe(false);
+});
+
+it('allows late edits before dinner but switches the private link to view-only at the start', async () => {
+  const { token, registration } = await register(db, secret, await input(), now);
+  const starts = registration.starts_at;
+  const details = detailsInput.parse({ version: 0, dietaryNotes: '', dietaryConsent: false, comments: 'Before dinner' });
+  expect((await changeRegistration(db, token, 'details', 0, details, starts - 1)).comments).toBe('Before dinner');
+  await expect(changeRegistration(db, token, 'details', 1, details, starts)).rejects.toMatchObject({ code: 'closed' });
+  await expect(changeRegistration(db, token, 'cancel', 1, undefined, starts)).rejects.toMatchObject({ code: 'closed' });
+  expect((await getManagedRegistration(db, token, starts))?.status).toBe('confirmed');
+});
+
+it('permanently deletes only the selected participant and their linked records', async () => {
+  const value = await input();
+  const person = await register(db, secret, value, now);
+  await register(db, secret, await input('keep@example.invalid'), now);
+  const claimed = (await claimLocalConfirmation(db, value.email, now))!;
+  await finishLocalConfirmation(db, claimed.id, claimed.attempts, 'accepted', now);
+  await changeRegistration(db, person.token, 'details', 0, detailsInput.parse({ version: 0, dietaryNotes: 'Test allergy', dietaryConsent: true, comments: 'Test notes' }), now);
+  expect(await deleteParticipant(db, 'wrong-event', person.registration.id, 1, now)).toBe(false);
+  expect(await deleteParticipant(db, 'e', person.registration.id, 0, now)).toBe(false);
+  expect(await n('email_attempts')).toBe(1);
+  expect(await deleteParticipant(db, 'e', person.registration.id, 1, now)).toBe(true);
+  expect(await getManagedRegistration(db, person.token, now)).toBeNull();
+  expect(await n('registrations')).toBe(1);
+  expect(await n('registration_tokens')).toBe(1);
+  expect(await n('registration_mutations')).toBe(0);
+  expect(await n('email_outbox')).toBe(1);
+  expect(await n('email_attempts')).toBe(0);
+});
+
+it('claims a queued confirmation once, backs off temporary failures and holds uncertain sends', async () => {
+  const value = await input();
+  await register(db, secret, value, now);
+  expect(await claimLocalConfirmation(db, 'other@example.invalid', now)).toBeNull();
+  const claims = await Promise.all([claimLocalConfirmation(db, value.email, now), claimLocalConfirmation(db, value.email, now)]);
+  expect(claims.filter(Boolean)).toHaveLength(1);
+  const first = claims.find(Boolean)!;
+  expect(await claimLocalConfirmation(db, value.email, now + 120001)).toBeNull();
+  expect(await finishLocalConfirmation(db, first.id, first.attempts, 'temporary', now)).toBe('pending');
+  expect(await claimLocalConfirmation(db, value.email, now + 59999)).toBeNull();
+  const second = (await claimLocalConfirmation(db, value.email, now + 60000))!;
+  expect(second.attempts).toBe(2);
+  expect(await finishLocalConfirmation(db, first.id, first.attempts, 'accepted', now + 60000)).toBeNull();
+  expect(await finishLocalConfirmation(db, second.id, second.attempts, 'uncertain', now + 60000)).toBe('failed');
+  expect(await claimLocalConfirmation(db, value.email, now + 3600000)).toBeNull();
+  expect(await n('email_attempts')).toBe(2);
+});
+
+it('records acceptance and leaves cancelled registrations unsent', async () => {
+  const value = await input();
+  await register(db, secret, value, now);
+  const cancelled = await register(db, secret, await input('cancelled@example.invalid'), now);
+  await changeRegistration(db, cancelled.token, 'cancel', 0, undefined, now);
+  expect(await claimLocalConfirmation(db, 'cancelled@example.invalid', now)).toBeNull();
+  const item = (await claimLocalConfirmation(db, value.email, now))!;
+  expect(await finishLocalConfirmation(db, item.id, item.attempts, 'accepted', now)).toBe('sent');
+  expect(await claimLocalConfirmation(db, value.email, now)).toBeNull();
+});
 
 it('rejects direct submissions for gray gatherings and opens exactly at local midnight',async()=>{
   const starts=Date.parse('2026-11-23T18:00:00Z');
@@ -78,7 +193,8 @@ it('does not let a new signup jump an eligible waiting-list participant',async()
 
 it('does not confirm an existing undecided place before its opening date',async()=>{
   const original=await register(db,secret,await input('legacy@example.invalid','guest',true),now);
-  const starts=Date.parse('2026-11-23T18:00:00Z');
+  // Move the gathering far enough ahead that its opening day is still in the future.
+  const starts = now + 42 * 86400000;
   await db.prepare("UPDATE events SET starts_at=?,ends_at=?,registration_cutoff=? WHERE id='e'").bind(starts,starts+10800000,starts-3*86400000).run();
   await expect(changeRegistration(db,original.token,'confirm',0,undefined,now)).rejects.toMatchObject({code:'not_open'});
   expect(await n('registration_mutations')).toBe(0);

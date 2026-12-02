@@ -1,8 +1,8 @@
 export const registrationCopy = {
   en: {
     submit: 'Register for dinner',
-    unsure: 'I’m not sure yet (A reminder will be sent)',
-    localNotice: 'Local test registration. Email delivery is not configured yet; save the private management link shown after registration.',
+    unsure: 'Interested but not sure yet? Tick this for an email reminder about this dinner. No place reserved.',
+    localNotice: 'Save the private link shown after registration to edit or cancel later.',
     unavailable: 'Registration is not open yet. Please contact the organizers if you have questions.',
     errors: {
       invalid: 'Please check the highlighted fields.',
@@ -36,7 +36,7 @@ export const registrationCopy = {
     linkCopied: 'Link copied!',
     copyFailed: 'Could not copy. Select the link and copy it manually.',
     privateHelp: 'Anyone with this link can manage your registration. It expires when dinner ends. Keep it private.',
-    emailQueued: 'Your email is queued locally. No email has been sent yet.',
+    emailQueued: 'Keep your private link so you can return to this page.',
     coordination: 'Private cooking coordination',
     inviteMissing: 'Contact the organizers for the private cooking coordination invitation.',
     confirm: 'Confirm my place',
@@ -57,8 +57,8 @@ export const registrationCopy = {
   },
   nl: {
     submit: 'Aanmelden voor het eten',
-    unsure: 'Ik weet het nog niet zeker (Er wordt een herinnering gestuurd)',
-    localNotice: 'Lokale testaanmelding. E-mailbezorging is nog niet ingesteld; bewaar de privélink die je na aanmelding krijgt.',
+    unsure: 'Interesse, maar nog niet zeker? Vink dit aan voor een e-mailherinnering over dit diner. Geen plek gereserveerd.',
+    localNotice: 'Bewaar de privélink na aanmelding om later te wijzigen of annuleren.',
     unavailable: 'Aanmelden kan nog niet. Neem voor vragen contact op met de organisatoren.',
     errors: {
       invalid: 'Controleer de gemarkeerde velden.',
@@ -92,7 +92,7 @@ export const registrationCopy = {
     linkCopied: 'Link gekopieerd!',
     copyFailed: 'Kopiëren is niet gelukt. Selecteer de link en kopieer deze handmatig.',
     privateHelp: 'Iedereen met deze link kan je aanmelding beheren. De link verloopt wanneer het diner eindigt. Houd hem privé.',
-    emailQueued: 'Je e-mail staat lokaal klaar. Er is nog geen e-mail verstuurd.',
+    emailQueued: 'Bewaar je privélink om terug te keren naar deze pagina.',
     coordination: 'Privé kookoverleg',
     inviteMissing: 'Vraag de organisatoren om de privé-uitnodiging voor het kookoverleg.',
     confirm: 'Mijn plek bevestigen',

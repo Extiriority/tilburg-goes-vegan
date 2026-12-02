@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { Miniflare } from 'miniflare';
-import { beforeEach, afterEach, it, expect } from 'vitest';
+import { beforeEach, afterEach, it, expect, vi } from 'vitest';
 import {
   hashPassword,
   verifyPassword,
@@ -23,7 +23,9 @@ import {
 } from '../src/lib/server/admin/service';
 import {
   uploadRecipePhotos,
-  orderRecipePhotos,
+  deleteRecipePhoto,
+  describeRecipePhoto,
+  cleanupUnusedRecipeMedia,
   webpDimensions,
 } from '../src/lib/server/admin/media';
 import { registrationWindow } from '../src/lib/server/events/window';
@@ -31,6 +33,10 @@ import { promoteWaitingList } from '../src/lib/server/events/waiting-list';
 import { actions as registrationActions } from '../src/routes/admin/(panel)/registrations/+page.server';
 import { actions as eventActions } from '../src/routes/admin/(panel)/events/+page.server';
 import { actions as recipeActions } from '../src/routes/admin/(panel)/recipes/+page.server';
+import { actions as overviewActions } from '../src/routes/admin/(panel)/+page.server';
+import { seoDescriptions } from '../src/lib/server/seo';
+import {pantryInput,savePantryItem} from '../src/lib/server/admin/pantry';
+import {load as pantryLoad,actions as pantryActions} from '../src/routes/admin/(panel)/pantry/+page.server';
 const starts = Date.parse('2026-10-26T18:00:00Z'),
   cutoff = Date.parse('2026-10-24T14:00:00Z');
 let mf: Miniflare, db: D1Database, bucket: R2Bucket, clock: number, timed: D1Database;
@@ -87,6 +93,48 @@ const signup = (id: string, status = 'confirmed', role = 'guest', created = 1) =
     .run();
 const count = async (table: string) =>
   (await db.prepare(`SELECT count(*) AS n FROM ${table}`).first<{ n: number }>())!.n;
+const pantryValue=(overrides:Record<string,unknown>={})=>pantryInput.parse({id:'pantry-cumin',version:0,nameEn:'Ground cumin',nameNl:'Gemalen komijn',category:'spices',quantity:'12.125',unit:'g',...overrides});
+
+it('imports pantry stock and distinguishes exact zero from unknown stock',async()=>{
+  expect(await count('pantry_items')).toBe(74);
+  expect(await db.prepare("SELECT quantity_milli,unit,notes FROM pantry_items WHERE id='pantry-baking-powder'").first()).toEqual({quantity_milli:60000,unit:'g',notes:'4 × 15 g'});
+  expect(await db.prepare("SELECT quantity_milli,unit FROM pantry_items WHERE id='pantry-garlic'").first()).toEqual({quantity_milli:500,unit:'bulbs'});
+  expect(await db.prepare('SELECT quantity_milli FROM pantry_items WHERE id=?').bind('pantry-cumin').first()).toEqual({quantity_milli:10000});
+  await savePantryItem(db,pantryValue());
+  expect(await db.prepare('SELECT quantity_milli,unit FROM pantry_items WHERE id=?').bind('pantry-cumin').first()).toEqual({quantity_milli:12125,unit:'g'});
+  await savePantryItem(db,pantryValue({version:1,quantity:'0'}));
+  expect((await db.prepare('SELECT id FROM pantry_items WHERE quantity_milli=0').all()).results).toEqual([{id:'pantry-cumin'}]);
+  await savePantryItem(db,pantryValue({version:2,quantity:''}));
+  expect((await db.prepare('SELECT id FROM pantry_items WHERE quantity_milli=0').all()).results).toEqual([]);
+});
+
+it('preserves organizer edits and custom entries during the stock import',async()=>{
+  await db.prepare('DROP TABLE pantry_items').run();
+  const apply=async(file:string)=>db.batch(readFileSync(file,'utf8').split('--> statement-breakpoint').map(s=>s.trim()).filter(Boolean).map(s=>db.prepare(s)));
+  await apply('drizzle/0023_misty_doctor_faustus.sql');
+  await db.prepare("UPDATE pantry_items SET quantity_milli=1234,version=1 WHERE id='pantry-cumin'").run();
+  await db.prepare("INSERT INTO pantry_items(id,name_en,name_nl,category,quantity_milli,unit,updated_at) VALUES ('custom','Custom','Eigen','spices',0,'g',1)").run();
+  await apply('drizzle/0024_dashing_luminals.sql');
+  expect(await db.prepare("SELECT quantity_milli,version FROM pantry_items WHERE id='pantry-cumin'").first()).toEqual({quantity_milli:1234,version:1});
+  expect(await db.prepare("SELECT quantity_milli FROM pantry_items WHERE id='custom'").first()).toEqual({quantity_milli:0});
+  expect(await count('pantry_items')).toBe(75);
+});
+
+it('rejects stale pantry writes, negative quantities and duplicate ingredient names',async()=>{
+  const updates=await Promise.all([savePantryItem(db,pantryValue({quantity:'1'})),savePantryItem(db,pantryValue({quantity:'2'}))]);
+  expect(updates.filter(Boolean)).toHaveLength(1);
+  expect(pantryInput.safeParse({...pantryValue(),quantity:'-1'}).success).toBe(false);
+  expect(pantryInput.safeParse({...pantryValue(),quantity:'0.0001'}).success).toBe(false);
+  expect(pantryInput.safeParse({...pantryValue(),unit:'invalid'}).success).toBe(false);
+  await expect(savePantryItem(db,pantryValue({id:'',nameEn:'GROUND CUMIN'}))).rejects.toThrow();
+});
+
+it('requires organizer authentication for pantry reads and writes',async()=>{
+  const event={locals:{admin:null},platform:{env:{DB:db}},url:new URL('http://localhost/admin/pantry')} as any;
+  await expect(pantryLoad(event)).rejects.toThrow();
+  await expect(pantryActions.save(event)).rejects.toThrow();
+  expect((await db.prepare('SELECT quantity_milli FROM pantry_items WHERE id=?').bind('pantry-cumin').first())).toEqual({quantity_milli:10000});
+});
 const eventInput = () =>
   eventEdit.parse({
     id: 'e',
@@ -265,10 +313,11 @@ it('requires Monday contact acknowledgement, FIFO and a promotion before 19:00',
 });
 
 it('publishes recipes with ordered ingredients/steps and rolls back stale updates', async () => {
-  const input = recipeInput(),
+  const input = { ...recipeInput(), metaDescription: 'A short researched recipe summary.' },
     id = await saveRecipe(db, 'admin', input, clock);
   expect(await count('recipes')).toBe(1);
   expect(await count('dishes')).toBe(1);
+  expect(await db.prepare('SELECT meta_description FROM recipes WHERE id=?').bind(id).first('meta_description')).toBe(input.metaDescription);
   expect(
     (
       await db
@@ -277,11 +326,44 @@ it('publishes recipes with ordered ingredients/steps and rolls back stale update
         .all()
     ).results,
   ).toEqual([{ ingredient: 'lentils' }, { ingredient: 'water' }]);
-  await saveRecipe(db, 'admin', { ...input, id, title: 'Updated synthetic' }, clock);
+  await saveRecipe(db, 'admin', { ...input, id, title: 'Updated synthetic', metaDescription: 'Updated summary.' }, clock);
+  expect(await db.prepare('SELECT meta_description FROM recipes WHERE id=?').bind(id).first('meta_description')).toBe('Updated summary.');
   await expect(saveRecipe(db, 'admin', { ...input, id, title: 'Stale' }, clock)).rejects.toThrow();
   expect((await db.prepare('SELECT title FROM recipes WHERE id=?').bind(id).first())!.title).toBe(
     'Updated synthetic',
   );
+});
+
+it('saves page SEO descriptions by language without overwriting other pages', async () => {
+  const makeEvent = (fields: Record<string, string>, admin = true) => ({
+    platform: { env: { DB: db } }, locals: { admin: admin ? { id: 'admin' } : null },
+    request: new Request('http://localhost/admin?/seo', { method: 'POST', body: new URLSearchParams(fields) }),
+  }) as never;
+  const input = { page: 'home', locale: 'nl', description: 'Samen eten in Tilburg.' };
+  await expect(overviewActions.seo(makeEvent(input, false))).rejects.toMatchObject({ status: 303 });
+  expect(await overviewActions.seo(makeEvent(input))).toEqual({ seoSaved: true });
+  const descriptions = await seoDescriptions(db);
+  expect(descriptions.home.nl).toBe(input.description);
+  expect(descriptions.home.en).not.toBe(input.description);
+  expect(descriptions.recipes.nl).not.toBe(input.description);
+  expect(await overviewActions.seo(makeEvent({ ...input, description: 'x'.repeat(321) }))).toMatchObject({ status: 400 });
+});
+
+it('stores linked recipe notes, optional nutrition and a validated tutorial with automatic slugs', async () => {
+  const content = { ingredients: [{ quantity: '100 g', name: 'Tofu' }], steps: ['Drain tofu'], notes: [{ text: 'Press gently', targets: [{ kind: 'ingredient', index: 0 }, { kind: 'step', index: 0 }] }] };
+  const input = recipeEdit.parse({ ...recipeInput(), title: 'Crème & Tofu', slug: 'ignored', content: JSON.stringify(content), youtubeUrl: 'https://youtu.be/abcdefghijk', servingGrams: '250', caloriesKcal: '310', servings: '4', totalMinutes: '45' });
+  input.allergens = ['soy','sesame'];
+  const id = await saveRecipe(db, 'admin', input, clock);
+  expect(await db.prepare('SELECT allergens FROM recipes WHERE id=?').bind(id).first('allergens')).toBe('["soy","sesame"]');
+  const saved = await db.prepare('SELECT slug,notes,youtube_video_id,serving_grams,calories_kcal FROM recipes WHERE id=?').bind(id).first();
+  expect(saved).toEqual({ slug: 'creme-tofu', notes: JSON.stringify(content.notes), youtube_video_id: 'abcdefghijk', serving_grams: 250, calories_kcal: 310 });
+  expect(await db.prepare('SELECT servings,total_minutes FROM recipes WHERE id=?').bind(id).first()).toEqual({ servings: 4, total_minutes: 45 });
+  expect(recipeEdit.safeParse({ ...input, servings: 0 }).success).toBe(false);
+  expect(recipeEdit.safeParse({ ...input, totalMinutes: -1 }).success).toBe(false);
+  await expect(saveRecipe(db, 'admin', { ...input, content: JSON.stringify({ ...content, notes: [{ text: 'Invalid', targets: [{ kind: 'step', index: 8 }] }] }) }, clock)).rejects.toThrow();
+  expect(await count('recipes')).toBe(1);
+  await expect(saveRecipe(db, 'admin', input, clock)).rejects.toThrow();
+  expect(await count('recipe_ingredients')).toBe(1);
 });
 
 it('rolls back gathering edits and venue creation if notification persistence fails', async () => {
@@ -359,42 +441,46 @@ it('bases a rescheduled registration window on actual earlier dinners', async ()
   expect((await registrationWindow(db, 'third'))!.opensAt).toBe(Date.parse('2026-10-28T23:00:00Z'));
 });
 
-it('validates WebP metadata, stores variants in local R2, and enforces photo ownership/order', async () => {
-  const bytes = new Uint8Array(
-    Buffer.from('UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA', 'base64'),
-  );
+it('replaces a single recipe photo, rejects stale writes and deletes both variants safely', async () => {
+  const bytes = new Uint8Array(Buffer.from('UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA', 'base64'));
   expect(webpDimensions(bytes).width).toBeGreaterThan(0);
   expect(() => webpDimensions(new TextEncoder().encode('<svg></svg>'))).toThrow();
   const recipe = await saveRecipe(db, 'admin', recipeInput(), clock);
   const file = new File([bytes], 'synthetic.webp', { type: 'image/webp' });
-  await uploadRecipePhotos(db, bucket, recipe, 0, [file, file], [file, file], clock);
-  const photos = await db
-    .prepare(
-      'SELECT m.id,m.r2_key FROM media_assets m JOIN recipe_media rm ON rm.media_id=m.id WHERE rm.recipe_id=? ORDER BY position',
-    )
-    .bind(recipe)
-    .all<{ id: string; r2_key: string }>();
-  expect(photos.results).toHaveLength(2);
-  expect(await bucket.get(photos.results[0].r2_key)).toBeTruthy();
-  const ordered = photos.results.map((p) => p.id).reverse();
-  await orderRecipePhotos(
-    db,
-    recipe,
-    1,
-    ordered,
-    ordered[0],
-    Object.fromEntries(ordered.map((id) => [id, 'Synthetic lentil dish'])),
-    clock,
-  );
-  expect(
-    (await db
-      .prepare('SELECT media_id FROM recipe_media WHERE recipe_id=? AND is_cover=1')
-      .bind(recipe)
-      .first())!.media_id,
-  ).toBe(ordered[0]);
-  await expect(
-    orderRecipePhotos(db, recipe, 2, ['foreign-image'], ordered[0], {}, clock),
-  ).rejects.toThrow();
+  await expect(uploadRecipePhotos(db,bucket,recipe,0,[file,file],[file,file],clock)).rejects.toThrow();
+  await uploadRecipePhotos(db,bucket,recipe,0,[file],[file],clock);
+  const first = await db.prepare('SELECT id,r2_key FROM media_assets').first<{id:string;r2_key:string}>();
+  expect(await bucket.get(first!.r2_key)).toBeTruthy();
+  await expect(uploadRecipePhotos(db,bucket,recipe,0,[file],[file],clock)).rejects.toThrow();
+  expect(await bucket.get(first!.r2_key)).toBeTruthy();
+  expect((await bucket.list()).objects).toHaveLength(2);
+  await uploadRecipePhotos(db,bucket,recipe,1,[file],[file],clock);
+  expect(await count('recipe_media')).toBe(1);
+  expect(await count('dish_media')).toBe(1);
+  expect(await count('media_assets')).toBe(1);
+  expect(await bucket.get(first!.r2_key)).toBeNull();
+  const second = await db.prepare('SELECT id,r2_key FROM media_assets').first<{id:string;r2_key:string}>();
+  await expect(describeRecipePhoto(db,recipe,2,'foreign-image','Not mine',clock)).rejects.toThrow();
+  await describeRecipePhoto(db,recipe,2,second!.id,'Synthetic dish',clock);
+  await expect(deleteRecipePhoto(db,bucket,recipe,2,clock)).rejects.toThrow();
+  expect(await count('recipe_media')).toBe(1);
+  await deleteRecipePhoto(db,bucket,recipe,3,clock);
+  expect(await count('recipe_media')).toBe(0);
+  expect(await count('dish_media')).toBe(0);
+  expect(await count('media_assets')).toBe(0);
+  expect((await bucket.list()).objects).toHaveLength(0);
+});
+it('retains cleanup metadata when storage deletion fails and retries it later', async () => {
+  const bytes = new Uint8Array(Buffer.from('UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA','base64'));
+  const file=new File([bytes],'synthetic.webp',{type:'image/webp'});
+  const recipe=await saveRecipe(db,'admin',recipeInput(),clock);
+  await uploadRecipePhotos(db,bucket,recipe,0,[file],[file],clock);
+  const failing={delete:async()=>{throw new Error('synthetic storage failure');}} as unknown as R2Bucket;
+  expect(await deleteRecipePhoto(db,failing,recipe,1,clock)).toEqual({pendingCleanup:1});
+  expect(await count('recipe_media')).toBe(0);
+  expect(await count('media_assets')).toBe(1);
+  expect(await cleanupUnusedRecipeMedia(db,bucket)).toEqual({pendingCleanup:0});
+  expect(await count('media_assets')).toBe(0);
 });
 
 // Organizer-only walk-ins and absence are tested against real SQLite triggers.
@@ -408,7 +494,15 @@ import {
 } from '../src/lib/server/admin/gathering-participants';
 import { cleanupPrivacy } from '../src/lib/server/privacy/cleanup';
 import { load as overviewLoad } from '../src/routes/admin/(panel)/+page.server';
-import { load as gatheringLoad } from '../src/routes/admin/(panel)/events/+page.server';
+import { load as loadGatherings } from '../src/routes/admin/(panel)/events/+page.server';
+async function gatheringLoad(request: Parameters<typeof loadGatherings>[0]) {
+  return atFixtureTime(() => loadGatherings(request));
+}
+async function atFixtureTime<T>(read: () => Promise<T>) {
+  const now = vi.spyOn(Date, 'now').mockImplementation(() => clock);
+  try { return await read(); }
+  finally { now.mockRestore(); }
+}
 const walkIn = (extra: Record<string, unknown> = {}) =>
   walkInInput.parse({
     id: crypto.randomUUID(),
@@ -618,7 +712,7 @@ it('defaults to the next gathering, combines both participant types and orders b
   });
   expect(data.selected?.confirmed).toBe(2);
   expect(data.selected?.budget).toEqual({ starter: 0, main: 0, dessert: 0 });
-  const overview = await overviewLoad(request as unknown as Parameters<typeof overviewLoad>[0]);
+  const overview = await atFixtureTime(() => overviewLoad(request as unknown as Parameters<typeof overviewLoad>[0]));
   expect(overview.counts.find((r) => r.status === 'confirmed')?.total).toBe(2);
   expect(overview.counts.find((r) => r.status === 'no_show')?.total).toBe(1);
 });
@@ -993,4 +1087,49 @@ it('matches the organizer budget table at ten and twenty people, excluding other
   const withUnannounced = await gatheringLoad(request);
   expect(withUnannounced.selected?.confirmed).toBe(23);
   expect(withUnannounced.selected?.budget).toEqual({starter:34,main:51,dessert:34});
+});
+import { announcementInput, deleteAnnouncement, publishedAnnouncements, saveAnnouncement } from '../src/lib/server/admin/announcements';
+import { maintainUpcomingEvents } from '../src/lib/server/events/repository';
+import { load as loadHomepage } from '../src/routes/+page.server';
+
+it('returns four public dates and labels the two planning dates in admin', async () => {
+  await db.prepare("UPDATE events SET occurrence_key='2026-10-26' WHERE id='e'").run();
+  await maintainUpcomingEvents(db, clock);
+  const request = {
+    platform: { env: { DB: timed } },
+    locals: { admin: { id: 'admin' } },
+    url: new URL('http://localhost/admin/events'),
+  } as unknown as Parameters<typeof loadGatherings>[0];
+  const organizer = await gatheringLoad(request);
+  const homepage = await atFixtureTime(() => Promise.resolve(loadHomepage(request as unknown as Parameters<typeof loadHomepage>[0])));
+  expect(organizer.rows).toHaveLength(6);
+  expect(homepage.gatherings.map(row => row.id)).toEqual(organizer.rows.slice(0,4).map(row => row.id));
+  expect(organizer.adminOnlyIds).toEqual(organizer.rows.slice(4).map(row => row.id));
+});
+
+it('publishes only visible announcements and rejects stale edits', async () => {
+  const post = announcementInput.parse({ id: '', version: '0', title: ' Dinner update ', body: 'Doors open at 18:00.', published: true });
+  expect(announcementInput.safeParse({ ...post, version: '0', body: '   ' }).success).toBe(false);
+  const id = (await saveAnnouncement(db, post, clock))!;
+  await saveAnnouncement(db, { ...post, title: 'Private draft', published: false }, clock);
+  expect(await publishedAnnouncements(db)).toEqual([{ id, title: 'Dinner update', body: post.body }]);
+  expect(await saveAnnouncement(db, { ...post, id, body: 'Updated time.' }, clock + 1)).toBe(id);
+  expect(await saveAnnouncement(db, { ...post, id, published: false }, clock + 2)).toBeNull();
+  expect((await publishedAnnouncements(db))[0]?.body).toBe('Updated time.');
+  await saveAnnouncement(db, { ...post, id, version: 1, published: false }, clock + 3);
+  expect(await publishedAnnouncements(db)).toEqual([]);
+  expect(await deleteAnnouncement(db, id, 1)).toBe(false);
+  expect(await deleteAnnouncement(db, id, 2)).toBe(true);
+  expect(await deleteAnnouncement(db, id, 2)).toBe(false);
+});
+
+it('orders published announcements by editable position and preserves stale-write protection', async () => {
+  const input = announcementInput.parse({ id: '', version: '0', title: 'First', body: 'Message', published: true, sortOrder: '1' });
+  const first = (await saveAnnouncement(db, input, clock))!;
+  const second = (await saveAnnouncement(db, { ...input, title: 'Second', sortOrder: 2 }, clock + 1))!;
+  expect((await publishedAnnouncements(db)).map(row => row.id)).toEqual([first, second]);
+  expect(await saveAnnouncement(db, { ...input, id: second, title: 'Second', sortOrder: 0 }, clock + 2)).toBe(second);
+  expect((await publishedAnnouncements(db)).map(row => row.id)).toEqual([second, first]);
+  expect(await saveAnnouncement(db, { ...input, id: second, sortOrder: 3 }, clock + 3)).toBeNull();
+  expect(announcementInput.safeParse({ ...input, version: '0', sortOrder: '-1' }).success).toBe(false);
 });

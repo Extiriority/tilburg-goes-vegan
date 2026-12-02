@@ -1,5 +1,16 @@
 # Implementation plan
 
+Release management: dev → staging → main, with main reserved for production.
+CI verifies before environment-scoped deployment and tags successful deployments
+using Amsterdam date plus workflow run number. Production deployment remains
+gated pending the existing launch requirements; see DEPLOYMENT.md.
+
+The local operations runner now maintains six upcoming fortnightly occurrences, with only the first four visible on the public homepage. Use `npm run operations:watch:local` for ongoing local replenishment or `npm run operations:run:local -- --schedule-only` for a one-off refill without reminders or cleanup. Production scheduling is still a separate launch step.
+
+Recipe editor increment: growing ingredient/preparation/note fields, clickable numbered note references, automatic title slugs, optional grams/kcal and YouTube tutorial, existing optional photo workflow, and public Cook Mode. See RECIPES.md. Local-only; no deployment.
+
+Local scheduled reminder queuing is implemented: Saturday 10:00 undecided and Sunday 18:00 confirmed, with timezone conversion, conditional writes, catch-up limits and per-registration deduplication. The operations runner queues these after cleanup/cutoff cancellation/waiting-list promotion. SMTP transport, rendering, retries and production scheduler remain subsequent slices. See EMAIL_REMINDERS.md.
+
 Local admin increment now covers the shared login, registration/waiting lists with safe edits, gathering editing/cancellation, gathering-day manual promotions and recipe/photo publication. Production auth validation, email/password-reset delivery, R2 provisioning approval and launch operations remain separate gates. See ADMIN.md.
 
 Local meal allocation and automatic waiting-list promotion through Sunday are implemented, with atomic notification intents and a combined privacy/waiting-list watcher. Authenticated contacted-person promotion is implemented locally; email delivery and production scheduling remain subsequent gates. See WAITING_LIST.md.
@@ -35,3 +46,5 @@ Quick-add organizer increment complete: compact name/group/source fields, automa
 Local organizer role increment complete: shared volunteer slots, organizer chef expense bookkeeping and compact name/group/role/source layout. Local migration 0013 applied; 92 tests pass and type checks are clean. No deployment.
 
 Implemented status/deadline refinements with exact gathering-day midnight and cutoff tests, notification atomicity/idempotency, grouped lists and revised payment displays. Local operations sweep and authenticated admin/private-page catch-up handle undecided expiry. 96 tests pass. Production scheduling and email delivery remain pending; no deployment.
+
+SEO increment implemented locally: language URLs, structured data, sitemap/robots, social metadata and editable descriptions. Launch validation requires the confirmed domain, production headers, Google rich-result/social-preview checks and Search Console ownership. See SEO.md.

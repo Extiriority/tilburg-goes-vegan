@@ -2,6 +2,22 @@
 
 Version 1.0 | 14 October 2026
 
+Pantry amendment: organizers track shared ingredients across editions in an authenticated pantry panel. Maintain exact remaining amounts and selected units (g, kg, ml, l, pieces, jars, cans or packets), with up to three decimals. Zero amounts appear in a red empty-items section above the searchable list; unknown amounts remain Not counted. Use the organizers’ 74-item inventory supplied on 2 December 2026 as starting stock in spices/herbs, liquids, baking and other. Preserve tablespoons, cubes, half jars/bulbs and optional packaging notes (packet amounts are stored as total grams). Replace only untouched starter placeholders; retain edited/custom rows. Support bilingual fuzzy search/highlighting, category icons, adding/editing and stale-write protection. A clipboard button copies counted stock and empty items for manual WhatsApp sharing, with only a count of uncounted items. No messages are sent, no participant details are included and no shopping list is automatically calculated from recipes.
+
+Main Chef communication: chefs buy groceries for their dish and are fully reimbursed. Their confirmation emails explain that organizers will contact them before shopping to coordinate dishes with other chefs, discuss the budget and check ingredients already available. This is manual organizer follow-up, not automated menu/course assignment.
+
+Registration layout amendment: initially show name, email, role and date. Use native disclosures for extra guests (default zero), allergies with explicit consent inside, and optional comments. Keep values when collapsed. Reminder-only selection sits below the primary button and changes its label to Request reminder; it still reserves no place. Use a short retention note linking to the full privacy notice. Validation opens the affected optional section.
+
+2 December 2026 homepage amendment: use click-to-load Google Maps and Google Maps directions. Dinner at 19:00 is the main arrival option; cooking from 17:00 and chat/games from 18:00 are optional alternatives. Hero plants respond smoothly to desktop scrolling and sway continuously on mobile while visible, respecting reduced-motion preferences.
+
+Private management deadline amendment: participants can edit or cancel before the scheduled dinner start. Their private link remains available for viewing until dinner ends. The earlier Saturday confirmation deadline still applies.
+
+Gathering horizon amendment: maintain six upcoming fortnightly occurrences for planning. The homepage and its registration picker receive only the next four, with the existing next-two registration opening rules. Dates beyond the public horizon are labelled admin-only in the organizer picker. Local operations replenish the horizon without replacing edits or cancellations; production scheduling remains pending.
+
+Announcements amendment: authenticated organizers can post, edit, hide and delete plain-text announcements at /admin/announcements. The homepage cycles through up to five published announcements, newest first, and omits the section when empty. Visitors can pause and navigate manually; reduced-motion preferences disable autoplay by default. UI labels are bilingual; messages appear as written. Announcements do not send email.
+
+16 October recipe photo amendment: one optional image per recipe, automatically used as cover, with replacement, deletion and accessible description editing. This supersedes multiple-image/ordering requirements for recipes. Existing multi-photo recipes remain intact until explicit replacement/deletion. No deployment.
+
 Admin increment: local shared organizer login, editable registration/waiting lists, gathering date/venue/capacity edits and cancellation, contacted-person promotion, and immediate recipe/photo publication are implemented. For special dates, registration always closes on the latest preceding Saturday at 16:00; automatic promotion stops at gathering-day midnight, and contacted-person manual promotion is allowed on that day before 19:00. See ADMIN.md. Production access and password-reset email remain disabled/pending.
 
 Meal-allocation decision: freeze the confirmed participant count, including confirmed volunteers, at the Saturday 16:00 cutoff. Undecided and waiting-list participants reserve no meal. Local automatic FIFO promotion through Sunday is implemented within this ceiling; Monday manual actions and production scheduling remain pending. See WAITING_LIST.md.
@@ -162,3 +178,19 @@ Organizer role amendment: quick-add supports Guest, Helper chef and Chef from Wh
 Status amendment: Confirmed indicates a retained booking, not attendance. No-show is available from 00:00 Europe/Amsterdam on the gathering date (through identity retention), rather than dinner start. No-show rows show unpaid contribution remaining (whole party, chef lead free, subtract recorded payments) instead of Paid controls. Cancelled rows hide financial controls without deleting stored money. Existing undecided bookings remain visible before Saturday cutoff, but organizers cannot newly choose Undecided; remaining undecided bookings are cancelled at cutoff with idempotent queued notifications. New waiting-list selections require full gathering capacity; existing waiting-list records remain identifiable and promotion rules are unchanged. The main list contains confirmed/existing undecided records; waiting-list, no-show and cancelled entries have separate groups below.
 
 Budget correction: estimated course budgets use max(0, confirmed people - 3) times EUR 2/3/2 (starter/main/dessert), total max(0,n-3)*7. This supersedes the earlier all-people-without-deduction estimate. The deduction is a fixed three places per the supplied table; recorded payments and actual-cost balance remain independent.
+
+Payment preview amendment: the organizer gathering participant-count chip opens a centered bilingual dialog with a dummy QR illustration. This preview has no payment destination or payment processing. Real online payments require a separate product decision.
+
+The organizer budget copy includes the gathering's reported allergen names and aggregated dietary details when present, in the selected interface language.
+
+Announcement ordering amendment: organizers edit a display-order number alongside title and message. Lower numbers appear first in the homepage carousel and organizer list; equal positions retain newest-publication ordering.
+
+Recipe navigation includes client-side fuzzy title search over the loaded organizer list (up to 100 recipes), with a compact search field and add button. Matching recipe title letters are highlighted. Announcements show the add form directly, with a new-announcement link when editing.
+
+Public recipe search uses the same fuzzy title matching and highlight component as organizer recipes. It updates while typing and combines with course filtering over the 100 most recent loaded recipes.
+
+Announcement carousel controls sit below the card. Cycling pauses while hovered or keyboard-focused, while the explicit play/pause control and reduced-motion preference remain supported.
+
+SEO amendment (24 November 2026): the confirmed public origin is https://www.tilburggoesvegan.nl. Public Dutch and English pages use /nl/ and /en/, with URL-authoritative language, canonical/hreflang, social metadata, Organization/Recipe/Event JSON-LD, public gathering detail pages, sitemap and robots routes. Organizers edit page descriptions per language in Overview and recipe descriptions in the recipe editor. Non-production remains noindex. See SEO.md.
+
+Pantry stock import (2 December 2026): 74 supplied items, four inventory sections, tbsp/cubes/bulbs alongside existing units, and optional packaging notes (up to 100 characters), included in the WhatsApp copy. Migration preserves edited or counted entries and custom items.

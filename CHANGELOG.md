@@ -1,5 +1,128 @@
 # Changelog
 
+- Imported the organizers’ 74 pantry items and exact stock into four sections, retaining mixed units and packet-size notes. Existing edited/countable stock is preserved.
+
+- Added an organizer pantry with 65 uncounted starter ingredients, exact quantities/units, red empty-item links, editable entries with stale-write protection, bilingual fuzzy search/highlighting, SVG category icons and a WhatsApp clipboard summary.
+
+- Clarified Main Chef grocery shopping and full reimbursement on the homepage and in bilingual confirmation emails, including organizer contact before shopping to coordinate dishes, budget and existing ingredients.
+
+- Simplified public registration to four visible fields with expandable guests/allergies/comments, consent inside the allergy section, a separate reminder-only option and a shorter privacy footer. Collapsing sections preserves entered values.
+
+- Replaced the venue card's leading diagonal arrow with a matching SVG map icon, retaining the external-link arrow in its directions text.
+
+- Grouped privacy subheadings visually with their following paragraphs using larger section gaps and tighter heading-to-body spacing.
+
+- Restored click-to-load Google Maps, clarified dinner at 19:00 with optional earlier cooking/socializing in both languages, and added gentle scroll-driven desktop/mobile plant motion with reduced-motion support.
+
+- Replaced the old local-test privacy notice with bilingual operational information using the confirmed Tilburg Goes Vegan name/contact, retention, providers, consent and privacy-request details; final organizer review precedes public cutover.
+
+- Added gated production registration/admin, atomic public-write limits, one-time organizer password resets, private scheduled retention/recurrence/wait-list/reminder processing, live EU SMTP notification rendering and failure review, isolated production bootstrap, and a private daily backup workflow. Domain cutover and live validation remain pending.
+
+- Added verified branch deployments (staging → private staging, main → gated production), Amsterdam date-based release tags, isolated resource configuration and demo-domain cutover instructions. Production launch requirements remain pending.
+
+- Replaced the colleague-named SMTP address in outgoing From headers with hallo@mailgun.tilburggoesvegan.nl; replies use the existing organizer mailbox.
+
+- Connected automatic staging confirmations to the verified Mailgun EU domain, with replies directed to the organizer mailbox and the two-address test restriction retained.
+
+- Added a playful bilingual error page with a licensed, locally hosted photograph of carrots by Wayne Pulford.
+
+- Removed gathering detail links from homepage cards while keeping the public pages and production sitemap entries.
+
+- Added language-specific public URLs, editable SEO descriptions, canonical/hreflang and social metadata, robots/sitemap routes, structured Organization/Recipe/Event data and public gathering details. See docs/SEO.md. Migration 0021 applied locally.
+
+- Added editable announcement display order for the homepage carousel and organizer list.
+
+- Included reported gathering allergens and dietary details when copying the course budget for WhatsApp.
+
+- Made the organizer gathering budget chip open a bilingual dummy payment QR preview.
+
+- Fixed staging Access key retrieval using the redirect mode supported by Cloudflare Workers, removing the deployment's expiring key snapshot dependency.
+
+- Added a scheduled staging Worker for sandbox SMTP confirmations to approved testers.
+
+- Fixed browser submissions on organizer pages while preserving cross-site form checks and private-link referrer protection.
+
+- Added a fail-closed staging mode for registration and organizer sign-in that verifies the Cloudflare Access assertion. Production remains disabled.
+
+- Closed participant edits and cancellations at dinner start and updated the confirmation email. Private links remain viewable until dinner ends.
+
+- Added permanent participant deletion from the organizer list, including linked database records and protection against stale edits.
+
+- Added branded bilingual local confirmation emails with plain-text and HTML formats and a verified private management link.
+
+- Fixed the local Mailgun queue command so Wrangler startup messages cannot be mistaken for JSON results.
+
+- Added a sandbox sender for one persistent local registration confirmation per run, with atomic claims, bounded retries and no automatic resend after ambiguous delivery.
+
+- Added a local Mailgun confirmation test driven by a synthetic registration in an isolated D1 outbox.
+
+- Added a local PowerShell command to send one dummy email through the Mailgun sandbox with a hidden password prompt.
+
+- Added confirmed announcement deletion and a homepage carousel with manual navigation, pause and reduced-motion support.
+
+- Extended the rolling fortnightly schedule to six planned dates. The homepage shows only the next four; later dates are marked admin-only. Local operations now replenish the schedule.
+
+- Added organizer-managed announcements with editable title/message, a homepage visibility toggle and a public section for the five newest published posts.
+
+- Added optional recipe allergen selection using shared icons/categories, validated storage and possible-allergen chips on public details. Local migration 0018 keeps existing recipes unmarked.
+
+- Added live recipe-photo cropping with zoom and positioning for new or existing images, local 4:3 WebP generation and an explicit apply-before-save flow.
+
+- Simplified recipe photos to one optional image with replace/delete and description editing. Atomic version checks preserve current photos on stale requests; unreferenced variants are cleaned up with retry metadata on storage failure. Legacy photos remain until explicitly replaced/deleted.
+
+- Widened desktop recipe details to a maximum of 1440px, retaining equal columns and mobile stacking.
+
+- Made desktop recipe text and photo/video columns equal in width.
+
+- Moved recipe tutorials into the desktop photo sidebar while keeping them below the steps on mobile, with one opt-in player instance.
+
+- Fixed YouTube error 153 by letting the opt-in tutorial iframe send an origin-only referrer; global private-link referrer protection stays unchanged.
+
+- Strengthened the alternating preparation-row green for clearer separation.
+
+- Moved ingredient note links inline beside ingredient text.
+
+- Tightened ingredient/preparation spacing and added pale alternating step backgrounds while retaining yellow selected-step highlights and 44px tap targets.
+
+- Added ingredient checkboxes with strikethrough, clickable yellow preparation highlights with numbered stamps, hover feedback and a proper Cook Mode toggle. Cooking progress stays local to the page.
+
+- Restyled recipe details with chef credit beside the title, matching servings/time icons, a rounded photo gallery on the right and nutrition at the bottom; mobile stacks the gallery above instructions.
+
+- Rounded public recipe-card corners, clipping cover images to the same curve.
+
+- Added optional serving counts and total minutes to recipe editing, cards and details; existing serving weights also appear on cards. Local migration 0017 preserves unspecified values as empty.
+
+- Added a chef-hat SVG beside chef credits on recipe cards, with a screen-reader label.
+
+- Color-coded recipe course chips: yellow soup bowl for starters, green serving dish for mains, and pink cupcake for desserts, with matching SVG icons and visible text labels.
+
+- Added a bilingual course chip beside each public recipe-card title.
+
+- Redesigned the public recipe listing as two columns of image-led cards, with larger responsive photos and text underneath; cards stack on small screens.
+
+- Rebuilt recipe authoring with growing quantity/ingredient rows, numbered steps and linked notes, automatic slugs, optional serving grams/kcal and a click-to-load YouTube tutorial. Added public Cook Mode and retained optional photo uploads. Local migration 0016 preserves existing recipes.
+
+- Added local Saturday/Sunday reminder queuing with Amsterdam DST handling, deadline guards, concurrent deduplication and privacy cleanup tests. No messages are sent or deployed.
+- Repaired migration history lost with the deleted branch: restored 0014 and Drizzle metadata so fresh databases correctly apply the existing 0015 rollback; the final schema still has no photo-consent field.
+
+- Tightened mobile agenda cards with abbreviated months and single-line availability chips to keep adjacent cards aligned.
+
+- Explicitly welcomed beginners in the English and Dutch helper-chef descriptions.
+
+- Added chatting alongside games in the bilingual guest description.
+
+- Clarified guest arrival times: games from 18:00 and dinner at 19:00, in both languages.
+
+- Added the 19:00 dinner start to the bilingual guest-role description.
+
+- Simplified bilingual role descriptions by removing repeated prices, naming the chef card Main Chef/Hoofdchef and welcoming guests for games and/or dinner.
+
+- Added colored agenda availability chips, defaulted signup to the first open gathering, and linked open agenda cards to the matching form selection.
+
+- Moved join-section contact/map below the form on mobile only, shortened gray gathering notices to their opening weekday/day, and colored availability green, mustard yellow and pink.
+
+- Restored the undecided checkbox at the bottom of the registration form with bilingual wording for a selected-dinner email reminder, without implying a mailing-list subscription.
+
 ## 2026-10-15
 
 - Simplified the organizer allergen editor with a shorter heading, removed introductory copy and tighter checkbox spacing while retaining touch targets.
@@ -200,3 +323,17 @@
 - Enabled no-show from gathering-day midnight, added unpaid Missing amounts and hid cancelled financial controls. Grouped waiting/no-show/cancelled rows below the main list. Restricted new undecided/waiting choices and added atomic cutoff expiry of undecided bookings with deduplicated queued notifications. 96 tests and browser/type checks pass; no deployment.
 
 - Replaced locale-dependent gathering datetime controls with explicit 24-hour time entry for editing and creation. Preserved Amsterdam scheduling; focused tests, type checks and mobile browser validation pass.
+
+- Moved the dummy QR preview to the participant count and added budget copying for WhatsApp with bilingual feedback.
+
+- Compacted announcement navigation with a search field, add icon and fuzzy title matching.
+
+- Moved compact fuzzy search to the recipe organizer panel and retained the announcement add icon.
+
+- Highlighted fuzzy recipe title matches and removed the redundant add-announcement button.
+
+- Added instant fuzzy title search and highlighted matches to public recipes, with live course filtering.
+
+- Replaced the public recipe category dropdown with responsive course filter chips.
+
+- Moved announcement controls below the card with subtle icons and paused cycling during hover or keyboard focus.

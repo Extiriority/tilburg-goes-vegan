@@ -1,5 +1,21 @@
 # Privacy and retention
 
+The authenticated pantry stores shared ingredient names/amounts, not participant
+or dietary reports. Its WhatsApp copy action writes only pantry information to
+the organizer's clipboard, without contacting WhatsApp or sending a message.
+
+Production operations call the existing privacy cleanup service every minute,
+before processing reminders/email. Expiring public-write limiter keys contain
+only time-window HMACs of client addresses and are removed after the window.
+Password-reset links are hash-only, expire after 30 minutes and are removed
+after use/expiry; consuming one invalidates all organizer sessions. Private
+backup export/recovery procedures are documented in DEPLOYMENT.md; the organizer
+approved 30-day backup expiry on 2 December 2026 and the bucket rule is enabled.
+
+Organizers can permanently delete one participant from the gathering editor. The local database removes the registration or walk-in and all linked tokens, mutation receipts, attendance markers and outbox/attempt records. Gathering-wide counts, shared dietary reports and non-identifying audits are separate. Previously sent email, provider logs, backups and other external copies are not removed by this action.
+
+Recipe YouTube tutorials render a local load button first. No YouTube iframe or remote thumbnail loads until the visitor chooses to load the tutorial. The resulting youtube-nocookie.com embed still connects to a third party; the bilingual UI and privacy page explain this.
+
 The local organizer panel is authenticated, no-store and noindex. Admin queries omit identity after +7 days and dietary data after +24 hours even if cleanup is delayed. Dietary notes are view-only; organizer edits do not invent participant consent. Audits record action/event/admin only; no participant text or bearer credentials. Recipe image conversion strips original metadata before optimized variants are uploaded. See ADMIN.md for access and remaining production gates.
 
 Confirmed 14 October 2026: count elapsed UTC time from scheduled dinner end, including cancelled gatherings: +24 hours dietary cleanup and +7×24 hours participant deletion. Local cleanup and an opt-in minute watcher are implemented; production scheduling and external-system deletion remain pending. See PRIVACY_CLEANUP.md.
@@ -10,7 +26,7 @@ Personal-data deletion must account for email copies, backups, logs and the sepa
 
 ## Operational checks
 
-The homepage location card contacts OpenStreetMap only after the visitor clicks “Show map”. Before that click it renders a local decorative placeholder with no OpenStreetMap resources or preconnect. The address and external directions link remain available independently. Include this optional third-party map in the bilingual privacy notice before launch.
+The homepage location card contacts Google Maps only after the visitor clicks “Show map”. Before that click it renders a local decorative placeholder with no Google Maps resources or preconnect. The address and external directions link remain available independently. The bilingual privacy notice explains this optional third-party map, IP sharing and possible Google cookies.
 
 - Review privacy notice in English and Dutch before publication.
 - Validate lawful basis and consent UX with the organizers.

@@ -11,3 +11,7 @@ coverage/
 .dev.vars*
 *.log
 .idea
+/wrangler.staging.local.jsonc
+/wrangler.staging-mail.local.jsonc
+/wrangler.release.local.jsonc
+/wrangler.operations.local.jsonc

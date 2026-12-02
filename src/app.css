@@ -2,6 +2,16 @@
 @import '@fontsource-variable/fredoka';
 @import '@fontsource-variable/karla';
 
+.announcement-list { display: grid; gap: 12px; margin-top: 20px; }
+.participant-delete { margin-top: 16px; }
+.participant-delete summary { cursor: pointer; color: var(--color-raspd); }
+.participant-delete form { display: grid; justify-items: start; gap: 8px; margin-top: 8px; }
+#announcements { padding-bottom: 24px; }
+#announcements + #evening { padding-top: 24px; }
+.announcement-card { padding: clamp(16px, 3vw, 28px); border-inline-start: 4px solid var(--color-forest); overflow-wrap: anywhere; }
+.announcement-card h3 { color: var(--color-forest); }
+.announcement-card p { margin-top: 8px; white-space: pre-wrap; }
+
 @theme {
   --color-paper: #fdfbf4; --color-paper2: #f7f3e6; --color-butter: #f6eaae;
   --color-zest: #ffe81c; --color-rasp: #be4175; --color-raspd: #9d2f5e;
@@ -9,6 +19,38 @@
   --color-line: rgb(35 38 28 / .16);
   --font-body: 'Karla Variable', sans-serif; --font-display: 'Fredoka Variable', sans-serif;
 }
+
+.recipe-repeat { border: 0; padding: 0; min-width: 0; }
+.admin-single-recipe-photo { display: block; width: 100%; max-width: 400px; height: auto; border-radius: 12px; margin-block: 20px; }
+.recipe-repeat legend { font-family: var(--font-display); font-size: 1.2rem; margin-bottom: 10px; }
+.recipe-ingredient-row { display: grid; grid-template-columns: minmax(88px, .4fr) minmax(0, 1fr) 44px; gap: 8px; align-items: end; margin-bottom: 12px; }
+.recipe-ingredient-row:has(.recipe-link-target) { grid-template-columns: minmax(88px, .4fr) minmax(0, 1fr) 44px; }
+.recipe-ingredient-row .recipe-link-target { grid-column: 2; }
+.recipe-ingredient-row .recipe-remove { grid-column: 3; grid-row: 1; }
+.recipe-ingredient-row label { font-size: .85rem; }
+.recipe-step-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: end; margin-bottom: 12px; }
+.recipe-repeat .full { grid-column: 1 / -1; }
+.recipe-repeat label { min-width: 0; }
+.recipe-allergen-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 12px; }
+.recipe-allergen-options label { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+.recipe-allergen-options input { flex: 0 0 20px; width: 20px; height: 20px; accent-color: var(--color-forest); }
+.recipe-allergen-summary { margin-top: 20px; }
+.recipe-allergen-summary ul { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; margin-top: 8px; }
+.recipe-allergen-summary li { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 5px 10px; background: #fff0b3; color: var(--color-forest); font-size: .8rem; }
+@media (max-width: 400px) { .recipe-allergen-options { grid-template-columns: 1fr; } }
+.recipe-link-target, .recipe-remove { min-height: 44px; min-width: 44px; border: 1px solid var(--color-line); border-radius: 4px; background: var(--color-paper); color: var(--color-forest); padding: 6px; cursor: pointer; }
+.recipe-link-target[aria-pressed=true] { background: #e0f2e4; border-color: var(--color-forest); }
+.recipe-note-link { color: var(--color-forest); font-size: .85rem; white-space: nowrap; }
+.recipe-notes { padding: 20px; margin-top: 32px; }
+.recipe-detail .recipe-notes h2 { margin-top: 0; }
+.recipe-tutorial { width: 100%; aspect-ratio: 16 / 9; border: 0; margin-top: 16px; }
+.cook-mode { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.cook-mode button { min-height: 44px; border: 1px solid var(--color-line); border-radius: 999px; padding: 8px 16px; color: var(--color-forest); background: var(--color-paper); cursor: pointer; }
+.cook-mode button[aria-checked=true] { background: #e0f2e4; }
+.cook-mode button { display: inline-flex; align-items: center; gap: 10px; }
+.cook-mode-toggle { display: inline-flex; align-items: center; width: 32px; height: 20px; padding: 3px; border-radius: 999px; background: #909787; }
+.cook-mode-toggle > span { width: 14px; height: 14px; border-radius: 50%; background: white; }
+.cook-mode button[aria-checked=true] .cook-mode-toggle { background: var(--color-forest); justify-content: flex-end; }
 
 @layer base {
   html { scroll-behavior: smooth; scroll-padding-top: 6rem; caret-color: var(--color-rasp); scrollbar-color: #c9c2a8 var(--color-paper2); }
@@ -108,8 +150,20 @@
   .date-card time { display: block; font-family: var(--font-display); }
   .day { display: block; font-size: 2.6rem; font-weight: 600; line-height: 1.1; }
   .month { display: block; font-size: 1.05rem; margin-top: 6px; }
+  .agenda-month-compact { display: none; }
   .date-card > .small { margin-top: 22px; color: var(--color-inksoft); }
   .date-status { font-size: .87rem; font-weight: 700; margin-top: 10px; }
+  .date-status[data-availability=available] { color: var(--color-forest); }
+  .date-status[data-availability=almost_full] { color: #896500; }
+  .date-status[data-availability=waiting_list] { color: var(--color-rasp); }
+  .date-status[data-availability=available], .date-status[data-availability=almost_full], .date-status[data-availability=waiting_list] { display: inline-block; padding: 4px 10px; border-radius: 999px; }
+  .date-status[data-availability=available] { background: #e0f2e4; }
+  .date-status[data-availability=almost_full] { background: #fff0b3; }
+  .date-status[data-availability=waiting_list] { background: #fbe2e9; }
+  .date-card { position: relative; }
+  .agenda-select { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+  .date-card:has(.agenda-select):hover { border-color: var(--color-forest); }
+  .date-card .date-status .opening-date { display: inline; font: inherit; }
   .date-future { background: transparent; border-style: dashed; border-color: #a7a797; }
   .date-future time { color: #686d61; }
   .future-label { display: inline-block; margin-top: 16px; color: var(--color-inksoft); font-size: .75rem; border-top: 1px solid var(--color-line); padding-top: 10px; }
@@ -152,6 +206,8 @@
   .mobile-action .button { flex-shrink: 0; font-size: .9rem; padding: 12px 18px; }
   .privacy-page { max-width: 760px; padding-block: 70px; }
   .privacy-page > p { margin-top: 24px; }
+  .privacy-page > h2 { margin-top: 36px; font-size: 1.15rem; line-height: 1.35; color: var(--color-forest); }
+  .privacy-page > h2 + p { margin-top: 10px; }
   .privacy-page a { color: var(--color-raspd); }
   .form-error,.field-error { color: #972840; }
   .form-error { margin-block: 18px; padding: 14px 16px; background: #fff0f1; border-left: 3px solid #972840; }
@@ -195,6 +251,10 @@
   .page-width { padding-inline: 20px; }
   .section-space { padding-block: 60px; }
   .hero-grid, .join-grid, .recipe-grid { grid-template-columns: 1fr; gap: 36px; }
+  .join-information { display: contents; }
+  .join-introduction { order: 0; }
+  .join-grid > .registration-preview { order: 1; }
+  .join-contact { order: 2; }
   .hero h1 { font-size: clamp(2.4rem, 8vw, 3.5rem); }
   .hero-details { max-width: 560px; }
   .hero-intro { max-width: 52ch; }
@@ -204,6 +264,12 @@
   .photo-grid .gallery-lead { height: 300px; }
   .gallery-section { padding-bottom: 60px; }
   .agenda-grid { grid-template-columns: 1fr 1fr; }
+  .agenda-grid .date-card { padding: 16px; min-width: 0; }
+  .agenda-month-full { display: none; }
+  .agenda-month-compact { display: inline; white-space: nowrap; }
+  .agenda-grid .date-status { font-size: .75rem; padding-inline: 8px; }
+  .agenda-grid .date-status[data-availability=available], .agenda-grid .date-status[data-availability=almost_full], .agenda-grid .date-status[data-availability=waiting_list] { white-space: nowrap; }
+  .agenda-grid .date-card > .small { font-size: .75rem; }
   .role-grid { grid-template-columns: 1fr; gap: 24px; }
   .recipe-grid picture { height: 280px; }
   .footer-grid { grid-template-columns: 1fr 1fr; gap: 40px 24px; }
@@ -302,6 +368,7 @@
 .admin-save-toast { margin: 0; padding: 12px 24px; border: 1px solid #b7d7bd; border-radius: 8px; background: #e5f2e6; color: #145e24; box-shadow: 0 4px 20px #0002; animation: admin-toast-fade 3s both; }
 @keyframes admin-toast-fade { 0% { opacity: 0; } 8%, 85% { opacity: 1; } 100% { opacity: 0; } }
 .admin-save-toast-pending { animation: none; background: #e1effb; color: #204d75; border-color: #b5d2ec; }
+@media (max-width: 380px) { .agenda-grid .date-card { padding: 12px; } .agenda-grid .date-status { font-size: .7rem; padding-inline: 6px; } }
 @media (prefers-reduced-motion: reduce) { .admin-save-toast { animation: none; } }
 .admin-people summary strong { min-width: 0; }
 

@@ -11,6 +11,31 @@ import {
 const id = () => text('id').primaryKey();
 const created = () => integer('created_at').notNull(); // UTC epoch milliseconds everywhere.
 
+export const pantryItems = sqliteTable('pantry_items', {
+  id: id(), nameEn: text('name_en').notNull(), nameNl: text('name_nl').notNull(),
+  category: text('category').notNull(), quantityMilli: integer('quantity_milli'), unit: text('unit').notNull(), notes: text('notes').notNull().default(''),
+  version: integer('version').notNull().default(0), updatedAt: integer('updated_at').notNull(),
+}, t => [
+  uniqueIndex('pantry_name_en').on(sql`lower(${t.nameEn})`),
+  check('pantry_values',sql`${t.category} IN ('spices','liquids','baking','other','sauces','oils','dry','canned') AND ${t.unit} IN ('g','kg','ml','l','pcs','jars','cans','packets','tbsp','cubes','bulbs') AND (${t.quantityMilli} IS NULL OR (typeof(${t.quantityMilli})='integer' AND ${t.quantityMilli} BETWEEN 0 AND 1000000000)) AND ${t.version}>=0`),
+]);
+
+export const seoMetadata = sqliteTable('seo_metadata', {
+  page: text('page').notNull(),
+  locale: text('locale').notNull(),
+  description: text('description').notNull().default(''),
+}, (t) => [primaryKey({ columns: [t.page, t.locale] })]);
+
+export const announcements = sqliteTable('announcements', {
+  id: id(),
+  title: text('title').notNull(),
+  body: text('body').notNull(),
+  sortOrder: integer('sort_order').notNull().default(0),
+  publishedAt: integer('published_at'),
+  updatedAt: integer('updated_at').notNull(),
+  version: integer('version').notNull().default(0),
+}, (t) => [index('announcements_published').on(t.publishedAt)]);
+
 // Gatherings and defaults
 export const gatheringDietary = sqliteTable('gathering_dietary', {
   eventId: text('event_id')
@@ -212,10 +237,18 @@ export const recipes = sqliteTable(
     slug: text('slug').notNull().unique(),
     title: text('title').notNull(),
     description: text('description'),
+    metaDescription: text('meta_description'),
     category: text('category', {
       enum: ['starter', 'main', 'dessert'],
     }).notNull(),
     chefCredit: text('chef_credit'),
+    notes: text('notes').notNull().default('[]'),
+    youtubeVideoId: text('youtube_video_id'),
+    servingGrams: integer('serving_grams'),
+    caloriesKcal: integer('calories_kcal'),
+    servings: integer('servings'),
+    totalMinutes: integer('total_minutes'),
+    allergens: text('allergens').notNull().default('[]'),
     version: integer('version').notNull().default(0),
     createdAt: created(),
     publishedAt: integer('published_at').notNull(),
@@ -345,6 +378,12 @@ export const recipeMedia = sqliteTable(
 );
 
 // Notifications and operational records
+export const requestLimits = sqliteTable('request_limits', {
+  key: text('key').primaryKey().notNull(),
+  attempts: integer('attempts').notNull(),
+  expiresAt: integer('expires_at').notNull(),
+}, t => [index('request_limits_expiry').on(t.expiresAt), check('request_limit_attempts', sql`${t.attempts}>0`)]);
+
 export const emailOutbox = sqliteTable(
   'email_outbox',
   {
