@@ -1,5 +1,7 @@
 # Registration increment — 14 October 2026
 
+3 December 2026 registration amendment: public signup offers Guest and Helper chef only; reject Main Chef at the public server validation boundary. Main Chefs must have attended once and joined the private WhatsApp community, where assignments are arranged and then recorded by organizers. No automatic attendance/membership verification or participant accounts. Queue one idempotent organizer_signup alert per new registration (including waitlist/reminder-only), replacing the initial volunteer-only alert. Include current name, email, role, status, extra guest count and optional general comments, never dietary fields or management tokens. Keep existing cancellation/promotion alerts. Include the configured private community invitation in confirmed/waitlisted participant emails for all roles, with a labelled HTML link; never commit the invitation or expose it in public markup. Organizer mailbox copies require manual deletion by dinner end +7 days; application cleanup still cascades outbox rows.
+
 ## Confirmed organizer decisions
 
 - Public signup is limited to the next two gatherings. Later dates open at local midnight following the occurrence two dinners before them. Both the UI and atomic registration/confirmation writes enforce the opening instant; clients cannot submit early by changing the form or request time. Existing records are preserved.

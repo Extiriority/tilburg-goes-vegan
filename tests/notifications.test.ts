@@ -44,3 +44,10 @@ it('explains chef groceries and coordination only in participant chef confirmati
   expect(renderNotification({...input,template:'registration_cancel',status:'cancelled'})?.body).not.toContain('buy the groceries');
   expect(renderNotification({...input,template:'waiting_list_promoted',locale:'nl'})?.body).toContain('We vergoeden de volledige kosten.');
 });
+
+
+it('notifies organizers for confirmed, waiting-list and reminder-only signups, without cancelled records', () => {
+  for (const status of ['confirmed','waiting_list','undecided']) expect(notificationApplicable('organizer_signup',status,'scheduled')).toBe(true);
+  expect(notificationApplicable('organizer_signup','cancelled','scheduled')).toBe(false);
+  expect(notificationApplicable('organizer_signup','confirmed','cancelled')).toBe(false);
+});

@@ -89,7 +89,7 @@ export async function register(db: D1Database, secret: string, input: Registrati
         SELECT r.id,r.id,?,e.ends_at,? FROM registrations r JOIN events e ON e.id=r.event_id WHERE r.id=?
         ON CONFLICT(id) DO NOTHING`).bind(tokenHash,now,id),
       emailIntent(db,crypto.randomUUID(),key,"'registration_' || r.status",now),
-      organizerIntents(db,id,`registration:${id}:volunteer`,'volunteer_signup',now,"r.role IN ('chef','helper_chef') AND r.status IN ('confirmed','waiting_list')")
+      ...(existing ? [] : [organizerIntents(db,id,`registration:${id}:organizer`,'organizer_signup',now,"r.status IN ('confirmed','waiting_list','undecided')")])
     ]);
   } catch (error) {
     const message = String(error);

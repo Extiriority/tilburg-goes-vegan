@@ -135,7 +135,7 @@
           >{t.role}<select name="role" required
             ><option value="guest">{t.guest} · €7</option><option value="helper_chef"
               >{t.helper} · €7</option
-            ><option value="chef">{t.chef} · {t.free}</option></select
+            ></select
           ></label
         >
         <label
@@ -158,6 +158,7 @@
               >{r.fields.eventId}</span
             >{/if}</label
         >
+        <p class="small full">{$locale === 'nl' ? 'Hoofdchef worden? Doe eerst een keer mee en sluit je aan bij onze WhatsApp-community. Hoofdchefs worden alleen via de community ingedeeld; de organisatoren leggen dit vast.' : 'Want to be a Main Chef? Attend a dinner first and join our WhatsApp community. Main Chefs are assigned through the community and recorded by the organizers.'}</p>
         <details class="full form-extra" open={extraOpen || fields.includes('extraGuests')} ontoggle={(event) => extraOpen = event.currentTarget.open}>
           <summary>{$locale === 'nl' ? 'Neem je iemand mee?' : 'Bringing someone?'}{#if extraGuests} <span class="optional">(+{extraGuests})</span>{/if}</summary>
         <label
