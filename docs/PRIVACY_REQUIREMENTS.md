@@ -1,5 +1,9 @@
 # Privacy and retention
 
+The authenticated pantry stores shared ingredient names/amounts, not participant
+or dietary reports. Its WhatsApp copy action writes only pantry information to
+the organizer's clipboard, without contacting WhatsApp or sending a message.
+
 Production operations call the existing privacy cleanup service every minute,
 before processing reminders/email. Expiring public-write limiter keys contain
 only time-window HMACs of client addresses and are removed after the window.

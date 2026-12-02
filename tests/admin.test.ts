@@ -35,6 +35,8 @@ import { actions as eventActions } from '../src/routes/admin/(panel)/events/+pag
 import { actions as recipeActions } from '../src/routes/admin/(panel)/recipes/+page.server';
 import { actions as overviewActions } from '../src/routes/admin/(panel)/+page.server';
 import { seoDescriptions } from '../src/lib/server/seo';
+import {pantryInput,savePantryItem} from '../src/lib/server/admin/pantry';
+import {load as pantryLoad,actions as pantryActions} from '../src/routes/admin/(panel)/pantry/+page.server';
 const starts = Date.parse('2026-10-26T18:00:00Z'),
   cutoff = Date.parse('2026-10-24T14:00:00Z');
 let mf: Miniflare, db: D1Database, bucket: R2Bucket, clock: number, timed: D1Database;
@@ -91,6 +93,33 @@ const signup = (id: string, status = 'confirmed', role = 'guest', created = 1) =
     .run();
 const count = async (table: string) =>
   (await db.prepare(`SELECT count(*) AS n FROM ${table}`).first<{ n: number }>())!.n;
+const pantryValue=(overrides:Record<string,unknown>={})=>pantryInput.parse({id:'pantry-cumin',version:0,nameEn:'Ground cumin',nameNl:'Gemalen komijn',category:'spices',quantity:'12.125',unit:'g',...overrides});
+
+it('starts pantry staples uncounted and distinguishes exact zero from unknown stock',async()=>{
+  expect(await db.prepare('SELECT quantity_milli FROM pantry_items WHERE id=?').bind('pantry-cumin').first()).toEqual({quantity_milli:null});
+  await savePantryItem(db,pantryValue());
+  expect(await db.prepare('SELECT quantity_milli,unit FROM pantry_items WHERE id=?').bind('pantry-cumin').first()).toEqual({quantity_milli:12125,unit:'g'});
+  await savePantryItem(db,pantryValue({version:1,quantity:'0'}));
+  expect((await db.prepare('SELECT id FROM pantry_items WHERE quantity_milli=0').all()).results).toEqual([{id:'pantry-cumin'}]);
+  await savePantryItem(db,pantryValue({version:2,quantity:''}));
+  expect((await db.prepare('SELECT id FROM pantry_items WHERE quantity_milli=0').all()).results).toEqual([]);
+});
+
+it('rejects stale pantry writes, negative quantities and duplicate ingredient names',async()=>{
+  const updates=await Promise.all([savePantryItem(db,pantryValue({quantity:'1'})),savePantryItem(db,pantryValue({quantity:'2'}))]);
+  expect(updates.filter(Boolean)).toHaveLength(1);
+  expect(pantryInput.safeParse({...pantryValue(),quantity:'-1'}).success).toBe(false);
+  expect(pantryInput.safeParse({...pantryValue(),quantity:'0.0001'}).success).toBe(false);
+  expect(pantryInput.safeParse({...pantryValue(),unit:'invalid'}).success).toBe(false);
+  await expect(savePantryItem(db,pantryValue({id:'',nameEn:'GROUND CUMIN'}))).rejects.toThrow();
+});
+
+it('requires organizer authentication for pantry reads and writes',async()=>{
+  const event={locals:{admin:null},platform:{env:{DB:db}},url:new URL('http://localhost/admin/pantry')} as any;
+  await expect(pantryLoad(event)).rejects.toThrow();
+  await expect(pantryActions.save(event)).rejects.toThrow();
+  expect((await db.prepare('SELECT quantity_milli FROM pantry_items WHERE id=?').bind('pantry-cumin').first())).toEqual({quantity_milli:null});
+});
 const eventInput = () =>
   eventEdit.parse({
     id: 'e',

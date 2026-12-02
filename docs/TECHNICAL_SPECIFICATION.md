@@ -2,6 +2,8 @@
 
 Version 1.0 | 14 October 2026
 
+Pantry amendment: organizers track shared ingredients across editions in an authenticated pantry panel. Maintain exact remaining amounts and selected units (g, kg, ml, l, pieces, jars, cans or packets), with up to three decimals. Zero amounts appear in a red empty-items section above the searchable list; unknown amounts remain Not counted. Seed 65 common herbs/spices and vegan staples as uncounted. Support bilingual fuzzy search/highlighting, category icons, adding/editing and stale-write protection. A clipboard button copies counted stock and empty items for manual WhatsApp sharing, with only a count of uncounted items. No messages are sent, no participant details are included and no shopping list is automatically calculated from recipes.
+
 Main Chef communication: chefs buy groceries for their dish and are fully reimbursed. Their confirmation emails explain that organizers will contact them before shopping to coordinate dishes with other chefs, discuss the budget and check ingredients already available. This is manual organizer follow-up, not automated menu/course assignment.
 
 Registration layout amendment: initially show name, email, role and date. Use native disclosures for extra guests (default zero), allergies with explicit consent inside, and optional comments. Keep values when collapsed. Reminder-only selection sits below the primary button and changes its label to Request reminder; it still reserves no place. Use a short retention note linking to the full privacy notice. Validation opens the affected optional section.
