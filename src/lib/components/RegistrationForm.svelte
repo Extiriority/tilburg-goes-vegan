@@ -63,6 +63,13 @@
       if (result.type === 'failure') {
         await tick();
         const invalid = formElement?.querySelector<HTMLElement>('[aria-invalid="true"]');
+        // A visitor may have closed a section after an earlier failed submit.
+        // Reopen every enclosing disclosure before focusing the invalid field.
+        let parent = invalid?.parentElement;
+        while (parent && parent !== formElement) {
+          if (parent instanceof HTMLDetailsElement) parent.open = true;
+          parent = parent.parentElement;
+        }
         (invalid ?? errorSummary)?.focus();
       }
     };
@@ -160,7 +167,7 @@
             name="extraGuests"
             type="number"
             bind:value={extraGuests}
-            oninvalid={() => extraOpen = true}
+            oninvalid={(event) => { extraOpen = true; const section = event.currentTarget.closest('details'); if (section) section.open = true; }}
             min="0"
             max="99"
             required
