@@ -1,4 +1,5 @@
 import { TIMEZONE } from '../events/schedule.ts';
+import { chefConfirmationCopy } from './chef-copy.ts';
 
 const messages: Record<string, [string, string]> = {
   registration_confirmed: ['Your registration is confirmed!', 'Je aanmelding is bevestigd!'],
@@ -56,6 +57,10 @@ export function renderNotification(input: {
     lines.push(nl ? `Koken vanaf 17:00 · gezelligheid vanaf 18:00 · diner om 19:00. Ter plaatse te betalen: €${due}.` : `Cooking from 17:00 · chat and games from 18:00 · dinner at 19:00. Due on site: €${due}.`);
   }
   const label = input.organizer ? (nl ? 'Beheerpaneel' : 'Organizer panel') : (nl ? 'Mijn aanmelding beheren' : 'Manage my registration');
+  if (!input.organizer && input.role === 'chef' && input.status === 'confirmed' &&
+      ['registration_confirmed','registration_confirm','waiting_list_promoted'].includes(input.template)) {
+    lines.push(...chefConfirmationCopy(input.locale));
+  }
   if (input.url) lines.push(`${label}: ${input.url}`);
   if (!input.organizer && input.url) lines.push(nl ? 'Pas je gegevens aan of annuleer voordat het diner begint. Houd je privélink voor jezelf.' : 'Update your details or cancel before dinner starts. Keep your private link to yourself.');
   if (input.invite) lines.push(`${nl ? 'Afstemmen met de koks' : 'Coordinate with the cooks'}: ${input.invite}`);

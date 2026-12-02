@@ -28,3 +28,14 @@ it('requires explicit production activation and the confirmed public origin', ()
   expect(productionEnabled({...env,PRODUCTION_ENABLED:undefined})).toBe(false);
   expect(productionEnabled({...env,PUBLIC_SITE_ORIGIN:'https://example.invalid'})).toBe(false);
 });
+
+it('explains chef groceries and coordination only in participant chef confirmations', () => {
+  const input={template:'registration_confirmed',locale:'en' as const,fullName:'Test chef',startsAt:Date.parse('2026-12-07T18:00:00Z'),venue:'V39',address:'Tilburg',role:'chef',extraGuests:0,status:'confirmed',organizer:false};
+  const mail=renderNotification(input)!;
+  expect(mail.body).toContain('We reimburse the full cost.');
+  expect(mail.body).toContain('before you shop');
+  expect(mail.html).toContain('which ingredients we already have');
+  for (const role of ['guest','helper_chef']) expect(renderNotification({...input,role})?.body).not.toContain('buy the groceries');
+  expect(renderNotification({...input,template:'registration_cancel',status:'cancelled'})?.body).not.toContain('buy the groceries');
+  expect(renderNotification({...input,template:'waiting_list_promoted',locale:'nl'})?.body).toContain('We vergoeden de volledige kosten.');
+});

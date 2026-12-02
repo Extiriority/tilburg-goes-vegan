@@ -28,7 +28,7 @@ export async function renderClaimedConfirmation(
   now: number,
   stagingOrigin?: string,
 ) {
-  const record = await db.prepare(`SELECT r.id,r.full_name,e.starts_at,v.name AS venue,v.address,t.token_hash
+  const record = await db.prepare(`SELECT r.id,r.full_name,r.role,e.starts_at,v.name AS venue,v.address,t.token_hash
     FROM email_outbox o JOIN registrations r ON r.id=o.registration_id AND r.event_id=o.event_id
     JOIN events e ON e.id=r.event_id JOIN venues v ON v.id=e.venue_id
     JOIN registration_tokens t ON t.registration_id=r.id
@@ -37,13 +37,13 @@ export async function renderClaimedConfirmation(
       AND e.starts_at>? AND t.revoked_at IS NULL AND t.expires_at>?
     ORDER BY t.created_at DESC LIMIT 1`)
     .bind(claim.id, claim.attempts, now, now, now)
-    .first<{ id: string; full_name: string; starts_at: number; venue: string; address: string; token_hash: string }>();
+    .first<{ id: string; full_name: string; role: string; starts_at: number; venue: string; address: string; token_hash: string }>();
   if (!record) return null;
   const token = await managementToken(secret, record.id);
   if (await hashToken(token) !== record.token_hash) return null;
   return renderLocalConfirmation({
     locale: claim.locale, fullName: record.full_name, startsAt: record.starts_at,
-    venue: record.venue, address: record.address, token, stagingOrigin,
+    venue: record.venue, address: record.address, token, stagingOrigin, role: record.role,
   });
 }
 
