@@ -1,5 +1,7 @@
 # Changelog
 
+- Show a single labelled management link in HTML participant emails, without the long visible private URL or a duplicate button. Plain-text emails retain the full URL; NL/EN and test emails use the same link style.
+
 - Connected Matomo site 2 at stats.noregt.com for opt-in public page statistics, including client navigation. No remote tracking JavaScript, cookies, visitor IDs, form data, queries, referrers, admin/private pages or staging tracking. Visitors can decline/withdraw, and DNT/GPC are respected.
 
 - Imported the organizers’ 74 pantry items and exact stock into four sections, retaining mixed units and packet-size notes. Existing edited/countable stock is preserved.

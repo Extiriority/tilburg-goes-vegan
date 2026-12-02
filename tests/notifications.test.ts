@@ -20,6 +20,11 @@ it('escapes live mail and uses group/chef on-site pricing without test wording',
   expect(mail.subject).not.toContain('(test)');
   expect(mail.body).not.toContain('Cloudflare Access');
   expect(mail.body).toContain('19:00');
+  const url='https://www.tilburggoesvegan.nl/registration/manage/synthetic';
+  expect(mail.body).toContain('Mijn aanmelding beheren: '+url);
+  expect(mail.html).toContain(`href="${url}"`);
+  expect(mail.html.match(/Mijn aanmelding beheren/g)).toHaveLength(1);
+  expect(mail.html.replace(/<[^>]*>/g,'')).not.toContain(url);
 });
 
 it('requires explicit production activation and the confirmed public origin', () => {

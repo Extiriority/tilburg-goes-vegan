@@ -6,6 +6,7 @@ it('renders a localized, escaped confirmation with the same private link in both
   const mail = renderLocalConfirmation(input);
   const url = 'http://localhost:5173/registration/manage/synthetic.token';
   expect(mail.html).toContain('href="' + url + '"');
+  expect(mail.html.replace(/<[^>]*>/g, '')).not.toContain(url);
   expect(mail.body).toContain('Mijn aanmelding beheren: ' + url);
   expect(mail.body).toContain('19:00');
   expect(mail.html).toContain('V39 &amp; co');
