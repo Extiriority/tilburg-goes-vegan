@@ -1,6 +1,8 @@
 # Private Cloudflare staging
 
-The GitHub staging branch runs verification only. The Access-protected
+The GitHub staging branch now verifies and deploys after its GitHub environment
+credentials are configured; main is reserved for gated production releases.
+See DEPLOYMENT.md for environment setup and date-based versions. The Access-protected
 `tilburg-goes-vegan-staging` Worker can keep serving Hello World while storage
 is prepared. Do not connect production resources, add a production hostname,
 or copy local registrations or credentials.
@@ -47,7 +49,8 @@ npx wrangler deploy --config wrangler.staging.local.jsonc --secrets-file .env.st
 Verify that a fresh private window still prompts for Access and that signing
 in shows the site. Bootstrap test gatherings and a staging organizer account
 before testing registration and admin workflows. Configure hosted sandbox mail
-before testing delivery. Keep the release workflow verification-only.
+before testing delivery. The website release workflow preserves Worker secrets;
+the separate mail Worker remains independently deployed.
 
 Access key retrieval uses `redirect: 'manual'` and rejects non-success responses.
 Workers does not implement `redirect: 'error'`. The staging deployment fetches

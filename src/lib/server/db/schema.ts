@@ -369,6 +369,12 @@ export const recipeMedia = sqliteTable(
 );
 
 // Notifications and operational records
+export const requestLimits = sqliteTable('request_limits', {
+  key: text('key').primaryKey().notNull(),
+  attempts: integer('attempts').notNull(),
+  expiresAt: integer('expires_at').notNull(),
+}, t => [index('request_limits_expiry').on(t.expiresAt), check('request_limit_attempts', sql`${t.attempts}>0`)]);
+
 export const emailOutbox = sqliteTable(
   'email_outbox',
   {

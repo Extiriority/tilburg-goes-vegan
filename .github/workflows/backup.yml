@@ -1,0 +1,41 @@
+name: Production database backup
+on:
+  schedule:
+    - cron: '15 2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: production-backup
+  cancel-in-progress: false
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_D1_DATABASE_ID: ${{ vars.CLOUDFLARE_D1_DATABASE_ID }}
+      PRODUCTION_READY: ${{ vars.PRODUCTION_READY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/deployment-config.mjs production
+      - name: Export to temporary private file
+        # Wrangler prints a signed download URL. Never put it in Actions logs.
+        run: |
+          if ! npx wrangler d1 export tgv-production --remote --config wrangler.release.local.jsonc --output "$RUNNER_TEMP/database.sql" >"$RUNNER_TEMP/backup-export.log" 2>&1; then
+            echo 'Database export failed. Check Cloudflare access and database health.'
+            exit 1
+          fi
+      - name: Upload to private EU backup bucket
+        run: npx wrangler r2 object put "tgv-backups-production/database/$(date -u +%Y-%m-%dT%H-%M-%SZ)-$GITHUB_RUN_ID.sql" --file "$RUNNER_TEMP/database.sql" --jurisdiction eu --remote
+      - name: Remove runner copy
+        if: always()
+        run: rm -f -- "$RUNNER_TEMP/database.sql" "$RUNNER_TEMP/backup-export.log"

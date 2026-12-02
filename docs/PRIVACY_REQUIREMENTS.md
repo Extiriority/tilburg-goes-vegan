@@ -1,5 +1,13 @@
 # Privacy and retention
 
+Production operations call the existing privacy cleanup service every minute,
+before processing reminders/email. Expiring public-write limiter keys contain
+only time-window HMACs of client addresses and are removed after the window.
+Password-reset links are hash-only, expire after 30 minutes and are removed
+after use/expiry; consuming one invalidates all organizer sessions. Private
+backup export/recovery procedures are documented in DEPLOYMENT.md; the organizer
+approved 30-day backup expiry on 2 December 2026 and the bucket rule is enabled.
+
 Organizers can permanently delete one participant from the gathering editor. The local database removes the registration or walk-in and all linked tokens, mutation receipts, attendance markers and outbox/attempt records. Gathering-wide counts, shared dietary reports and non-identifying audits are separate. Previously sent email, provider logs, backups and other external copies are not removed by this action.
 
 Recipe YouTube tutorials render a local load button first. No YouTube iframe or remote thumbnail loads until the visitor chooses to load the tutorial. The resulting youtube-nocookie.com embed still connects to a third party; the bilingual UI and privacy page explain this.

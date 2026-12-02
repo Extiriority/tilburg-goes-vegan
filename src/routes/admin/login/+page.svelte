@@ -1,6 +1,6 @@
 <script lang="ts">
   import { getLocaleStore } from '$lib/locale-context';
-  let { form } = $props();
+  let { form, data } = $props();
   const locale = getLocaleStore();
   let nl = $derived($locale === 'nl');
 </script>
@@ -41,6 +41,7 @@
     >
     <button class="button" type="submit">{nl ? 'Aanmelden' : 'Log in'}</button>
   </form>
+  {#if data.canReset}<p><a href="/admin/reset">{nl?'Wachtwoord vergeten?':'Forgot password?'}</a></p>{/if}
 </main>
 
 <style>
