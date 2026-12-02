@@ -1,5 +1,7 @@
 # Privacy and retention
 
+Matomo public page statistics are opt-in. The browser sends only the clean public URL, public title and required protocol fields directly to https://stats.noregt.com/matomo.php for site 2, using credentials:omit and no-referrer. The analytics server still receives IP/browser connection metadata; do not describe the collection as anonymous without checking server settings. No tracking cookies, client-generated visitor IDs, form values, queries, fragments, referrers, automatic click tracking or remote tracking scripts. Private/admin pages, 4xx/5xx pages and non-production never send analytics. Respect DNT/GPC. Allow/decline preferences expire after 180 days; withdrawal stops future tracking. Existing server-side analytics records require separate retention/deletion management by the Matomo administrator. See ANALYTICS.md.
+
 The authenticated pantry stores shared ingredient names/amounts, not participant
 or dietary reports. Its WhatsApp copy action writes only pantry information to
 the organizer's clipboard, without contacting WhatsApp or sending a message.
