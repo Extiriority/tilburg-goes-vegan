@@ -7,6 +7,7 @@ import { registrationInput, detailsInput } from '../src/lib/server/registrations
 import { claimLocalConfirmation, finishLocalConfirmation } from '../src/lib/server/email/local-outbox';
 import { deleteParticipant } from '../src/lib/server/privacy/delete-participant';
 import { claimNotification, renderClaimedNotification, finishNotification } from '../src/lib/server/email/production-outbox';
+import { cancelRegistration } from '../src/lib/server/admin/service';
 import { allowPublicWrite } from '../src/lib/server/request-limits';
 import { runOperations } from '../src/lib/server/operations';
 import { requestPasswordReset,resetPassword,renderPasswordReset } from '../src/lib/server/admin/reset';
@@ -343,4 +344,40 @@ it('includes the private community invitation in guest confirmation as a labelle
   expect(mail.html).toContain('href="'+invite+'"');
   expect(mail.html.replace(/<[^>]*>/g,'')).not.toContain(invite);
   expect(mail.body).toContain('vrijwillig');
+});
+
+
+it('alerts organizers once for guest cancellations from every active state and keeps contact notes private', async () => {
+  await db.prepare("UPDATE settings SET organizer_email='organizer@example.invalid' WHERE id=1").run();
+  for(const status of ['confirmed','waiting_list','undecided']) {
+    const value={...await input(status+'@example.invalid','guest',status==='undecided'),comments:'A general question',dietaryNotes:'Private allergy',dietaryConsent:true};
+    const person=await register(db,secret,value,now);
+    if(status==='waiting_list') await db.prepare("UPDATE registrations SET status='waiting_list' WHERE id=?").bind(person.registration.id).run();
+    const cancellations=await Promise.allSettled([changeRegistration(db,person.token,'cancel',0,undefined,now+1),changeRegistration(db,person.token,'cancel',0,undefined,now+1)]);
+    expect(cancellations.filter(result=>result.status==='fulfilled')).toHaveLength(1);
+    await changeRegistration(db,person.token,'cancel',1,undefined,now+2);
+    expect(await n('email_outbox',"template='organizer_cancellation' AND registration_id='"+person.registration.id+"'")).toBe(1);
+    await db.prepare("UPDATE email_outbox SET status='sent' WHERE template!='organizer_cancellation'").run();
+    const claim=(await claimNotification(db,now+3))!;
+    expect(claim.template).toBe('organizer_cancellation');
+    const mail=(await renderClaimedNotification(db,claim,secret,now+3))!;
+    expect(mail.body).toContain(value.email);
+    expect(mail.body).toContain('A general question');
+    expect(mail.body).not.toContain('Private allergy');
+    expect(mail.body).not.toContain(person.token);
+    expect(mail.replyTo).toBe(value.email);
+    await finishNotification(db,claim,'accepted',now+4);
+    await deleteParticipant(db,'e',person.registration.id,1,now+5);
+    expect(await n('email_outbox',"registration_id='"+person.registration.id+"'")).toBe(0);
+  }
+});
+
+it('also notifies organizers when an admin cancels a guest registration', async () => {
+  await db.prepare("UPDATE settings SET organizer_email='organizer@example.invalid' WHERE id=1").run();
+  await db.prepare("INSERT INTO admin_users (id,email,password_hash,created_at) VALUES ('admin','admin@example.invalid','synthetic',?)").bind(now).run();
+  const person=await register(db,secret,await input(),now);
+  await cancelRegistration(db,'admin',person.registration.id,0,now+1);
+  expect(await n('email_outbox',"template='organizer_cancellation'")).toBe(1);
+  await expect(cancelRegistration(db,'admin',person.registration.id,0,now+2)).rejects.toThrow();
+  expect(await n('email_outbox',"template='organizer_cancellation'")).toBe(1);
 });
