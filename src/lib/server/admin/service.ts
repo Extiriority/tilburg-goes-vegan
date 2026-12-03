@@ -139,9 +139,9 @@ export function volunteerMail(
     FROM registrations r JOIN events e ON e.id=r.event_id CROSS JOIN (
       SELECT organizer_email AS recipient FROM settings WHERE id=1 AND organizer_email IS NOT NULL
       UNION SELECT value FROM settings,json_each(COALESCE(additional_recipients,'[]')) WHERE settings.id=1
-    ) recipients WHERE r.id=? AND r.role IN ('chef','helper_chef')`,
+    ) recipients WHERE r.id=? AND (?='organizer_cancellation' OR r.role IN ('chef','helper_chef'))`,
     )
-    .bind(crypto.randomUUID(), template, template, now, 7 * DAY, now, registrationId);
+    .bind(crypto.randomUUID(), template, template, now, 7 * DAY, now, registrationId, template);
 }
 export async function batch(db: D1Database, statements: D1PreparedStatement[]) {
   try {
@@ -216,7 +216,7 @@ export async function cancelRegistration(
       .bind(now, registrationId, expectedVersion, now),
     receipt(db, now),
     participantMail(db, registrationId, 'registration_cancel', now),
-    volunteerMail(db, registrationId, 'volunteer_cancellation', now),
+    volunteerMail(db, registrationId, 'organizer_cancellation', now),
     audit(db, adminId, row.event_id, 'registration_cancelled', now),
   ]);
 }

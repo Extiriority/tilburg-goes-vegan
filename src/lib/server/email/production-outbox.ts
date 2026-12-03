@@ -1,6 +1,7 @@
 import { hashToken, managementToken } from '../registrations/tokens.ts';
 import { notificationApplicable, organizerTemplates, renderNotification } from './notifications.ts';
 import { renderPasswordReset } from '../admin/reset.ts';
+import { renderRegistrationSummary } from './registration-summary.ts';
 
 export async function claimNotification(db: D1Database, now: number) {
   // An expired sending lease has unknown delivery status: hold for review,
@@ -13,6 +14,7 @@ export async function claimNotification(db: D1Database, now: number) {
 }
 
 export async function renderClaimedNotification(db: D1Database, claim: {id:string; attempts:number; locale:'en'|'nl'; template:string; recipient:string}, secret: string, now: number, invite?: string) {
+  if (claim.template==='registration_summary') return renderRegistrationSummary(db,claim,now);
   if (claim.template==='password_reset') {
     const message = await renderPasswordReset(db,claim.id,claim.recipient,secret,now);
     return message ? {...message, replyTo: undefined as string | undefined} : null;
@@ -46,7 +48,7 @@ export async function renderClaimedNotification(db: D1Database, claim: {id:strin
   }
   const message = renderNotification({ template:claim.template, locale:claim.locale, fullName:row.full_name, startsAt:row.starts_at,
     venue:row.venue, address:row.address, role:row.role, extraGuests:row.extra_guests, status:row.status, url, organizer, invite:coordination, email:row.email_normalized, comments:organizer ? row.comments : undefined });
-  return message ? { ...message, replyTo: organizer && claim.template === 'organizer_signup' ? row.email_normalized : undefined } : null;
+  return message ? { ...message, replyTo: organizer && ['organizer_signup','organizer_cancellation'].includes(claim.template) ? row.email_normalized : undefined } : null;
 }
 
 export async function finishNotification(db:D1Database, claim:{id:string;attempts:number}, outcome:'accepted'|'temporary'|'permanent'|'uncertain'|'obsolete', now:number) {
