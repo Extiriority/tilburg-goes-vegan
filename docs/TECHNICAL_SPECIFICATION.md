@@ -1,5 +1,7 @@
 # Tilburg Goes Vegan — Codex Handoff
 
+Confirmed participant emails use the saved role for arrival guidance: guests see dinner at 19:00 and optional chat/games from 18:00, with no cooking invitation. Helper chefs and Main Chefs are expected at 17:00 to cook. Preserve group payment totals, the free Main Chef meal and paid extra guests, in Dutch and English.
+
 3 December 2026 registration amendment: public signup offers Guest and Helper chef only; reject Main Chef at the public server validation boundary. Main Chefs must have attended once and joined the private WhatsApp community, where assignments are arranged and then recorded by organizers. No automatic attendance/membership verification or participant accounts. Queue one idempotent organizer_signup alert per new registration (including waitlist/reminder-only), replacing the initial volunteer-only alert. Include current name, email, role, status, extra guest count and optional general comments, never dietary fields or management tokens. Keep existing cancellation/promotion alerts. Include the configured private community invitation in confirmed/waitlisted participant emails for all roles, with a labelled HTML link, preceded by an explicit question/comments invitation explaining that these can be shared via WhatsApp; never commit the invitation or expose it in public markup. Organizer mailbox copies require manual deletion by dinner end +7 days; application cleanup still cascades outbox rows.
 
 Version 1.0 | 14 October 2026
