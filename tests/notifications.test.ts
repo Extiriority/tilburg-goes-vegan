@@ -51,3 +51,25 @@ it('notifies organizers for confirmed, waiting-list and reminder-only signups, w
   expect(notificationApplicable('organizer_signup','cancelled','scheduled')).toBe(false);
   expect(notificationApplicable('organizer_signup','confirmed','cancelled')).toBe(false);
 });
+
+
+it.each(['en','nl'] as const)('uses the saved role for arrival guidance and preserves group pricing (%s)', locale => {
+  const input={template:'registration_confirmed',locale,fullName:'Example',startsAt:Date.parse('2026-12-07T18:00:00Z'),venue:'V39',address:'Tilburg',extraGuests:0,status:'confirmed',organizer:false};
+  const guest=renderNotification({...input,role:'guest'})!;
+  expect(guest.body).toContain('19:00');
+  expect(guest.body).toContain('18:00');
+  expect(guest.body).not.toContain('17:00');
+  expect(guest.body).toContain(locale==='nl'?'Betaal €7 bij aankomst.':'Pay €7 on arrival.');
+  expect(renderNotification({...input,role:'guest',extraGuests:2})?.body).toContain('€21');
+  for(const role of ['helper_chef','chef']) {
+    const mail=renderNotification({...input,role})!;
+    expect(mail.body).toContain('17:00');
+    expect(mail.html).toContain('17:00');
+    expect(mail.body).toContain('19:00');
+    expect(mail.body).not.toContain('18:00');
+    expect(mail.body).toContain(role==='chef'?(locale==='nl'?'Jouw diner is gratis.':'Your dinner is free.'):(locale==='nl'?'Betaal €7 bij aankomst.':'Pay €7 on arrival.'));
+    expect(renderNotification({...input,role,status:'waiting_list',template:'registration_waiting_list'})?.body).not.toContain('17:00');
+  }
+  const group=renderNotification({...input,role:'chef',extraGuests:2})!;
+  expect(group.body).toContain(locale==='nl'?'Betaal €14 voor je extra gasten bij aankomst.':'Pay €14 for your additional guests on arrival.');
+});

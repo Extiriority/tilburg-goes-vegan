@@ -62,7 +62,13 @@ export function renderNotification(input: {
   }
   if (!input.organizer && input.status === 'confirmed') {
     const due = ((input.role === 'chef' ? 0 : 7) + input.extraGuests * 7);
-    lines.push(nl ? `Koken vanaf 17:00 · gezelligheid vanaf 18:00 · diner om 19:00. Ter plaatse te betalen: €${due}.` : `Cooking from 17:00 · chat and games from 18:00 · dinner at 19:00. Due on site: €${due}.`);
+    const schedule = input.role === 'guest'
+      ? (nl ? 'Het diner begint om 19:00. Je bent vanaf 18:00 welkom voor gezelligheid en spelletjes.' : 'Dinner starts at 19:00. You’re welcome to join us for chat and games from 18:00.')
+      : (nl ? `Als ${input.role === 'chef' ? 'hoofdchef' : 'hulpkok'} word je om 17:00 verwacht om samen te koken. Het diner begint om 19:00.` : `As a ${input.role === 'chef' ? 'Main Chef' : 'Helper chef'}, please arrive at 17:00 to cook with the team. Dinner starts at 19:00.`);
+    const payment = input.role === 'chef'
+      ? (nl ? 'Jouw diner is gratis.' : 'Your dinner is free.') + (due ? (nl ? ` Betaal €${due} voor je extra gasten bij aankomst.` : ` Pay €${due} for your additional guests on arrival.`) : '')
+      : (nl ? `Betaal €${due} bij aankomst.` : `Pay €${due} on arrival.`);
+    lines.push(schedule + ' ' + payment);
   }
   const label = input.organizer ? (nl ? 'Beheerpaneel' : 'Organizer panel') : (nl ? 'Mijn aanmelding beheren' : 'Manage my registration');
   if (!input.organizer && input.role === 'chef' && input.status === 'confirmed' &&
