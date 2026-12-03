@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-03
+- Make the WhatsApp invitation in participant emails explicitly invite questions and comments, in Dutch and English.
 - Notify organizers of every new registration with contact details and optional notes; include private community links in participant emails.
 - Reserve Main Chef assignment for organizers after coordination through WhatsApp; explain prior attendance and community membership requirements.
 
