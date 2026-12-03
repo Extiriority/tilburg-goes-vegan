@@ -137,7 +137,7 @@ export async function changeRegistration(db: D1Database, token: string, action: 
   const receipt=db.prepare(`INSERT INTO registration_mutations (id,registration_id,version,action,applied,created_at)
     VALUES (?,?,?,?,changes(),?)`).bind(crypto.randomUUID(),current.id,nextVersion,action,now);
   const statements=[freezeMealAllocation(db,current.event_id,now),update,receipt,emailIntent(db,crypto.randomUUID(),key,`'registration_${action}'`,now,nextVersion)];
-  if (action==='cancel') statements.push(organizerIntents(db,current.id,key+':organizer','volunteer_cancellation',now,"r.role IN ('chef','helper_chef')",nextVersion));
+  if (action==='cancel') statements.push(organizerIntents(db,current.id,key+':organizer','organizer_cancellation',now,'1=1',nextVersion));
   if (action==='confirm') statements.push(organizerIntents(db,current.id,key+':organizer','volunteer_signup',now,"r.role IN ('chef','helper_chef')",nextVersion));
   if (action==='details' && current.dietary_notes!==details!.dietaryNotes) statements.push(organizerIntents(db,current.id,key+':organizer','late_dietary_change',now,`e.registration_cutoff<=${now}`,nextVersion));
   const eventDate=new Intl.DateTimeFormat('en-CA',{timeZone:TIMEZONE,year:'numeric',month:'2-digit',day:'2-digit'}).format(current.starts_at);

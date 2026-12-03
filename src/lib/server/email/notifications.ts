@@ -18,18 +18,20 @@ const messages: Record<string, [string, string]> = {
   reminder_undecided: ['Still interested? Confirm before Saturday at 16:00 to request a place.', 'Nog interesse? Bevestig voor zaterdag 16:00 om een plek aan te vragen.'],
   organizer_signup: ['A new dinner registration', 'Een nieuwe aanmelding voor het diner'],
   volunteer_signup: ['A chef or helper chef has registered. Check the organizer panel.', 'Een kok of hulpkok heeft zich aangemeld. Bekijk het beheerpaneel.'],
+  organizer_cancellation: ['A dinner registration has been cancelled', 'Een aanmelding voor het diner is geannuleerd'],
   volunteer_cancellation: ['A chef or helper chef has cancelled. Check the organizer panel.', 'Een kok of hulpkok heeft geannuleerd. Bekijk het beheerpaneel.'],
   late_dietary_change: ['Dietary details changed after the deadline. Check the organizer panel before preparing food.', 'Dieetgegevens zijn na de deadline gewijzigd. Bekijk het beheerpaneel voordat je gaat koken.'],
   vacancy: ['A place became available on the dinner date. Contact the waiting list from the organizer panel.', 'Op de dag van het diner is een plek vrijgekomen. Neem via het beheerpaneel contact op met de wachtlijst.'],
 };
 export const notificationTemplates = Object.keys(messages);
-export const organizerTemplates = ['organizer_signup', 'volunteer_signup', 'volunteer_cancellation', 'late_dietary_change', 'vacancy'];
+export const organizerTemplates = ['organizer_signup', 'organizer_cancellation', 'volunteer_signup', 'volunteer_cancellation', 'late_dietary_change', 'vacancy'];
 const escape = (value: string) => value.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]!);
 
 export function notificationApplicable(template: string, status: string, eventStatus: string) {
   if (!messages[template]) return false;
   if (template === 'gathering_cancelled') return eventStatus === 'cancelled';
   if (template === 'registration_cancel' || template === 'registration_cancelled' || template === 'registration_no_show') return status === 'cancelled';
+  if (template === 'organizer_cancellation') return status === 'cancelled';
   if (eventStatus !== 'scheduled') return false;
   if (['volunteer_cancellation','vacancy'].includes(template)) return status === 'cancelled';
   if (template === 'organizer_signup') return ['confirmed','waiting_list','undecided'].includes(status);
@@ -54,9 +56,9 @@ export function renderNotification(input: {
   }).format(input.startsAt);
   const lines = [heading, input.organizer ? input.fullName : `${nl ? 'Hoi' : 'Hi'} ${input.fullName.trim().split(/\s+/)[0]},`,
     `${when}\n${input.venue} · ${input.address}`];
-  if (input.organizer && input.template === 'organizer_signup') {
+  if (input.organizer && ['organizer_signup','organizer_cancellation'].includes(input.template)) {
     const roles: Record<string,string> = nl ? { guest: 'Gast', helper_chef: 'Hulpkok', chef: 'Hoofdchef' } : { guest: 'Guest', helper_chef: 'Helper chef', chef: 'Main Chef' };
-    const statuses: Record<string,string> = nl ? { confirmed: 'Bevestigd', waiting_list: 'Wachtlijst', undecided: 'Alleen herinnering' } : { confirmed: 'Confirmed', waiting_list: 'Waiting list', undecided: 'Reminder only' };
+    const statuses: Record<string,string> = nl ? { confirmed: 'Bevestigd', waiting_list: 'Wachtlijst', undecided: 'Alleen herinnering', cancelled: 'Geannuleerd' } : { confirmed: 'Confirmed', waiting_list: 'Waiting list', undecided: 'Reminder only', cancelled: 'Cancelled' };
     lines.push((nl ? 'E-mail: ' : 'Email: ') + (input.email ?? ''), (nl ? 'Rol: ' : 'Role: ') + roles[input.role], 'Status: ' + statuses[input.status], (nl ? 'Extra gasten: ' : 'Additional guests: ') + input.extraGuests);
     if (input.comments?.trim()) lines.push((nl ? 'Opmerkingen:\n' : 'Notes:\n') + input.comments.trim());
   }

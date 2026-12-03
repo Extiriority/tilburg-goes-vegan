@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-03
+- Email organizers about guest cancellations as well as volunteer cancellations, with contact details and optional notes; support private-link and admin cancellation paths.
 - Tailor email arrival guidance to the registered role: dinner and optional social time for guests, cooking arrival for helpers/Main Chefs; clarify payment on arrival in both languages.
 - Make the WhatsApp invitation in participant emails explicitly invite questions and comments, in Dutch and English.
 - Notify organizers of every new registration with contact details and optional notes; include private community links in participant emails.
