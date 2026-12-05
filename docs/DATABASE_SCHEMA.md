@@ -1,6 +1,6 @@
 # Database design
 
-Registration-closing emails reuse email_outbox with an event_id and NULL registration_id. The registration_summary template has one unique event/recipient key and purge_at at scheduled end +24 hours. Counts and dietary data are rendered from current records and are not stored in the queue. No migration or additional participant fields.
+Registration-closing emails reuse email_outbox with an event_id and NULL registration_id. The registration_summary template has one unique event/recipient key and purge_at at scheduled end +24 hours. Counts, confirmed names and dietary data are rendered from current records and are not stored in the queue. No migration or additional participant fields.
 
 Migration 0023 adds pantry_items with bilingual names, category, unit, nullable
 integer quantity_milli, optimistic version and UTC update timestamp. Amounts use

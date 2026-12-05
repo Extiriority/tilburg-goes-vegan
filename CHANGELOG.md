@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-05
+- Add confirmed names, roles and extra-guest counts to future organizer closing summaries, keeping dietary requirements in a separate combined section; do not resend the existing summary.
 - Remove the prelaunch registration note when signup is enabled; use honest unavailable fallback labels and update role/recipe introductions in Dutch and English for public sharing.
 
 ## 2026-12-03
