@@ -36,7 +36,7 @@ export async function renderRegistrationSummary(db: D1Database, claim: {
       id:string; starts_at:number; ends_at:number; capacity:number; meal_allocation:number; venue:string; address:string;
     }>();
   if (!event) return null;
-  const [confirmed, registrations, dietary] = await Promise.all([
+  const [confirmed, registrations, dietary, participants] = await Promise.all([
     db.prepare(`SELECT COALESCE(sum(seats),0) AS people,
       COALESCE(sum(CASE WHEN role='chef' THEN 1 ELSE 0 END),0) AS chefs,
       COALESCE(sum(CASE WHEN role='helper_chef' THEN 1 ELSE 0 END),0) AS helpers
@@ -49,12 +49,21 @@ export async function renderRegistrationSummary(db: D1Database, claim: {
       FROM registrations WHERE event_id=? AND anonymized_at IS NULL`).bind(event.id)
       .first<{bookings:number;waiting:number;undecided:number;cancelled:number}>(),
     getDietarySummary(db, event.id, now),
+    db.prepare(`SELECT full_name,role,extra_guests FROM (
+      SELECT id,full_name,role,extra_guests,'website' AS source FROM registrations
+        WHERE event_id=? AND status='confirmed' AND anonymized_at IS NULL
+      UNION ALL SELECT id,full_name,role,extra_guests,'organizer' AS source FROM walk_in_guests
+        WHERE event_id=? AND status='confirmed'
+      ) ORDER BY full_name COLLATE NOCASE,source,id`).bind(event.id,event.id)
+      .all<{full_name:string;role:string;extra_guests:number}>(),
   ]);
   if (!confirmed || !registrations) return null;
   const nl = claim.locale === 'nl';
   const format = (time:number) => new Intl.DateTimeFormat(nl ? 'nl-NL' : 'en-GB', {
     timeZone:TIMEZONE,dateStyle:'full',timeStyle:'short',hourCycle:'h23',
   }).format(time);
+  const roleLabels:Record<string,string> = nl ? {guest:'Gast',helper_chef:'Hulpchef',chef:'Hoofdchef'} : {guest:'Guest',helper_chef:'Helper chef',chef:'Main Chef'};
+  const names = participants.results.map(person => person.full_name + ' — ' + roleLabels[person.role] + (person.extra_guests ? (nl ? ` (+${person.extra_guests} extra gasten)` : ` (+${person.extra_guests} extra guests)`) : '')).join('\n');
   const heading = nl ? 'Aanmelding gesloten — overzicht voor de koks' : 'Registration closed — planning summary';
   const lines = [format(event.starts_at), `${event.venue} · ${event.address}`,
     `${nl ? 'Bevestigde personen, inclusief extra gasten en door organisatoren toegevoegde gasten' : 'Confirmed people, including extra guests and organizer additions'}: ${confirmed.people} / ${event.capacity}`,
@@ -62,6 +71,8 @@ export async function renderRegistrationSummary(db: D1Database, claim: {
     `${nl ? 'Maaltijden gereserveerd bij sluiting' : 'Meals reserved at closing'}: ${event.meal_allocation}`,
     `${nl ? 'Website-aanmeldingen (inclusief geannuleerde aanmeldingen)' : 'Website bookings (including cancelled bookings)'}: ${registrations.bookings}`,
     `${nl ? 'Personen op de wachtlijst' : 'People on the waiting list'}: ${registrations.waiting} · ${nl ? 'Herinneringsverzoeken zonder bevestigde plek' : 'Reminder-only requests without a confirmed place'}: ${registrations.undecided} · ${nl ? 'Geannuleerde aanmeldingen' : 'Cancelled bookings'}: ${registrations.cancelled}`,
+    nl ? 'Bevestigde deelnemers (extra gasten staan bij de hoofdaanmelder):' : 'Confirmed participants (extra guests are listed with the lead registrant):',
+    names || (nl ? 'Geen bevestigde deelnemers.' : 'No confirmed participants.'),
     nl ? 'Dieetwensen en allergieën voor bevestigde deelnemers, inclusief aanvullende meldingen:' : 'Dietary requirements for confirmed participants, including additional organizer reports:',
     ...allergens.filter(item=>dietary.allergens.includes(item.id)).map(item=>item[claim.locale]),
     ...dietary.notes,

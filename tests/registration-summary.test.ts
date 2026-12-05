@@ -26,8 +26,8 @@ beforeEach(async()=>{
     ['undecided','guest','undecided',0,null],
     ['cancelled','guest','cancelled',0,notes(['nuts'])],
   ]) await db.prepare(`INSERT INTO registrations (id,event_id,email_normalized,full_name,role,status,language,extra_guests,dietary_notes,dietary_consent_at,comments,created_at,updated_at)
-    VALUES (?,'e',?,'Private participant name',?,?,'nl',?,?,1,'Private general comments',0,0)`).bind(id,id+'@example.invalid',role,status,extra,dietary).run();
-  await db.prepare("INSERT INTO walk_in_guests (id,event_id,full_name,status,role,extra_guests,created_at,updated_at) VALUES ('walk-in:test','e','Private walk-in name','confirmed','guest',1,0,0)").run();
+    VALUES (?,'e',?,?,?,?,'nl',?,?,1,'Private general comments',0,0)`).bind(id,id+'@example.invalid',id+' participant <test>',role,status,extra,dietary).run();
+  await db.prepare("INSERT INTO walk_in_guests (id,event_id,full_name,status,role,extra_guests,created_at,updated_at) VALUES ('walk-in:test','e','Organizer guest <test>','confirmed','guest',1,0,0)").run();
   await db.prepare("INSERT INTO gathering_dietary (event_id,notes,version,updated_at) VALUES ('e',?,1,0)").bind(notes(['coconut'],'<b>Separate tools</b>')).run();
 });
 afterEach(async()=>{await mf?.dispose();});
@@ -42,10 +42,10 @@ it('queues at the cutoff once per organizer under concurrent runs, without copyi
   expect(rows).toHaveLength(2);
   for(const row of rows){expect(row.registration_id).toBeNull();expect(row.purge_at).toBe(ends+86400000);}
   expect(JSON.stringify(rows)).not.toContain('Separate tools');
-  expect(JSON.stringify(rows)).not.toContain('Private participant');
+  expect(JSON.stringify(rows)).not.toContain('guest participant');
 });
 
-it('renders confirmed group/role totals and deduplicated dietary reports without an identity list',async()=>{
+it('renders confirmed names and group roles separately from deduplicated dietary reports',async()=>{
   await queueRegistrationSummaries(at(cutoff),cutoff);
   const claim=(await claimNotification(at(cutoff),cutoff))!;
   const mail=(await renderClaimedNotification(at(cutoff),claim,'unused-secret',cutoff))!;
@@ -57,7 +57,15 @@ it('renders confirmed group/role totals and deduplicated dietary reports without
   expect(mail.body.match(/Use clean pan/g)).toHaveLength(1);
   expect(mail.body).not.toContain('Pinda');expect(mail.body).not.toContain('Noten');
   expect(mail.html).toContain('&lt;b&gt;Separate tools&lt;/b&gt;');
-  expect(mail.body).not.toContain('Private');expect(mail.body).not.toContain('guest@example.invalid');
+  expect(mail.body).toContain('guest participant <test> — Gast (+2 extra gasten)');
+  expect(mail.body).toContain('chef participant <test> — Hoofdchef (+1 extra gasten)');
+  expect(mail.body).toContain('Organizer guest <test> — Gast (+1 extra gasten)');
+  expect(mail.html).toContain('guest participant &lt;test&gt;');
+  for(const name of ['waiting participant','undecided participant','cancelled participant','Private general comments','guest@example.invalid']) expect(mail.body).not.toContain(name);
+  const roster=mail.body.split('Bevestigde deelnemers (')[1].split('Dieetwensen en allergieën')[0];
+  expect(roster).not.toContain('Use clean pan');
+  const english=(await renderClaimedNotification(at(cutoff),{...claim,locale:'en'},'unused-secret',cutoff))!;
+  expect(english.body).toContain('chef participant <test> — Main Chef (+1 extra guests)');
   expect(mail.body).not.toContain('/registration/manage/');
   expect(mail.html).toContain('href="https://www.tilburggoesvegan.nl/admin/events?event=e"');
   expect(mail.body).toContain('Verwijder deze e-mail');
@@ -67,7 +75,11 @@ it('rechecks cancellation, recipient access, current counts and the sending dead
   await queueRegistrationSummaries(at(cutoff),cutoff);
   const claim=(await claimNotification(at(cutoff),cutoff))!;
   await db.prepare("UPDATE registrations SET status='cancelled' WHERE id='guest'").run();
-  expect((await renderClaimedNotification(at(cutoff),claim,'unused',cutoff))?.body).toContain(': 5 / 30');
+  const updated=(await renderClaimedNotification(at(cutoff),claim,'unused',cutoff))!;
+  expect(updated.body).toContain(': 5 / 30');
+  expect(updated.body).not.toContain('guest participant <test>');
+  await db.prepare("DELETE FROM registrations WHERE id='chef'").run();
+  expect((await renderClaimedNotification(at(cutoff),claim,'unused',cutoff))?.body).not.toContain('chef participant <test>');
   await db.prepare("UPDATE settings SET organizer_email='different@example.invalid' WHERE id=1").run();
   expect(await renderClaimedNotification(at(cutoff),claim,'unused',cutoff)).toBeNull();
   await db.prepare("UPDATE settings SET organizer_email='organizer@example.invalid' WHERE id=1").run();
