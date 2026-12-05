@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-05
+- Remove the prelaunch registration note when signup is enabled; use honest unavailable fallback labels and update role/recipe introductions in Dutch and English for public sharing.
+
 ## 2026-12-03
 - Send organizers one closing summary with group/role totals and combined dietary requirements, using current data, deduplicated delivery and the dietary deletion deadline.
 - Email organizers about guest cancellations as well as volunteer cancellations, with contact details and optional notes; support private-link and admin cancellation paths.
