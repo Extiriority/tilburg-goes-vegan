@@ -146,7 +146,7 @@
           </dl>
 
           <a class="button button-wide" href="#join">{t.join}</a>
-          <p class="small card-note">{t.pending}</p>
+          {#if !data.registrationReady}<p class="small card-note">{t.pending}</p>{/if}
         </div>
 
         <a class="venue-card card" href={first.mapsUrl} target="_blank" rel="noopener noreferrer">
