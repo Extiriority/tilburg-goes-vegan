@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-06
+- Replace the small analytics notice with a centered, readable choice dialog; keep both choices visible on small screens and preserve consent, privacy access and preference controls.
+
 ## 2026-12-05
 - Add confirmed names, roles and extra-guest counts to future organizer closing summaries, keeping dietary requirements in a separate combined section; do not resend the existing summary.
 - Remove the prelaunch registration note when signup is enabled; use honest unavailable fallback labels and update role/recipe introductions in Dutch and English for public sharing.
