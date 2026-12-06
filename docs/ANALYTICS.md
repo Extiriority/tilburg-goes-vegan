@@ -1,5 +1,7 @@
 # Matomo
 
+6 December 2026 consent presentation: use a centered native modal with readable typography, a dimmed background, keyboard focus and equally prominent Allow/Decline controls that remain visible on small screens. With no saved choice, keep it open until an explicit choice; do not dismiss on scrolling, backdrop clicks or Escape. Allow the privacy notice to be read without choosing, then show the prompt again on other public pages. Preserve existing choices, 180-day expiry, DNT/GPC, route/environment gates and later withdrawal through the footer preferences control. No tracking starts before consent.
+
 The organizer supplied https://stats.noregt.com/ and site ID 2 on 2 December
 2026. No analytics account, API token, paid service or new host is provisioned.
 

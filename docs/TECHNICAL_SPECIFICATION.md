@@ -1,5 +1,7 @@
 # Tilburg Goes Vegan — Codex Handoff
 
+6 December 2026 consent presentation: use a centered native modal with readable typography, a dimmed background, keyboard focus and equally prominent Allow/Decline controls that remain visible on small screens. With no saved choice, keep it open until an explicit choice; do not dismiss on scrolling, backdrop clicks or Escape. Allow the privacy notice to be read without choosing, then show the prompt again on other public pages. Preserve existing choices, 180-day expiry, DNT/GPC, route/environment gates and later withdrawal through the footer preferences control. No tracking starts before consent.
+
 5 December 2026: add confirmed names/roles/extra-guest counts to future closing summaries only. Do not resend the already-delivered 7 December summary. Existing private organizer access and scheduled-end +24h deletion still apply.
 
 Public-sharing copy (5 December 2026): do not display a coming-soon registration notice when registration is configured. Retain honest unavailable fallbacks and existing date/deadline rules. Describe guest/helper signup, community-assigned Main Chefs and published recipes in the present tense, in both languages.
