@@ -7,7 +7,7 @@
   const time = (value: number) => new Intl.DateTimeFormat(nl ? 'nl-NL' : 'en-GB', { timeZone: 'Europe/Amsterdam', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(value);
 </script>
 
-<main class="page-width section-space">
+<main id="main" class="page-width section-space">
   <a href={`/${$locale}/#agenda`}>← {nl ? 'Bijeenkomsten' : 'Gatherings'}</a>
   <h1 class="section-title" style="margin-top:24px">{date}</h1>
   {#if data.event.status === 'cancelled'}<p role="status">{nl ? 'Deze bijeenkomst is geannuleerd.' : 'This gathering has been cancelled.'}</p>{/if}

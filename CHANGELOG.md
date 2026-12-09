@@ -370,3 +370,5 @@
 - Add Dutch/English FAQ guidance about shared washing-up after the main course and dessert, with dessert served after the first round is finished. Staging only.
 
 - Match blog save feedback to the top-of-screen Saving/Saved toast; add clear new-post and confirmed-delete buttons.
+
+- Add Blog/FAQ header navigation, fully clickable blog cards and a single optional blog photo with crop, replacement, deletion, alt text and draft-safe previews.

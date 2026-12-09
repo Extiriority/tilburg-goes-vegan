@@ -550,3 +550,7 @@ export const blogPosts = sqliteTable('blog_posts', {
   updatedAt: integer('updated_at').notNull(),
   version: integer('version').notNull().default(0),
 });
+export const blogMedia = sqliteTable('blog_media', {
+  postId: text('post_id').primaryKey().references(() => blogPosts.id, { onDelete: 'cascade' }),
+  mediaId: text('media_id').notNull().unique().references(() => mediaAssets.id),
+});

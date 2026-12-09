@@ -19,7 +19,7 @@
 </script>
 
 
-<main class="page-width section-space">
+<main id="main" class="page-width section-space">
   <a href={`/${$locale}/`}>← Tilburg Goes Vegan</a>
   <h1 class="section-title" style="margin-top:24px">
     {nl ? 'Uit onze keuken' : 'From our kitchen'}

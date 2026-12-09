@@ -58,7 +58,7 @@
             : (page.data.seoDescriptions?.[section]?.[locale] ?? 'Tilburg Goes Vegan'),
   );
   const canonical = $derived(pageUrl(path, locale, origin));
-  const photo = $derived(recipe && page.data.photos?.[0]);
+  const photo = $derived(recipe ? page.data.photos?.[0] : page.data.blogPhoto);
   const image = $derived(
     absoluteUrl(
       photo ? `/media/${photo.id}` : nl ? '/img/og-image.jpg' : '/img/lange-tafel-1600.webp',

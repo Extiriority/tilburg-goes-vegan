@@ -21,7 +21,7 @@
 </script>
 
 
-<main class="page-width section-space recipe-detail">
+<main id="main" class="page-width section-space recipe-detail">
   <a href={`/${$locale}/recipes`}>← {nl ? 'Recepten' : 'Recipes'}</a>
   <div class="recipe-layout" class:has-photos={data.photos.length > 0 || !!data.recipe.youtube_video_id}>
     <header class="recipe-heading">
