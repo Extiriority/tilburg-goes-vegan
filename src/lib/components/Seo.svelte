@@ -45,7 +45,7 @@
       : editorial
         ? path === '/faq'
           ? nl
-            ? 'Hoe werkt onze communityavond? Samen vegan eten bij V39 in Tilburg, zonder afhaalservice. Antwoorden over aanmelden, koken, kosten en allergieën.'
+            ? 'Vragen over samen eten? Samen vegan eten bij V39 in Tilburg, zonder afhaalservice. Antwoorden over aanmelden, koken, kosten en allergieën.'
             : 'How does our community dinner work? Share vegan food at V39 in Tilburg, with no takeaway service. Answers about registration, cooking, prices and allergies.'
           : nl
             ? 'Nieuws, ontmoetingen en verhalen uit de keuken van Tilburg Goes Vegan.'

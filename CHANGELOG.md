@@ -364,3 +364,5 @@
 - Show real published recipes in a responsive carousel and add bilingual community FAQ, including no takeaway.
 - Extend localized SEO/sitemap/public analytics eligibility to blog and FAQ; preserve consent gates.
 - Restructure Korean-style pancakes in staging with ingredients, steps, linked notes and original photo; production unchanged.
+
+- Clarify in Dutch/English FAQ that community polls are used to choose roles; organizers check requirements rather than assign roles. Distinguish the cooking team from guests in the community introduction.

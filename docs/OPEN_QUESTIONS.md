@@ -31,3 +31,5 @@ Resolved: Add person defaults to WhatsApp with an Unannounced alternative. The q
 Resolved status refinements: no-show from gathering-day midnight; no new organizer undecided selections; auto-cancel undecided at Saturday 16:00; only offer new waiting-list status at full capacity. Existing capacity/contact/meal rules still govern restoring Confirmed.
 
 Resolved 24 November 2026: public hostname www.tilburggoesvegan.nl, public language prefixes /nl/ and /en/. Domain delegation, production activation and Search Console ownership remain launch steps.
+
+9 December clarification: participants choose roles through the community poll; organizers set/check Main Chef requirements rather than assign roles. Public signup remains Guest/Helper chef only. Public copy must distinguish the cooking team (17:00) from guests (dinner 19:00, optional social arrival 18:00), avoiding the implication that all attendees cook. Staging only.
