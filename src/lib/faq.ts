@@ -9,6 +9,10 @@ export const faq = {
       'Als gast hoef je niet te koken. Het diner begint om 19:00. Je bent vanaf 18:00 welkom voor een praatje, spelletjes of pool. Hulpkoks en hoofdchefs beginnen om 17:00 met koken.',
     ],
     [
+      'Wie doet de afwas?',
+      'De afwas doen we samen. Na het hoofdgerecht vragen we een paar mensen om te helpen afwassen. Zodra dat klaar is, serveren we het dessert. Na het dessert helpt een ander groepje met de laatste afwas.',
+    ],
+    [
       'Kan ik alleen komen, en moet ik vegan zijn?',
       'Je bent welkom, ook als je alleen komt of niet vegan eet. Al het eten is plantaardig. Onze gedeelde tafel is juist een fijne plek om nieuwe mensen te leren kennen.',
     ],
@@ -41,6 +45,10 @@ export const faq = {
     [
       'Do I need to cook?',
       'Guests do not need to cook. Dinner starts at 19:00. You are welcome from 18:00 for a chat, games or pool. Helper chefs and Main Chefs start cooking at 17:00.',
+    ],
+    [
+      'Who does the washing-up?',
+      'We share the washing-up. After the main course, we ask a few people to help wash the dishes. Once that is done, we serve dessert. After dessert, another small group helps with the remaining dishes.',
     ],
     [
       'Can I come alone, and do I need to be vegan?',
