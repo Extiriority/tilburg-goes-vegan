@@ -372,3 +372,5 @@
 - Match blog save feedback to the top-of-screen Saving/Saved toast; add clear new-post and confirmed-delete buttons.
 
 - Add Blog/FAQ header navigation, fully clickable blog cards and a single optional blog photo with crop, replacement, deletion, alt text and draft-safe previews.
+
+- Put recipe photos first on mobile and replace the large top gap with a compact back-link/language toolbar; preserve desktop layout.

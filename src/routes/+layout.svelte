@@ -6,10 +6,14 @@
   import type { Locale } from '$lib/i18n';
   import Seo from '$lib/components/Seo.svelte';
   import Analytics from '$lib/components/Analytics.svelte';
+  import LanguageLinks from '$lib/components/LanguageLinks.svelte';
   import PublicHeader from '$lib/components/PublicHeader.svelte';
   import { page } from '$app/state';
   import { publicPath, stripLocale } from '$lib/public-paths';
   let { data, children } = $props();
+  const recipeDetail = $derived(
+    /^\/recipes\/[^/]+$/.test(stripLocale(page.url.pathname)?.pathname ?? page.url.pathname),
+  );
   // One store per layout instance, never shared between SSR requests.
   const locale = writable<Locale>(untrack(() => data.locale));
   setContext(LOCALE_CONTEXT, locale);
@@ -23,7 +27,48 @@
 
 <Seo />
 {#if publicPath(stripLocale(page.url.pathname)?.pathname ?? page.url.pathname)}
-  <PublicHeader locale={data.locale} />
+  <PublicHeader locale={data.locale} hideOnMobile={recipeDetail} />
+  {#if recipeDetail}<header class="recipe-mobile-header">
+      <a class="skip-link" href="#main"
+        >{data.locale === 'nl' ? 'Naar inhoud' : 'Skip to content'}</a
+      >
+      <div class="page-width recipe-toolbar-row">
+        <a class="recipe-back" href={'/' + data.locale + '/recipes'}
+          >← {data.locale === 'nl' ? 'Recepten' : 'Recipes'}</a
+        ><LanguageLinks />
+      </div>
+    </header>{/if}
 {/if}
 {@render children()}
 <Analytics enabled={data.analyticsEnabled} />
+
+<style>
+  .recipe-mobile-header {
+    display: none;
+  }
+  @media (max-width: 767px) {
+    .recipe-mobile-header {
+      display: block;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--color-paper);
+      padding-top: env(safe-area-inset-top, 0px);
+      border-bottom: 1px solid var(--color-line);
+    }
+    .recipe-toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 56px;
+      gap: 12px;
+    }
+    .recipe-back {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      text-decoration: none;
+      color: var(--color-forest);
+    }
+  }
+</style>
