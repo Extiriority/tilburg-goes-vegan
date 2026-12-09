@@ -537,3 +537,16 @@ export const registrationNoShows = sqliteTable('registration_no_shows', {
     .references(() => registrations.id, { onDelete: 'cascade' }),
   createdAt: created(),
 });
+
+export const blogPosts = sqliteTable('blog_posts', {
+  id: text('id').primaryKey(),
+  slug: text('slug').notNull().unique(),
+  title: text('title').notNull(),
+  excerpt: text('excerpt').notNull(),
+  body: text('body').notNull(),
+  author: text('author'),
+  metaDescription: text('meta_description'),
+  publishedAt: integer('published_at'),
+  updatedAt: integer('updated_at').notNull(),
+  version: integer('version').notNull().default(0),
+});

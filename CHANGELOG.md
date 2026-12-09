@@ -358,3 +358,9 @@
 - Replaced the public recipe category dropdown with responsive course filter chips.
 
 - Moved announcement controls below the card with subtle icons and paused cycling during hover or keyboard focus.
+
+## 2026-12-09 — staging review
+- Add blog drafts/publishing/editing/deletion, latest-three homepage section and localized article pages; no starter articles.
+- Show real published recipes in a responsive carousel and add bilingual community FAQ, including no takeaway.
+- Extend localized SEO/sitemap/public analytics eligibility to blog and FAQ; preserve consent gates.
+- Restructure Korean-style pancakes in staging with ingredients, steps, linked notes and original photo; production unchanged.
