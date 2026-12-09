@@ -5,7 +5,7 @@
   let nl = $derived($locale === 'nl');
 </script>
 
-<main class="page-width journal-page">
+<main id="main" class="page-width journal-page">
   <a href={'/' + $locale + '/blog'}>← Blog</a>
   <article class="blog-article">
     <p class="eyebrow">
@@ -17,9 +17,35 @@
     <h1 class="section-title">{data.post.title}</h1>
     {#if data.post.author}<p>{nl ? 'Door' : 'By'} {data.post.author}</p>{/if}
     <p class="section-intro">{data.post.excerpt}</p>
+    {#if data.blogPhoto}<figure class="blog-cover">
+        <img
+          src={'/media/' + data.blogPhoto.id}
+          srcset={'/media/' +
+            data.blogPhoto.id +
+            '?size=thumb 640w, /media/' +
+            data.blogPhoto.id +
+            ' 1600w'}
+          sizes="(max-width:800px) 100vw, 760px"
+          alt={data.blogPhoto.alt_text}
+          width={data.blogPhoto.width}
+          height={data.blogPhoto.height}
+        />
+      </figure>{/if}
     {#each data.post.body.split(/\n\s*\n/) as paragraph}<p class="blog-paragraph">
         {paragraph}
       </p>{/each}
   </article>
   <a href={'/' + $locale + '/faq'}>{nl ? 'Vragen over meedoen?' : 'Questions about joining?'} →</a>
 </main>
+
+<style>
+  .blog-cover {
+    margin: 28px 0;
+  }
+  .blog-cover img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 18px;
+  }
+</style>

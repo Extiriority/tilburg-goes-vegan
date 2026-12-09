@@ -5,7 +5,7 @@
   let nl = $derived($locale === 'nl');
 </script>
 
-<main class="page-width journal-page">
+<main id="main" class="page-width journal-page">
   <a href={'/' + $locale + '/'}>← Tilburg Goes Vegan</a>
   <p class="eyebrow">{nl ? 'Goed om te weten' : 'Good to know'}</p>
   <h1 class="section-title">

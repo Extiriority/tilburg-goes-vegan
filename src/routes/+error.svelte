@@ -10,7 +10,7 @@
   <title>{page.status === 404 ? (nl ? 'Pagina niet gevonden' : 'Page not found') : (nl ? 'Er ging iets mis' : 'Something went wrong')} | Tilburg Goes Vegan</title>
   <meta name="robots" content="noindex" />
 </svelte:head>
-<main class="page-width error-page">
+<main id="main" class="page-width error-page">
   <a class="error-brand" href={`/${locale}/`}>Tilburg Goes Vegan<span aria-hidden="true"> 🌱</span></a>
   <div class="error-layout">
     <div class="error-copy">

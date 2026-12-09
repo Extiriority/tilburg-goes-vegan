@@ -40,12 +40,14 @@ export type BlogPost = {
   published_at: number | null;
   updated_at: number;
   version: number;
+  cover_id?: string | null;
+  cover_alt?: string | null;
 };
 export async function publishedPosts(db: D1Database, limit = 100) {
   return (
     await db
       .prepare(
-        'SELECT * FROM blog_posts WHERE published_at IS NOT NULL ORDER BY published_at DESC,id DESC LIMIT ?',
+        'SELECT p.*,m.id AS cover_id,m.alt_text AS cover_alt FROM blog_posts p LEFT JOIN blog_media bm ON bm.post_id=p.id LEFT JOIN media_assets m ON m.id=bm.media_id WHERE p.published_at IS NOT NULL ORDER BY p.published_at DESC,p.id DESC LIMIT ?',
       )
       .bind(limit)
       .all<BlogPost>()
@@ -101,8 +103,8 @@ export async function savePost(db: D1Database, input: z.infer<typeof blogInput>,
   return result.meta.changes === 1 ? { id: input.id } : { error: 'conflict' as const };
 }
 export async function deletePost(db: D1Database, id: string, version: number) {
-  return (
-    (await db.prepare('DELETE FROM blog_posts WHERE id=? AND version=?').bind(id, version).run())
-      .meta.changes === 1
-  );
+  return !!(await db
+    .prepare('DELETE FROM blog_posts WHERE id=? AND version=? RETURNING id')
+    .bind(id, version)
+    .first<{ id: string }>());
 }

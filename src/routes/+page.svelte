@@ -7,7 +7,7 @@
   import HeroDivider from '$lib/components/HeroDivider.svelte';
   import LocationCard from '$lib/components/LocationCard.svelte';
   import RegistrationForm from '$lib/components/RegistrationForm.svelte';
-  import LanguageLinks from '$lib/components/LanguageLinks.svelte';
+  import BlogCard from '$lib/components/BlogCard.svelte';
 
   import { getLocaleStore } from '$lib/locale-context';
   import { page } from '$app/state';
@@ -73,32 +73,6 @@
   );
   const gallery = ['linzensoep', 'ramen', 'gazpacho', 'falafelbowl', 'paksoi'] as const;
 </script>
-
-<!-- Skip link -->
-<a class="skip-link" href="#main">{t.skip}</a>
-
-<!-- Header -->
-<header class="site-header">
-  <nav
-    class="page-width nav-row"
-    aria-label={locale === 'nl' ? 'Hoofdnavigatie' : 'Main navigation'}
-  >
-    <a class="brand" href={`/${locale}/`} aria-label="Tilburg Goes Vegan">
-      <img src="/img/logo.jpg" alt="" width="38" height="38" />
-      <span>Tilburg<br class="mobile-break" /> Goes Vegan</span>
-    </a>
-
-    <div class="nav-links">
-      <a href="#evening">{t.evening}</a>
-      <a href="#agenda">{t.agenda}</a>
-      <a href="#recipes">{t.recipes}</a>
-    </div>
-
-    <LanguageLinks />
-
-    <a class="button nav-cta" href="#join">{t.join}</a>
-  </nav>
-</header>
 
 <!-- Main page -->
 <main id="main">
@@ -358,10 +332,7 @@
         {locale === 'nl' ? 'Verhalen uit de community' : 'Community stories'}
       </h2>
       {#if data.posts.length}<div class="blog-cards">
-          {#each data.posts as post}<article>
-              <h3><a href={'/' + locale + '/blog/' + post.slug}>{post.title}</a></h3>
-              <p>{post.excerpt}</p>
-            </article>{/each}
+          {#each data.posts as post}<BlogCard {post} {locale} />{/each}
         </div>{:else}<p class="section-intro">
           {locale === 'nl'
             ? 'Hier delen we binnenkort verhalen uit onze community.'
