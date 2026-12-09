@@ -1,8 +1,35 @@
 <script lang="ts">
+  import { enhance } from '$app/forms';
+  import type { SubmitFunction } from '@sveltejs/kit';
   import { getLocaleStore } from '$lib/locale-context';
   let { data, form } = $props();
   const locale = getLocaleStore();
   let nl = $derived($locale === 'nl');
+  let saving = $state(false),
+    savedToast = $state(false);
+  $effect(() => {
+    data.selected?.version;
+    if (!data.saved) {
+      savedToast = false;
+      return;
+    }
+    savedToast = true;
+    const timer = setTimeout(() => {
+      savedToast = false;
+    }, 3000);
+    return () => clearTimeout(timer);
+  });
+  const saveBlog: SubmitFunction = () => {
+    saving = true;
+    savedToast = false;
+    return async ({ update }) => {
+      try {
+        await update({ reset: false });
+      } finally {
+        saving = false;
+      }
+    };
+  };
 </script>
 
 <h2>Blog</h2>
@@ -19,7 +46,12 @@
           ? 'Controleer de velden.'
           : 'Check the fields.'}
   </p>{/if}
-{#if data.saved}<p role="status">{nl ? 'Opgeslagen.' : 'Saved.'}</p>{/if}
+<div class="admin-save-announcement" role="status" aria-live="polite" aria-atomic="true">
+  {#if saving}<p class="admin-save-toast admin-save-toast-pending">{nl ? 'Opslaan…' : 'Saving…'}</p>
+  {:else if savedToast}{#key data.selected?.version}<p class="admin-save-toast">
+        {nl ? 'Opgeslagen.' : 'Saved.'}
+      </p>{/key}{/if}
+</div>
 <ul>
   {#each data.rows as post}<li>
       <a href={'/admin/blog?edit=' + post.id}>{post.title}</a> · {post.published_at
@@ -31,9 +63,20 @@
           : 'Draft'}
     </li>{/each}
 </ul>
-{#if data.selected}<a href="/admin/blog">+ {nl ? 'Nieuw bericht' : 'New post'}</a>{/if}
+{#if data.selected}<a class="new-post-button" href="/admin/blog"
+    ><svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg
+    >{nl ? 'Nieuw bericht' : 'New post'}</a
+  >{/if}
 {#key data.selected?.id + ':' + data.selected?.version}
-  <form method="POST" action="?/save" class="blog-editor card">
+  <form method="POST" action="?/save" class="blog-editor card" use:enhance={saveBlog}>
     <h3>
       {data.selected
         ? nl
@@ -98,11 +141,12 @@
         ? 'Publiceren'
         : 'Publish'}</label
     >
-    <button class="button" type="submit">{nl ? 'Opslaan' : 'Save'}</button>
+    <button class="button" type="submit" disabled={saving}>{nl ? 'Opslaan' : 'Save'}</button>
   </form>
   {#if data.selected}<form
       method="POST"
       action="?/delete"
+      class="blog-delete"
       onsubmit={(e) => {
         if (!confirm(nl ? 'Bericht definitief verwijderen?' : 'Permanently delete this post?'))
           e.preventDefault();
@@ -112,11 +156,75 @@
         type="hidden"
         name="version"
         value={data.selected.version}
-      /><button type="submit">{nl ? 'Bericht verwijderen' : 'Delete post'}</button>
+      /><button class="delete-post-button" type="submit" disabled={saving}
+        ><svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" /></svg
+        >{nl ? 'Bericht verwijderen' : 'Delete post'}</button
+      >
+      <p class="delete-hint">
+        {nl
+          ? 'Dit verwijdert het bericht definitief. Je bevestigt dit eerst.'
+          : 'This permanently deletes the post. You will be asked to confirm.'}
+      </p>
     </form>{/if}
 {/key}
 
 <style>
+  .new-post-button,
+  .delete-post-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 16px;
+    border: 1px solid var(--color-forest);
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .new-post-button {
+    background: var(--color-forest);
+    color: white;
+    margin-top: 8px;
+  }
+  .new-post-button:hover {
+    filter: brightness(0.92);
+  }
+  .blog-delete {
+    max-width: 760px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--color-line);
+  }
+  .delete-post-button {
+    background: #fff5f5;
+    color: #a32d3e;
+    border-color: #ca7f8a;
+  }
+  .delete-post-button:hover {
+    background: #fbe2e9;
+  }
+  .delete-post-button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+  .delete-hint {
+    margin-top: 8px;
+    font-size: 0.85rem;
+    color: var(--color-inksoft);
+  }
+
   .blog-editor {
     padding: 24px;
     margin-block: 24px;
