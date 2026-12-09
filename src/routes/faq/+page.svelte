@@ -13,8 +13,8 @@
   </h1>
   <p class="section-intro">
     {nl
-      ? 'Samen eten, mensen ontmoeten en genieten van plantaardig eten. Zo werkt onze communityavond.'
-      : 'Shared food, new connections and a plant-based dinner. Here is how our community evening works.'}
+      ? 'Samen eten, mensen ontmoeten en genieten van plantaardig eten. Zo werkt het.'
+      : 'Shared food, new connections and a plant-based dinner. Here is how it works.'}
   </p>
   <div class="faq-list">
     {#each faq[$locale] as [question, answer]}<details>

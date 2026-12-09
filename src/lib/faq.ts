@@ -2,7 +2,7 @@ export const faq = {
   nl: [
     [
       'Zijn jullie een restaurant of afhaalrestaurant?',
-      'Nee. Tilburg Goes Vegan is een community die samen kookt en aan één grote tafel eet. We bieden geen afhaalmaaltijden of restaurantservice. Kom voor het samen eten en ontmoeten, niet alleen om snel een maaltijd op te halen.',
+      'Nee. Tilburg Goes Vegan brengt mensen samen voor een plantaardig diner aan één grote tafel. Chefs en hulpkoks bereiden het eten; als gast schuif je om 19:00 aan, of vanaf 18:00 voor gezelligheid. We bieden geen afhaalmaaltijden of restaurantservice. Kom voor het samen eten en ontmoeten, niet alleen om snel een maaltijd op te halen.',
     ],
     [
       'Moet ik helpen koken?',
@@ -18,7 +18,7 @@ export const faq = {
     ],
     [
       'Hoe word ik hulpkok of hoofdchef?',
-      'Beginners zijn welkom als hulpkok: kies die rol bij je aanmelding. Hoofdchefs hebben al eens meegedaan en stemmen af via de WhatsApp-community. Die rol wordt daar geregeld en door organisatoren toegewezen. Hoofdchefs doen zelf boodschappen en krijgen die volledig vergoed; stem eerst het budget, het gerecht en de aanwezige voorraad af.',
+      'Beginners zijn welkom als hulpkok: kies die rol bij je aanmelding. Voor hoofdchef meld je je aan via de poll in onze WhatsApp-community. Je moet eerder hebben meegedaan en lid zijn van de community; de organisatoren controleren of je aan de voorwaarden voldoet. Hoofdchefs doen zelf boodschappen en krijgen die volledig vergoed; stem eerst het budget, het gerecht en de aanwezige voorraad af.',
     ],
     [
       'Kan ik allergieën doorgeven?',
@@ -36,7 +36,7 @@ export const faq = {
   en: [
     [
       'Are you a restaurant or takeaway service?',
-      'No. Tilburg Goes Vegan is a community that cooks together and shares dinner around one big table. We do not offer takeaway meals or restaurant service. Come to share food and meet people, rather than just collect a quick meal.',
+      'No. Tilburg Goes Vegan brings people together for a plant-based dinner around one big table. Main Chefs and helper chefs prepare the food; guests join dinner at 19:00, or come from 18:00 to socialize. We do not offer takeaway meals or restaurant service. Come to share food and meet people, rather than just collect a quick meal.',
     ],
     [
       'Do I need to cook?',
@@ -52,7 +52,7 @@ export const faq = {
     ],
     [
       'How do I become a helper chef or Main Chef?',
-      'Beginners are welcome as helper chefs: choose that role when registering. Main Chefs must have attended before and coordinate through our WhatsApp community, where assignments are arranged and recorded by organizers. Main Chefs buy their groceries and are fully reimbursed; agree the budget, dish and available pantry ingredients first.',
+      'Beginners are welcome as helper chefs: choose that role when registering. To be a Main Chef, sign up through the poll in our WhatsApp community. You must have attended before and joined the community; organizers check that you meet the requirements. Main Chefs buy their groceries and are fully reimbursed; agree the budget, dish and available pantry ingredients first.',
     ],
     [
       'Can I tell you about allergies?',
