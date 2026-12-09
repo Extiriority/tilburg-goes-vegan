@@ -2,12 +2,12 @@
   import LanguageLinks from './LanguageLinks.svelte';
   import { siteCopy } from '$lib/site-copy';
   import { page } from '$app/state';
-  let { locale }: { locale: 'nl' | 'en' } = $props();
+  let { locale, hideOnMobile = false }: { locale: 'nl' | 'en'; hideOnMobile?: boolean } = $props();
   let t = $derived(siteCopy[locale]);
 </script>
 
-<a class="skip-link" href="#main">{t.skip}</a>
-<header class="site-header">
+<a class="skip-link" class:mobile-hidden={hideOnMobile} href="#main">{t.skip}</a>
+<header class="site-header" class:mobile-hidden={hideOnMobile}>
   <nav
     class="page-width nav-row"
     aria-label={locale === 'nl' ? 'Hoofdnavigatie' : 'Main navigation'}
@@ -36,6 +36,12 @@
 </header>
 
 <style>
+  @media (max-width: 767px) {
+    .mobile-hidden {
+      display: none;
+    }
+  }
+
   .nav-row {
     gap: 18px;
   }

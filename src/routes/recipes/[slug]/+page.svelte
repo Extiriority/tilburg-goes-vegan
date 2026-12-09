@@ -22,7 +22,7 @@
 
 
 <main id="main" class="page-width section-space recipe-detail">
-  <a href={`/${$locale}/recipes`}>← {nl ? 'Recepten' : 'Recipes'}</a>
+  <a class="recipe-desktop-back" href={`/${$locale}/recipes`}>← {nl ? 'Recepten' : 'Recipes'}</a>
   <div class="recipe-layout" class:has-photos={data.photos.length > 0 || !!data.recipe.youtube_video_id}>
     <header class="recipe-heading">
       <div class="recipe-title-row">
@@ -39,14 +39,14 @@
 
     <div class="recipe-sidebar">
     {#if data.photos.length}  <aside class="recipe-photos" aria-label={nl ? 'Receptfoto’s' : 'Recipe photos'}>
-    {#each data.photos as photo}<img
+    {#each data.photos as photo, i}<img
         src={`/media/${photo.id}`}
         srcset={`/media/${photo.id}?size=thumb 640w, /media/${photo.id} 1600w`}
         sizes="(max-width: 767px) 100vw, 40vw"
         alt={photo.alt_text}
         width={photo.width}
         height={photo.height}
-        loading="lazy"
+        loading={i===0?'eager':'lazy'}
       />{/each}
   </aside>
 {/if}
@@ -151,10 +151,13 @@
   .recipe-detail .recipe-notes h2 { margin-top: 0; }
   .recipe-nutrition { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--color-line); color: var(--color-inksoft); }
   @media (max-width: 767px) {
+    .recipe-detail { padding-top:8px; }
+    .recipe-desktop-back {display:none;}
+    .recipe-layout {margin-top:0;}
     .recipe-layout.has-photos { display: flex; flex-direction: column; gap: 24px; }
-    .recipe-heading { padding-bottom: 0; order: 0; }
+    .recipe-heading { padding-bottom: 0; order: 1; }
     .recipe-sidebar { display: contents; }
-    .recipe-detail .recipe-photos { order: 1; }
+    .recipe-detail .recipe-photos { order: 0; }
     .recipe-body { order: 2; }
     .recipe-video-panel { order: 3; width: 100%; margin-top: 0; }
     .recipe-detail .recipe-photos { width: 100%; }
