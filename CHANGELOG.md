@@ -366,3 +366,7 @@
 - Restructure Korean-style pancakes in staging with ingredients, steps, linked notes and original photo; production unchanged.
 
 - Clarify in Dutch/English FAQ that community polls are used to choose roles; organizers check requirements rather than assign roles. Distinguish the cooking team from guests in the community introduction.
+
+- Add Dutch/English FAQ guidance about shared washing-up after the main course and dessert, with dessert served after the first round is finished. Staging only.
+
+- Match blog save feedback to the top-of-screen Saving/Saved toast; add clear new-post and confirmed-delete buttons.
