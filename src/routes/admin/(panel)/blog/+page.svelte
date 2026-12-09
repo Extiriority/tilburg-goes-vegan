@@ -127,6 +127,21 @@
   .blog-editor label {
     display: grid;
     gap: 6px;
+    min-width: 0;
+  }
+  .blog-editor input:not([type='checkbox']),
+  .blog-editor textarea {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 11px 13px;
+    border: 1px solid #b8b9af;
+    border-radius: 3px;
+    background: var(--color-paper);
+    color: var(--color-inksoft);
+  }
+  .blog-editor textarea {
+    resize: vertical;
   }
   .blog-editor .check {
     display: flex;
@@ -134,7 +149,9 @@
     gap: 10px;
   }
   .blog-editor .check input {
-    width: auto;
+    width: 18px;
+    height: 18px;
+    accent-color: var(--color-forest);
   }
   li {
     margin-block: 12px;
