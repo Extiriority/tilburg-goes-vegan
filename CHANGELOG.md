@@ -383,3 +383,4 @@
 
 ## 2026-12-10
 - Place optional recipe video tutorials above the preparation steps, preserving click-to-load privacy.
+- Match homepage recipe carousel course chips to the recipe list, with course colors and icons.
