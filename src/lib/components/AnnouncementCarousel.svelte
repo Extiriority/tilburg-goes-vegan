@@ -5,21 +5,43 @@
   let playing = $state(false);
   let hovered = $state(false);
   let focused = $state(false);
+  let backgrounded = $state(false);
+  let progress = $state(0);
+  let elapsed = 0;
+  const duration = 10000;
   let active = $derived(posts.length ? index % posts.length : 0);
 
   onMount(() => {
     playing = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const visibilityChanged = () => { backgrounded = document.hidden; };
+    visibilityChanged();
+    document.addEventListener('visibilitychange', visibilityChanged);
+    return () => document.removeEventListener('visibilitychange', visibilityChanged);
   });
 
   $effect(() => {
     const count = posts.length;
-    if (!playing || hovered || focused || count < 2) return;
-    const timer = setInterval(() => { index = (index + 1) % count; }, 10000);
-    return () => clearInterval(timer);
+    if (!playing || hovered || focused || backgrounded || count < 2) return;
+    let previous = performance.now();
+    let frame: number;
+    function tick(now: number) {
+      elapsed += now - previous;
+      previous = now;
+      if (elapsed >= duration) {
+        elapsed = 0;
+        index = (index + 1) % count;
+      }
+      progress = elapsed / duration;
+      frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
   });
 
   function move(direction: number) {
     playing = false;
+    elapsed = 0;
+    progress = 0;
     index = (active + direction + posts.length) % posts.length;
   }
 </script>
@@ -35,6 +57,7 @@
       <article class="card announcement-card" class:inactive={i !== active}>
         <h3>{post.title}</h3>
         <p>{post.body}</p>
+        {#if posts.length > 1}<div class="announcement-progress" aria-hidden="true"><span style:transform={`scaleX(${progress})`}></span></div>{/if}
       </article>
     {/each}
   </div>
@@ -50,6 +73,9 @@
 
 <style>
   .announcement-list > article { grid-area: 1 / 1; }
+  .announcement-card { position: relative; overflow: hidden; }
+  .announcement-progress { position: absolute; inset: auto 0 0; height: 3px; background: #33563a18; }
+  .announcement-progress span { display: block; width: 100%; height: 100%; background: var(--color-forest); transform-origin: left; }
   .inactive { visibility: hidden; }
   .announcement-controls { display: flex; justify-content: center; align-items: center; gap: 4px; margin-top: 8px; }
   .announcement-controls button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 10px; border: 0; border-radius: 999px; background: transparent; cursor: pointer; color: var(--color-forest); }

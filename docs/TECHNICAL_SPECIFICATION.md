@@ -1,5 +1,7 @@
 # Tilburg Goes Vegan — Codex Handoff
 
+Announcement progress: a thin bottom-border bar follows the ten-second autoplay cycle. Pause both elapsed time and the bar on hover, focus, manual pause or hidden tabs; manual navigation resets it. Single announcements have no bar. Preserve reduced-motion autoplay defaults. Staging only.
+
 10 December blog-card layout: larger cards on homepage and blog list, two columns above 700px and one column on mobile. Preserve whole-card links and optional right-side photos. Staging only.
 
 6 December 2026 consent presentation: use a centered native modal with readable typography, a dimmed background, keyboard focus and equally prominent Allow/Decline controls that remain visible on small screens. With no saved choice, keep it open until an explicit choice; do not dismiss on scrolling, backdrop clicks or Escape. Allow the privacy notice to be read without choosing, then show the prompt again on other public pages. Preserve existing choices, 180-day expiry, DNT/GPC, route/environment gates and later withdrawal through the footer preferences control. No tracking starts before consent.
