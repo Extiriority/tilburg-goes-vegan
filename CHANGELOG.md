@@ -380,3 +380,6 @@
 - Put ingredients and preparation side by side on desktop; keep ingredient checkmarks when collapsed and offer collapse after checking all.
 - Cycle existing recipe photos with manual/pause controls and reduced-motion/background safeguards.
 - Browser-checked desktop/mobile layout, carousel, jump link, checkbox persistence and note backlinks using disposable local fixtures.
+
+## 2026-12-10
+- Place optional recipe video tutorials above the preparation steps, preserving click-to-load privacy.
