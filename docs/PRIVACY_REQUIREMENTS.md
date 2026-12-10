@@ -61,3 +61,5 @@ Organizer-entered external poll dietary requirements require explicit confirmati
 Quick-add source is a minimal category (WhatsApp or unannounced), without poll links, messages or extra contact data. It follows the walk-in identity's scheduled-end +7-day deletion. System accommodation reason contains only the source category.
 
 Organizer chef roles and cost/reimbursement fields remain on walk_in_guests and are deleted with identity at scheduled dinner end +7 days. No email, receipt uploads or permanent financial history are introduced.
+
+Blog photos follow recipe-style local image conversion and metadata stripping. One optional cover is stored under blogs/ keys with a separate blog_media link. Draft photo previews require organizer authentication; public image access rechecks publication and uses no-store so later unpublishing is respected. Deletion/replacement removes unreferenced variants; failed storage cleanup retains metadata for a later retry. No participant uploads or new tracking is introduced.

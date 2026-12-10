@@ -358,3 +358,31 @@
 - Replaced the public recipe category dropdown with responsive course filter chips.
 
 - Moved announcement controls below the card with subtle icons and paused cycling during hover or keyboard focus.
+
+## 2026-12-09 — staging review
+- Add blog drafts/publishing/editing/deletion, latest-three homepage section and localized article pages; no starter articles.
+- Show real published recipes in a responsive carousel and add bilingual community FAQ, including no takeaway.
+- Extend localized SEO/sitemap/public analytics eligibility to blog and FAQ; preserve consent gates.
+- Restructure Korean-style pancakes in staging with ingredients, steps, linked notes and original photo; production unchanged.
+
+- Clarify in Dutch/English FAQ that community polls are used to choose roles; organizers check requirements rather than assign roles. Distinguish the cooking team from guests in the community introduction.
+
+- Add Dutch/English FAQ guidance about shared washing-up after the main course and dessert, with dessert served after the first round is finished. Staging only.
+
+- Match blog save feedback to the top-of-screen Saving/Saved toast; add clear new-post and confirmed-delete buttons.
+
+- Add Blog/FAQ header navigation, fully clickable blog cards and a single optional blog photo with crop, replacement, deletion, alt text and draft-safe previews.
+
+- Put recipe photos first on mobile and replace the large top gap with a compact back-link/language toolbar; preserve desktop layout.
+
+## 2026-12-10 — staging review
+- Add a full-width split recipe intro with photo-first mobile layout and a jump-to-recipe button.
+- Put ingredients and preparation side by side on desktop; keep ingredient checkmarks when collapsed and offer collapse after checking all.
+- Cycle existing recipe photos with manual/pause controls and reduced-motion/background safeguards.
+- Browser-checked desktop/mobile layout, carousel, jump link, checkbox persistence and note backlinks using disposable local fixtures.
+
+## 2026-12-10
+- Show announcement autoplay progress along the bottom border, preserving elapsed time on hover, focus, manual pause and background tabs.
+- Enlarge homepage and blog-list cards, with a two-column desktop grid and larger right-side photos; retain one column on mobile.
+- Place optional recipe video tutorials above the preparation steps, preserving click-to-load privacy.
+- Match homepage recipe carousel course chips to the recipe list, with course colors and icons.

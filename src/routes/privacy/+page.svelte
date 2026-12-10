@@ -8,7 +8,7 @@
 
 
 
-<main class="page-width privacy-page">
+<main id="main" class="page-width privacy-page">
   <a href={`/${$locale}/`} data-sveltekit-preload-code="eager">← Tilburg Goes Vegan</a>
   <h1 class="section-title" style="margin-top: 36px">{t.privacy}</h1>
   <p>{nl?'Tilburg Goes Vegan is verantwoordelijk voor de persoonsgegevens die wij gebruiken om onze diners te organiseren. Voor vragen en privacyverzoeken kun je mailen naar':'Tilburg Goes Vegan is responsible for the personal information we use to organize our dinners. For questions and privacy requests, email'} <a href="mailto:tilburg@goesvegan.nl">tilburg@goesvegan.nl</a>.</p>
