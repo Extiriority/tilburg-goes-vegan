@@ -89,7 +89,10 @@
           : nl
             ? 'Foto’s afspelen'
             : 'Play photos'}
-        onclick={() => (playing = !playing)}
+        onclick={() => {
+          playing = !playing;
+          if (playing) focused = false;
+        }}
         ><svg
           width="18"
           height="18"
