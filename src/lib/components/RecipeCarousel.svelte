@@ -36,7 +36,12 @@
           height="480"
         />{:else}<div class="recipe-placeholder" aria-hidden="true">🥣</div>{/if}
       <div>
-        <small
+        <small class="recipe-course-chip" data-course={recipe.category}
+          ><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            {#if recipe.category === 'starter'}<path d="M3 12h18a9 9 0 0 1-18 0ZM7 3c-2 2 2 3 0 5M12 2c-2 2 2 3 0 5M17 3c-2 2 2 3 0 5M7 21h10"/>
+            {:else if recipe.category === 'main'}<path d="M3 17h18M5 17a7 7 0 0 1 14 0M12 8V5M10 5h4M2 21h20"/>
+            {:else}<path d="M6 10h12l-2 10H8ZM6 10a4 4 0 0 1 3-6 3 3 0 0 1 6 0 4 4 0 0 1 3 6M10 14v3M14 14v3"/>{/if}
+          </svg
           >{recipe.category === 'starter'
             ? nl
               ? 'Voorgerecht'
@@ -103,9 +108,10 @@
   .carousel-recipe h3 {
     margin: 8px 0 0;
   }
-  .carousel-recipe small {
-    color: #56705a;
-  }
+  .recipe-course-chip { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; padding: 4px 10px; border-radius: 999px; background: #e0f2e4; color: var(--color-forest); font-size: .75rem; font-weight: 700; white-space: nowrap; }
+  .recipe-course-chip svg { flex-shrink: 0; }
+  .recipe-course-chip[data-course=starter] { background: #fff0b3; color: #715200; }
+  .recipe-course-chip[data-course=dessert] { background: #fbe2e9; color: var(--color-raspd); }
   .carousel-recipe:hover {
     box-shadow: 0 5px 20px #33563a19;
   }

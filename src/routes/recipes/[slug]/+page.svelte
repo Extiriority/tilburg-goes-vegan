@@ -230,6 +230,25 @@
         </div>
       </details>
       <section class="recipe-preparation" aria-label={nl ? 'Bereiding' : 'Preparation'}>
+        {#if data.recipe.youtube_video_id}<section class="recipe-video-panel">
+            <h2>{nl ? 'Videotutorial' : 'Video tutorial'}</h2>
+            {#if showTutorial}<iframe
+                class="recipe-tutorial"
+                title={nl ? 'YouTube-recepttutorial' : 'YouTube recipe tutorial'}
+                src={`https://www.youtube-nocookie.com/embed/${data.recipe.youtube_video_id}`}
+                allow="fullscreen; picture-in-picture"
+                referrerpolicy="strict-origin"
+                allowfullscreen
+              ></iframe>
+            {:else}<button type="button" class="button" onclick={() => (showTutorial = true)}
+                >{nl ? 'YouTube-tutorial laden' : 'Load YouTube tutorial'}</button
+              >
+              <p class="small muted">
+                {nl
+                  ? 'Bij laden maakt je browser verbinding met YouTube.'
+                  : 'Loading connects your browser to YouTube.'}
+              </p>{/if}
+          </section>{/if}
         <h2>{nl ? 'Bereiding' : 'Preparation'}</h2>
         {#if adjusted}<p class="small muted">
             {nl
@@ -262,25 +281,6 @@
                   >{/if}{/each}
             </li>{/each}
         </ol>
-        {#if data.recipe.youtube_video_id}<section class="recipe-video-panel">
-            <h2>{nl ? 'Videotutorial' : 'Video tutorial'}</h2>
-            {#if showTutorial}<iframe
-                class="recipe-tutorial"
-                title={nl ? 'YouTube-recepttutorial' : 'YouTube recipe tutorial'}
-                src={`https://www.youtube-nocookie.com/embed/${data.recipe.youtube_video_id}`}
-                allow="fullscreen; picture-in-picture"
-                referrerpolicy="strict-origin"
-                allowfullscreen
-              ></iframe>
-            {:else}<button type="button" class="button" onclick={() => (showTutorial = true)}
-                >{nl ? 'YouTube-tutorial laden' : 'Load YouTube tutorial'}</button
-              >
-              <p class="small muted">
-                {nl
-                  ? 'Bij laden maakt je browser verbinding met YouTube.'
-                  : 'Loading connects your browser to YouTube.'}
-              </p>{/if}
-          </section>{/if}
       </section>
     </div>
     {#if data.notes.length}<section class="card recipe-notes">
@@ -416,7 +416,8 @@
     color: var(--color-raspd);
   }
   .recipe-video-panel {
-    margin-top: 24px;
+    margin-top: 0;
+    margin-bottom: 24px;
   }
   .recipe-video-panel h2 {
     margin-top: 0;
@@ -428,7 +429,7 @@
     font-size: 1.5rem;
     color: var(--color-forest);
   }
-  .recipe-preparation > h2:first-child {
+  .recipe-preparation > h2 {
     margin-top: 0;
   }
   .recipe-detail ul,
