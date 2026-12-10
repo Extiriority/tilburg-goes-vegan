@@ -374,3 +374,9 @@
 - Add Blog/FAQ header navigation, fully clickable blog cards and a single optional blog photo with crop, replacement, deletion, alt text and draft-safe previews.
 
 - Put recipe photos first on mobile and replace the large top gap with a compact back-link/language toolbar; preserve desktop layout.
+
+## 2026-12-10 — staging review
+- Add a full-width split recipe intro with photo-first mobile layout and a jump-to-recipe button.
+- Put ingredients and preparation side by side on desktop; keep ingredient checkmarks when collapsed and offer collapse after checking all.
+- Cycle existing recipe photos with manual/pause controls and reduced-motion/background safeguards.
+- Browser-checked desktop/mobile layout, carousel, jump link, checkbox persistence and note backlinks using disposable local fixtures.

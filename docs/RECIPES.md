@@ -19,3 +19,6 @@ Photos are optional after the first save: choose one image, replace it or delete
 Cook Mode is off by default and requests the browser's screen wake lock only on explicit activation. It shows the actual active/unavailable state, reacquires when returning to the visible page, and releases when switched off or leaving the page. Browser/system restrictions can prevent it from keeping the screen awake.
 
 Migration 0016 adds recipe notes, YouTube video ID, serving grams and kcal. Ordered lists and notes publish atomically with optimistic recipe version checks. Recipe bodies are rendered as text, never raw HTML.
+
+## 10 December 2026 — recipe presentation
+Desktop uses a viewport-sized split intro and a jump-to-recipe button, followed by ingredients and preparation in two columns. Mobile keeps the photo first and a compact back/NL/EN toolbar. Existing multi-photo recipes cycle with accessible manual/pause controls, reduced-motion support and hover/focus/background pauses. Ingredient disclosure preserves checkbox state; checking all offers collapse or keep open, without forcing a collapse. Linked note targets reopen the ingredient section. Portion scaling, notes, step highlighting, tutorial consent, nutrition and Cook Mode are preserved. Admin still edits one recipe photo. This release stays in staging pending explicit production approval.
