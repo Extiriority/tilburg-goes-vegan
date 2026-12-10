@@ -382,6 +382,7 @@
 - Browser-checked desktop/mobile layout, carousel, jump link, checkbox persistence and note backlinks using disposable local fixtures.
 
 ## 2026-12-10
+- Show announcement autoplay progress along the bottom border, preserving elapsed time on hover, focus, manual pause and background tabs.
 - Enlarge homepage and blog-list cards, with a two-column desktop grid and larger right-side photos; retain one column on mobile.
 - Place optional recipe video tutorials above the preparation steps, preserving click-to-load privacy.
 - Match homepage recipe carousel course chips to the recipe list, with course colors and icons.
