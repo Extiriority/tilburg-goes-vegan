@@ -162,7 +162,7 @@
               >{r.fields.eventId}</span
             >{/if}</label
         >
-        <p class="small full">{$locale === 'nl' ? 'Hoofdchef worden? Doe eerst een keer mee en sluit je aan bij onze WhatsApp-community. Hoofdchefs worden alleen via de community ingedeeld; de organisatoren leggen dit vast.' : 'Want to be a Main Chef? Attend a dinner first and join our WhatsApp community. Main Chefs are assigned through the community and recorded by the organizers.'}</p>
+        <p class="small full">{$locale === 'nl' ? 'Hoofdchef? Doe eerst een keer mee en meld je daarna via de WhatsApp-community.' : 'Main Chef? Join a dinner first, then sign up through our WhatsApp community.'}</p>
         <details class="full form-extra" open={extraOpen || fields.includes('extraGuests')} ontoggle={(event) => extraOpen = event.currentTarget.open}>
           <summary>{$locale === 'nl' ? 'Neem je iemand mee?' : 'Bringing someone?'}{#if extraGuests} <span class="optional">(+{extraGuests})</span>{/if}</summary>
         <label
@@ -186,7 +186,6 @@
         >
         </details>
         <DietaryFields nl={$locale === 'nl'} compact simple invalid={fields.includes('dietaryNotes')} expanded={fields.includes('dietaryConsent')} error={r.fields.dietaryNotes}>
-        <p class="small muted">{$locale === 'nl' ? 'Voor jou en je gasten. Selecteer alles wat vermeden moet worden.' : 'For you and your guests. Select everything that must be avoided.'}</p>
         <label class="consent full"
           ><input
             type="checkbox"

@@ -22,7 +22,7 @@
     {/each}
   </div>
   <label>{nl ? 'Andere allergieën, intoleranties of bereidingswensen (optioneel)' : 'Other allergies, intolerances or preparation needs (optional)'}<textarea name="dietaryPreparation" rows="2" maxlength="460" placeholder={nl ? 'Bijvoorbeeld: koriander vermijden of apart serveren.' : 'For example: avoid coriander or serve it separately.'} value={[initial.other, initial.preparation].filter(Boolean).join('\n')} aria-invalid={invalid} aria-describedby={invalid ? 'dietary-error dietary-text-help' : 'dietary-text-help'}></textarea></label>
-  <p id="dietary-text-help" class="small">{nl ? 'Noem ingrediënten en noodzakelijke bereidingsdetails, geen namen of medische geschiedenis.' : 'List ingredients and necessary preparation details; don’t include names or medical history.'}</p>
+  <p id="dietary-text-help" class="small">{simple ? (nl ? 'Voor jou en je gasten: wat vermijden? Geen namen of medische gegevens.' : 'What should we avoid for you and your guests? No names or medical details.') : (nl ? 'Noem ingrediënten of bereidingswensen, geen namen of medische gegevens.' : 'List ingredients or preparation needs, without names or medical details.')}</p>
   {#if initial.legacy}<label>{nl ? 'Eerder ingevulde informatie' : 'Previously entered information'}<textarea name="dietaryLegacy" rows="2" maxlength="2000" value={initial.legacy}></textarea></label>{/if}
   {@render children?.()}
   {#if invalid}<p id="dietary-error" class="field-error" role="alert">{error}</p>{/if}
