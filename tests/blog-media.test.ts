@@ -27,6 +27,131 @@ const bytes = new Uint8Array(
   Buffer.from('UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA', 'base64'),
 );
 const file = new File([bytes], 'synthetic.webp', { type: 'image/webp' });
+const blockId = 'c48aa24c-bede-4bfc-a0f6-753af5e0de23';
+it('preserves cover and independent inline photos, ordering and stale-write safety', async () => {
+  const textId = 'c48aa24c-bede-4bfc-a0f6-753af5e0de24';
+  const blocks = [
+    { id: textId, type: 'text', text: 'Before the photo.' },
+    { id: blockId, type: 'photo', caption: 'Our first dinner.' },
+  ];
+  const structured = blogInput.parse({
+    ...input,
+    id,
+    version: '0',
+    blocks: JSON.stringify(blocks),
+  });
+  await savePost(db, structured, 1100);
+  await uploadBlogPhoto(db, bucket, id, 1, [file], [file], 1200, blockId);
+  const inline = (await blogPhoto(db, id, blockId))!;
+  await uploadBlogPhoto(db, bucket, id, 2, [file], [file], 1300);
+  const cover = (await blogPhoto(db, id))!;
+  expect(inline.id).not.toBe(cover.id);
+  await expect(
+    uploadBlogPhoto(db, bucket, id, 3, [file], [file], 1400, crypto.randomUUID()),
+  ).rejects.toThrow();
+  expect(await savePost(db, { ...structured, version: 2, blocks: [] }, 1500)).toEqual({
+    error: 'conflict',
+  });
+  expect((await blogPhoto(db, id, blockId))?.id).toBe(inline.id);
+  expect(
+    (
+      await savePost(
+        db,
+        { ...structured, version: 3, blocks: [blocks[1], blocks[0]] as typeof structured.blocks },
+        1600,
+      )
+    ).id,
+  ).toBe(id);
+  expect(
+    JSON.parse(
+      (await db
+        .prepare('SELECT blocks FROM blog_posts WHERE id=?')
+        .bind(id)
+        .first<{ blocks: string }>())!.blocks,
+    )[0].id,
+  ).toBe(blockId);
+  await savePost(
+    db,
+    { ...structured, version: 4, blocks: [blocks[0]] as typeof structured.blocks },
+    1700,
+  );
+  expect(await blogPhoto(db, id, blockId)).toBeNull();
+  await cleanupBlogMedia(db, bucket);
+  expect(await bucket.get(`blogs/${inline.id}/full.webp`)).toBeNull();
+  expect((await blogPhoto(db, id))?.id).toBe(cover.id);
+});
+
+it('rejects duplicate or invalid block references without replacing legacy text', () => {
+  expect(
+    blogInput.safeParse({
+      ...input,
+      version: '0',
+      blocks: JSON.stringify([{ id: blockId, type: 'photo', caption: '' }]),
+    }).success,
+  ).toBe(false);
+  expect(
+    blogInput.safeParse({
+      ...input,
+      version: '0',
+      blocks: JSON.stringify([
+        { id: blockId, type: 'text', text: 'x' },
+        { id: blockId, type: 'text', text: 'y' },
+      ]),
+    }).success,
+  ).toBe(false);
+});
+
+it('migrates existing covers and plain-text posts without losing their links', async () => {
+  const legacy = new Miniflare({
+    modules: true,
+    script: 'export default {fetch(){return new Response("test")}}',
+    compatibilityDate: '2025-10-11',
+    d1Databases: ['DB'],
+  });
+  try {
+    const old = (await legacy.getD1Database('DB')) as unknown as D1Database;
+    for (const name of readdirSync('drizzle')
+      .filter((name) => name.endsWith('.sql') && !name.startsWith('0027'))
+      .sort()) {
+      await old.batch(
+        readFileSync('drizzle/' + name, 'utf8')
+          .split('--> statement-breakpoint')
+          .map((s) => s.trim())
+          .filter(Boolean)
+          .map((s) => old.prepare(s)),
+      );
+    }
+    await old
+      .prepare(
+        "INSERT INTO blog_posts(id,slug,title,excerpt,body,updated_at) VALUES('legacy','legacy','Legacy','Intro','Original paragraphs',1000)",
+      )
+      .run();
+    await old
+      .prepare(
+        "INSERT INTO media_assets(id,r2_key,mime_type,width,height,alt_text,created_at) VALUES('legacy-photo','blogs/legacy/full.webp','image/webp',1,1,'Original description',1000)",
+      )
+      .run();
+    await old
+      .prepare("INSERT INTO blog_media(post_id,media_id) VALUES('legacy','legacy-photo')")
+      .run();
+    await old.batch(
+      readFileSync('drizzle/0027_flowery_gateway.sql', 'utf8')
+        .split('--> statement-breakpoint')
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .map((s) => old.prepare(s)),
+    );
+    expect(
+      await old.prepare("SELECT slot,media_id FROM blog_media WHERE post_id='legacy'").first(),
+    ).toEqual({ slot: 'cover', media_id: 'legacy-photo' });
+    expect(
+      await old.prepare("SELECT body,blocks FROM blog_posts WHERE id='legacy'").first(),
+    ).toEqual({ body: 'Original paragraphs', blocks: null });
+    expect((await old.prepare('PRAGMA foreign_key_check').all()).results).toEqual([]);
+  } finally {
+    await legacy.dispose();
+  }
+});
 beforeEach(async () => {
   mf = new Miniflare({
     modules: true,

@@ -471,6 +471,15 @@
 .dietary-compact .dietary-options { row-gap: 0; margin-block: 4px; }
 .dietary-compact .dietary-options label { margin-top: 0; }
 @media(max-width: 450px) { .dietary-options { grid-template-columns: minmax(0, 1fr); } }
+@media(max-width: 450px) {
+  .registration-preview .dietary-options { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 8px; }
+  .registration-preview .dietary-options label { gap: 6px; font-size: .85rem; overflow-wrap: anywhere; }
+  .registration-preview .dietary-options .allergen-icon { width: 18px; height: 18px; flex-basis: 18px; }
+}
+@media(max-width: 360px) {
+  .registration-preview .dietary-options label { gap: 4px; font-size: .8rem; }
+  .registration-preview .dietary-options .allergen-icon { width: 16px; height: 16px; flex-basis: 16px; }
+}
 .admin-role-guests { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: end; }
 .admin-role-guests input, .admin-role-guests select { height: 48px; box-sizing: border-box; }
 .admin-add-name-guests { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }

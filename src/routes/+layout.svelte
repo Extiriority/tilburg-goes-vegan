@@ -8,6 +8,7 @@
   import Analytics from '$lib/components/Analytics.svelte';
   import LanguageLinks from '$lib/components/LanguageLinks.svelte';
   import PublicHeader from '$lib/components/PublicHeader.svelte';
+  import Supporters from '$lib/components/Supporters.svelte';
   import { page } from '$app/state';
   import { publicPath, stripLocale } from '$lib/public-paths';
   let { data, children } = $props();
@@ -40,6 +41,7 @@
     </header>{/if}
 {/if}
 {@render children()}
+{#if publicPath(stripLocale(page.url.pathname)?.pathname ?? page.url.pathname) && page.status < 400}<Supporters nl={data.locale === 'nl'} />{/if}
 <Analytics enabled={data.analyticsEnabled} />
 
 <style>

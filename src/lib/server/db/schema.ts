@@ -544,6 +544,7 @@ export const blogPosts = sqliteTable('blog_posts', {
   title: text('title').notNull(),
   excerpt: text('excerpt').notNull(),
   body: text('body').notNull(),
+  blocks: text('blocks'),
   author: text('author'),
   metaDescription: text('meta_description'),
   publishedAt: integer('published_at'),
@@ -551,6 +552,7 @@ export const blogPosts = sqliteTable('blog_posts', {
   version: integer('version').notNull().default(0),
 });
 export const blogMedia = sqliteTable('blog_media', {
-  postId: text('post_id').primaryKey().references(() => blogPosts.id, { onDelete: 'cascade' }),
+  postId: text('post_id').notNull().references(() => blogPosts.id, { onDelete: 'cascade' }),
+  slot: text('slot').notNull().default('cover'),
   mediaId: text('media_id').notNull().unique().references(() => mediaAssets.id),
-});
+}, table => [primaryKey({ columns: [table.postId, table.slot] })]);
