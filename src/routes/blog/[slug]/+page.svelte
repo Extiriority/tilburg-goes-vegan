@@ -31,9 +31,27 @@
           height={data.blogPhoto.height}
         />
       </figure>{/if}
-    {#each data.post.body.split(/\n\s*\n/) as paragraph}<p class="blog-paragraph">
-        {paragraph}
-      </p>{/each}
+    {#each data.blocks as block (block.id)}
+      {#if block.type === 'text'}
+        {#each block.text.split(/\n\s*\n/) as paragraph}<p class="blog-paragraph">
+            {paragraph}
+          </p>{/each}
+      {:else}
+        {@const photo = data.photos.find((photo) => photo.slot === block.id)}
+        {#if photo}<figure class="blog-cover">
+            <img
+              src={'/media/' + photo.id}
+              srcset={`/media/${photo.id}?size=thumb 640w, /media/${photo.id} 1600w`}
+              sizes="(max-width:800px) 100vw, 760px"
+              alt={photo.alt_text}
+              width={photo.width}
+              height={photo.height}
+              loading="lazy"
+            />
+            {#if block.caption}<figcaption>{block.caption}</figcaption>{/if}
+          </figure>{/if}
+      {/if}
+    {/each}
   </article>
   <a href={'/' + $locale + '/faq'}>{nl ? 'Vragen over meedoen?' : 'Questions about joining?'} →</a>
 </main>
@@ -47,5 +65,10 @@
     width: 100%;
     height: auto;
     border-radius: 18px;
+  }
+  figcaption {
+    margin-top: 10px;
+    font-size: 0.9rem;
+    color: var(--color-inksoft);
   }
 </style>

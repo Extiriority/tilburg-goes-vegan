@@ -383,6 +383,7 @@
         bind:selectedEventId
         ready={data.registrationReady}
         submissionToken={data.submissionToken}
+        formGuard={data.formGuard}
         gatherings={data.gatherings}
         error={form?.registrationError}
         fields={form?.registrationFields}

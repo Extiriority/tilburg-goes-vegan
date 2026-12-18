@@ -1,5 +1,6 @@
 import {
   blogPhoto,
+  blogPhotos,
   uploadBlogPhoto,
   deleteBlogPhoto,
   describeBlogPhoto,
@@ -32,6 +33,7 @@ export const load: PageServerLoad = async (event) => {
       : null,
     saved: event.url.searchParams.has('saved'),
     photo: edit ? await blogPhoto(db, edit) : null,
+    photos: edit ? await blogPhotos(db, edit) : [],
     mediaReady: !!event.platform?.env.MEDIA,
     cleanup: event.url.searchParams.has('cleanup'),
   };
@@ -53,6 +55,8 @@ export const actions: Actions = {
         version.data,
         f.getAll('photos').filter((v): v is File => v instanceof File && v.size > 0),
         f.getAll('thumbnails').filter((v): v is File => v instanceof File && v.size > 0),
+        Date.now(),
+        String(f.get('slot') ?? 'cover'),
       );
     } catch {
       return fail(409, { error: 'photo' });
@@ -71,7 +75,14 @@ export const actions: Actions = {
       return fail(400, { error: 'photo' });
     let cleanup;
     try {
-      cleanup = await deleteBlogPhoto(db, event.platform.env.MEDIA, id.data, version.data);
+      cleanup = await deleteBlogPhoto(
+        db,
+        event.platform.env.MEDIA,
+        id.data,
+        version.data,
+        Date.now(),
+        String(f.get('slot') ?? 'cover'),
+      );
     } catch {
       return fail(409, { error: 'photo' });
     }
@@ -116,6 +127,7 @@ export const actions: Actions = {
       throw error;
     }
     if (result.error) return fail(409, { error: result.error });
+    if (event.platform?.env.MEDIA) await cleanupBlogMedia(db, event.platform.env.MEDIA);
     redirect(303, '/admin/blog?edit=' + result.id + '&saved=1');
   },
   delete: async (event) => {
