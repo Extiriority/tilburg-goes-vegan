@@ -185,7 +185,7 @@
           ></label
         >
         </details>
-        <DietaryFields nl={$locale === 'nl'} compact invalid={fields.includes('dietaryNotes')} expanded={fields.includes('dietaryConsent')} error={r.fields.dietaryNotes}>
+        <DietaryFields nl={$locale === 'nl'} compact simple invalid={fields.includes('dietaryNotes')} expanded={fields.includes('dietaryConsent')} error={r.fields.dietaryNotes}>
         <p class="small muted">{$locale === 'nl' ? 'Voor jou en je gasten. Selecteer alles wat vermeden moet worden.' : 'For you and your guests. Select everything that must be avoided.'}</p>
         <label class="consent full"
           ><input
@@ -205,13 +205,14 @@
         </DietaryFields>
         <details class="full form-extra" open={commentsOpen || fields.includes('comments')} ontoggle={(event) => commentsOpen = event.currentTarget.open}>
           <summary>{t.comments} <span class="optional">({t.optional})</span></summary>
+          <p id="comments-help" class="small muted">{$locale === 'nl' ? 'Voor allergieën, intoleranties of ingrediënten die je wilt vermijden: gebruik ‘Allergieën of intoleranties’ hierboven.' : 'For allergies, intolerances or ingredients to avoid, use ‘Allergies or intolerances’ above.'}</p>
         <label class="full"
           ><span class="sr-only">{t.comments}</span><textarea
             name="comments"
             rows="2"
             maxlength="2000"
             aria-invalid={fields.includes('comments')}
-            aria-describedby={fields.includes('comments') ? 'comments-error' : undefined}
+            aria-describedby={fields.includes('comments') ? 'comments-help comments-error' : 'comments-help'}
           ></textarea>{#if fields.includes('comments')}<span id="comments-error" class="field-error"
               >{r.fields.comments}</span
             >{/if}</label

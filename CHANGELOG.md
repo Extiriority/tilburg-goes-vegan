@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-18
+- Simplify public allergy input to icon-labelled main choices and a directly visible free-text field; point general comments to the dietary section and preserve existing selections.
 - Add ordered text/photo blog blocks with captions, alt text and safe independent media replacement/removal, preserving old posts and covers.
 - Credit Next Up, R-newt and giang.dev on public pages using supplied logos.
 - Add recipe step names and organization author fallback to structured data; retain factual optional fields only.
