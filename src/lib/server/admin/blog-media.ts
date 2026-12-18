@@ -2,13 +2,35 @@ import { webpDimensions } from './media';
 import { AdminError } from './service';
 
 export type BlogPhoto = { id: string; alt_text: string; width: number; height: number };
-export async function blogPhoto(db: D1Database, postId: string) {
+export async function blogPhoto(db: D1Database, postId: string, slot = 'cover') {
   return db
     .prepare(
-      'SELECT m.id,m.alt_text,m.width,m.height FROM blog_media bm JOIN media_assets m ON m.id=bm.media_id WHERE bm.post_id=?',
+      'SELECT m.id,m.alt_text,m.width,m.height FROM blog_media bm JOIN media_assets m ON m.id=bm.media_id WHERE bm.post_id=? AND bm.slot=?',
     )
-    .bind(postId)
+    .bind(postId, slot)
     .first<BlogPhoto>();
+}
+export async function blogPhotos(db: D1Database, postId: string) {
+  return (
+    await db
+      .prepare(
+        'SELECT bm.slot,m.id,m.alt_text,m.width,m.height FROM blog_media bm JOIN media_assets m ON m.id=bm.media_id WHERE bm.post_id=?',
+      )
+      .bind(postId)
+      .all<BlogPhoto & { slot: string }>()
+  ).results;
+}
+async function checkSlot(db: D1Database, postId: string, slot: string) {
+  if (slot === 'cover') return;
+  if (
+    !(await db
+      .prepare(
+        "SELECT id FROM blog_posts WHERE id=? AND EXISTS(SELECT 1 FROM json_each(COALESCE(blocks,'[]')) WHERE json_extract(value,'$.type')='photo' AND json_extract(value,'$.id')=?)",
+      )
+      .bind(postId, slot)
+      .first())
+  )
+    throw new AdminError('Save this photo block first');
 }
 export async function cleanupBlogMedia(db: D1Database, bucket: R2Bucket) {
   const unused = await db
@@ -40,7 +62,9 @@ export async function uploadBlogPhoto(
   files: File[],
   thumbnails: File[],
   now = Date.now(),
+  slot = 'cover',
 ) {
+  await checkSlot(db, postId, slot);
   if (files.length !== 1 || thumbnails.length !== 1)
     throw new AdminError('Choose one photo and apply the crop');
   if (files[0].size > 2000000 || thumbnails[0].size > 2000000)
@@ -63,13 +87,15 @@ export async function uploadBlogPhoto(
       db
         .prepare('INSERT INTO admin_write_receipts VALUES (?,changes(),?)')
         .bind(crypto.randomUUID(), now),
-      db.prepare('DELETE FROM blog_media WHERE post_id=?').bind(postId),
+      db.prepare('DELETE FROM blog_media WHERE post_id=? AND slot=?').bind(postId, slot),
       db
         .prepare(
           "INSERT INTO media_assets(id,r2_key,mime_type,width,height,alt_text,created_at) SELECT ?,?,'image/webp',?,?,title,? FROM blog_posts WHERE id=?",
         )
         .bind(id, key, dimensions.width, dimensions.height, now, postId),
-      db.prepare('INSERT INTO blog_media(post_id,media_id) VALUES(?,?)').bind(postId, id),
+      db
+        .prepare('INSERT INTO blog_media(post_id,media_id,slot) VALUES(?,?,?)')
+        .bind(postId, id, slot),
     ]);
   } catch {
     await bucket.delete([key, thumbKey]);
@@ -83,6 +109,7 @@ export async function deleteBlogPhoto(
   postId: string,
   version: number,
   now = Date.now(),
+  slot = 'cover',
 ) {
   await db.batch([
     db
@@ -91,7 +118,7 @@ export async function deleteBlogPhoto(
     db
       .prepare('INSERT INTO admin_write_receipts VALUES (?,changes(),?)')
       .bind(crypto.randomUUID(), now),
-    db.prepare('DELETE FROM blog_media WHERE post_id=?').bind(postId),
+    db.prepare('DELETE FROM blog_media WHERE post_id=? AND slot=?').bind(postId, slot),
   ]);
   return cleanupBlogMedia(db, bucket);
 }

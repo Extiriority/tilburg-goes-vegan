@@ -11,7 +11,7 @@ import { confirmedSite } from '$lib/server/site';
 import { fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
 import { registrationEnabled } from '$lib/server/registrations/config';
-import { createSubmissionToken } from '$lib/server/registrations/tokens';
+import { createSubmissionToken, createFormGuard, verifyFormGuard } from '$lib/server/registrations/tokens';
 import { readRegistrationForm } from '$lib/server/registrations/validation';
 import { register, RegistrationError } from '$lib/server/registrations/service';
 import { registrationWindow } from '$lib/server/events/window';
@@ -21,11 +21,11 @@ export const load = async ({ platform, locals }: Parameters<PageServerLoad>[0]) 
   const now = Date.now();
   const occurrences = upcomingOccurrences(now);
   const ready = registrationEnabled(platform?.env, locals.stagingAccess);
+  const submissionToken = ready ? await createSubmissionToken(platform!.env.MANAGEMENT_TOKEN_SECRET!) : '';
   const registration = {
     registrationReady: ready,
-    submissionToken: ready
-      ? await createSubmissionToken(platform!.env.MANAGEMENT_TOKEN_SECRET!)
-      : '',
+    submissionToken,
+    formGuard: ready ? await createFormGuard(platform!.env.MANAGEMENT_TOKEN_SECRET!,submissionToken,now) : '',
     recipes: [] as {
       slug: string;
       title: string;
@@ -147,7 +147,9 @@ export const actions: Actions = {
   register: async ({ request, platform, locals }) => {
     if (!registrationEnabled(platform?.env, locals.stagingAccess))
       return fail(503, { registrationError: 'unavailable', registrationFields: [] as string[] });
-    const parsed = readRegistrationForm(await request.formData());
+    const fields = await request.formData();
+    if (!await verifyFormGuard(platform!.env.MANAGEMENT_TOKEN_SECRET!,String(fields.get('submissionToken') ?? ''),String(fields.get('formGuard') ?? ''),String(fields.get('website') ?? ''))) return fail(400,{registrationError:'invalid_token',registrationFields:[] as string[]});
+    const parsed = readRegistrationForm(fields);
     if (!parsed.success)
       return fail(400, {
         registrationError: 'invalid',

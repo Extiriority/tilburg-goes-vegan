@@ -1,5 +1,11 @@
 # Tilburg Goes Vegan — Codex Handoff
 
+18 December form layout: remove the nested Other allergens disclosure. Public signup shows main allergen choices with existing icons and a direct free-text dietary/preparation field, including a coriander example. Keep existing secondary selections editable rather than silently dropping them; organizer/private editors retain the full catalog. General comments explicitly direct dietary information to the allergy/intolerance field. Consent, encoding and retention remain unchanged.
+
+18 December 2026 staging increment: blog content supports up to 40 ordered text/photo blocks, with captions, separate alt text, reorder/removal and a separate card cover. Legacy bodies and covers remain intact. Inline photos reuse crop/WebP processing, draft protection, optimistic versions and unreferenced-asset cleanup. Display Next Up/R-newt support links and supplied logos, plus giang.dev credit, on public pages. Recipe schema includes step names and an organization author fallback; never invent ratings, nutrition or times.
+
+18 December signup amendment: add an invisible honeypot and signed form-age check (2 seconds–24 hours), bound to the existing idempotency token, alongside current rate limits. No third-party CAPTCHA, new tracking or participant account. Organizer signup/cancellation alerts keep their existing notes and exclude dietary data. Dietary email remains limited to the existing registration-closing summary and its +24h deletion deadline. Do not resend historical messages. Staging review before production.
+
 Announcement progress: a thin bottom-border bar follows the ten-second autoplay cycle. Pause both elapsed time and the bar on hover, focus, manual pause or hidden tabs; manual navigation resets it. Single announcements have no bar. Preserve reduced-motion autoplay defaults. Staging only.
 
 10 December blog-card layout: larger cards on homepage and blog list, two columns above 700px and one column on mobile. Preserve whole-card links and optional right-side photos. Staging only.

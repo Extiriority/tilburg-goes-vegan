@@ -1,4 +1,6 @@
 <script lang="ts">
+  import BlogBlocksEditor from '$lib/components/BlogBlocksEditor.svelte';
+  import { readBlogBlocks } from '$lib/blog-content';
   import PhotoUpload from '$lib/components/RecipePhotoUpload.svelte';
   import { enhance } from '$app/forms';
   import type { SubmitFunction } from '@sveltejs/kit';
@@ -6,6 +8,12 @@
   let { data, form } = $props();
   const locale = getLocaleStore();
   let nl = $derived($locale === 'nl');
+  const photoSlots = $derived([
+    { id: 'cover', label: nl ? 'Omslagfoto (voor de kaarten)' : 'Cover photo (for cards)' },
+    ...readBlogBlocks(data.selected?.blocks, data.selected?.body ?? '')
+      .filter((b) => b.type === 'photo')
+      .map((b, i) => ({ id: b.id, label: (nl ? 'Foto in bericht ' : 'Post photo ') + (i + 1) })),
+  ]);
   let photoBusy = $state(false);
   let saving = $state(false),
     savedToast = $state(false);
@@ -119,16 +127,13 @@
         rows="3">{data.selected?.excerpt ?? ''}</textarea
       ></label
     >
-    <label
-      >{nl ? 'Bericht' : 'Post'}<textarea name="body" required maxlength="30000" rows="14"
-        >{data.selected?.body ?? ''}</textarea
-      ></label
-    >
-    <small
-      >{nl
-        ? 'Gebruik een lege regel voor een nieuwe alinea.'
-        : 'Leave a blank line between paragraphs.'}</small
-    >
+    <BlogBlocksEditor
+      value={data.selected?.blocks}
+      body={data.selected?.body ?? ''}
+      {nl}
+      saved={!!data.selected}
+      photos={data.photos}
+    />
     <label
       >{nl ? 'Auteur (optioneel)' : 'Author (optional)'}<input
         name="author"
@@ -150,88 +155,95 @@
     >
     <button class="button" type="submit" disabled={saving}>{nl ? 'Opslaan' : 'Save'}</button>
   </form>
-  {#if data.selected}<section class="card blog-photo-editor">
-      <h3>{nl ? 'Foto (optioneel)' : 'Photo (optional)'}</h3>
-      <p class="small">
-        {nl
-          ? 'Sla tekstwijzigingen op voordat je de foto aanpast.'
-          : 'Save text changes before editing the photo.'}
-      </p>
-      {#if data.mediaReady}<form
-          method="POST"
-          action="?/photos"
-          enctype="multipart/form-data"
-          class="form-grid photo-form"
-          use:enhance={saveBlog}
-        >
-          <input type="hidden" name="id" value={data.selected.id} /><input
-            type="hidden"
-            name="version"
-            value={data.selected.version}
-          />
-          <PhotoUpload
-            {nl}
-            currentSrc={data.photo ? '/admin/blog/photo/' + data.photo.id : undefined}
-            onbusy={(busy) => (photoBusy = busy)}
-          />
-          <button class="button" disabled={photoBusy || saving}
-            >{nl
-              ? data.photo
-                ? 'Foto vervangen'
-                : 'Foto uploaden'
-              : data.photo
-                ? 'Replace photo'
-                : 'Upload photo'}</button
-          >
-        </form>{:else}<p>
-          {nl ? 'Afbeeldingsopslag is niet beschikbaar.' : 'Image storage is unavailable.'}
-        </p>{/if}
-      {#if data.photo}<img
-          class="admin-single-recipe-photo"
-          src={'/admin/blog/photo/' + data.photo.id + '?size=thumb'}
-          alt={data.photo.alt_text}
-          width="320"
-          height="240"
-        />
-        <form
-          method="POST"
-          action="?/photoDetails"
-          class="form-grid photo-form"
-          use:enhance={saveBlog}
-        >
-          <input type="hidden" name="id" value={data.selected.id} /><input
-            type="hidden"
-            name="version"
-            value={data.selected.version}
-          /><input type="hidden" name="mediaId" value={data.photo.id} />
-          <label
-            >{nl ? 'Fotobeschrijving' : 'Photo description'}<input
-              name="alt"
-              value={data.photo.alt_text}
-              maxlength="500"
-              required
-            /></label
-          ><button class="button" disabled={saving}
-            >{nl ? 'Beschrijving opslaan' : 'Save description'}</button
-          >
-        </form>
-        <form method="POST" action="?/deletePhoto" use:enhance={saveBlog}>
-          <input type="hidden" name="id" value={data.selected.id} /><input
-            type="hidden"
-            name="version"
-            value={data.selected.version}
-          /><button class="delete-post-button" disabled={saving}
-            >{nl ? 'Foto verwijderen' : 'Delete photo'}</button
-          >
-        </form>
-      {/if}
-      {#if data.cleanup}<p role="status">
+  {#if data.selected}{#each photoSlots as slot (slot.id)}
+      {@const photo = data.photos.find((p) => p.slot === slot.id)}
+      <section class="card blog-photo-editor" id={'photo-' + slot.id}>
+        <h3>{slot.label}</h3>
+        <p class="small">
           {nl
-            ? 'Foto bijgewerkt. Opslag opschonen wordt bij de volgende fotowijziging opnieuw geprobeerd.'
-            : 'Photo updated. Storage cleanup will retry on the next photo change.'}
-        </p>{/if}
-    </section>{:else}<p class="small">
-      {nl ? 'Sla het bericht op om één foto toe te voegen.' : 'Save the post to add one photo.'}
+            ? 'Sla tekstwijzigingen op voordat je de foto aanpast.'
+            : 'Save text changes before editing the photo.'}
+        </p>
+        {#if data.mediaReady}<form
+            method="POST"
+            action="?/photos"
+            enctype="multipart/form-data"
+            class="form-grid photo-form"
+            use:enhance={saveBlog}
+          >
+            <input type="hidden" name="slot" value={slot.id} /><input
+              type="hidden"
+              name="id"
+              value={data.selected.id}
+            /><input type="hidden" name="version" value={data.selected.version} />
+            <PhotoUpload
+              {nl}
+              currentSrc={photo ? '/admin/blog/photo/' + photo.id : undefined}
+              onbusy={(busy) => (photoBusy = busy)}
+            />
+            <button class="button" disabled={photoBusy || saving}
+              >{nl
+                ? photo
+                  ? 'Foto vervangen'
+                  : 'Foto uploaden'
+                : photo
+                  ? 'Replace photo'
+                  : 'Upload photo'}</button
+            >
+          </form>{:else}<p>
+            {nl ? 'Afbeeldingsopslag is niet beschikbaar.' : 'Image storage is unavailable.'}
+          </p>{/if}
+        {#if photo}<img
+            class="admin-single-recipe-photo"
+            src={'/admin/blog/photo/' + photo.id + '?size=thumb'}
+            alt={photo.alt_text}
+            width="320"
+            height="240"
+          />
+          <form
+            method="POST"
+            action="?/photoDetails"
+            class="form-grid photo-form"
+            use:enhance={saveBlog}
+          >
+            <input type="hidden" name="slot" value={slot.id} /><input
+              type="hidden"
+              name="id"
+              value={data.selected.id}
+            /><input type="hidden" name="version" value={data.selected.version} /><input
+              type="hidden"
+              name="mediaId"
+              value={photo.id}
+            />
+            <label
+              >{nl ? 'Fotobeschrijving' : 'Photo description'}<input
+                name="alt"
+                value={photo.alt_text}
+                maxlength="500"
+                required
+              /></label
+            ><button class="button" disabled={saving}
+              >{nl ? 'Beschrijving opslaan' : 'Save description'}</button
+            >
+          </form>
+          <form method="POST" action="?/deletePhoto" use:enhance={saveBlog}>
+            <input type="hidden" name="slot" value={slot.id} /><input
+              type="hidden"
+              name="id"
+              value={data.selected.id}
+            /><input type="hidden" name="version" value={data.selected.version} /><button
+              class="delete-post-button"
+              disabled={saving}>{nl ? 'Foto verwijderen' : 'Delete photo'}</button
+            >
+          </form>
+        {/if}
+        {#if data.cleanup}<p role="status">
+            {nl
+              ? 'Foto bijgewerkt. Opslag opschonen wordt bij de volgende fotowijziging opnieuw geprobeerd.'
+              : 'Photo updated. Storage cleanup will retry on the next photo change.'}
+          </p>{/if}
+      </section>{/each}{:else}<p class="small">
+      {nl ? 'Sla het bericht op om foto’s toe te voegen.' : 'Save the post to add photos.'}
     </p>{/if}
   {#if data.selected}<form
       method="POST"

@@ -149,6 +149,7 @@
         recipeInstructions: page.data.steps?.map(
           (step: { instruction: string }, index: number) => ({
             '@type': 'HowToStep',
+            name: step.instruction.split(/(?<=[.!?])\s/)[0].slice(0, 120),
             text: step.instruction,
             url: `${canonical}#step-${index + 1}`,
           }),
@@ -158,7 +159,7 @@
         recipeSchema.image = page.data.photos.map((item: { id: string }) =>
           absoluteUrl(`/media/${item.id}`, origin),
         );
-      if (recipe.chef_credit) recipeSchema.author = { '@type': 'Person', name: recipe.chef_credit };
+      recipeSchema.author = recipe.chef_credit ? { '@type': 'Person', name: recipe.chef_credit } : { '@id': organization['@id'] };
       if (recipe.servings) recipeSchema.recipeYield = String(recipe.servings);
       if (recipe.total_minutes) recipeSchema.totalTime = `PT${recipe.total_minutes}M`;
       if (recipe.calories_kcal !== null && recipe.servings)

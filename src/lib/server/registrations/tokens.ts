@@ -20,6 +20,20 @@ export async function createSubmissionToken(secret: string) {
   return `${id}.${await mac(secret, 'submit', id)}`;
 }
 
+export async function createFormGuard(secret: string, submissionToken: string, now = Date.now()) {
+  return `${now}.${await mac(secret, 'form', `${submissionToken}:${now}`)}`;
+}
+export async function verifyFormGuard(secret: string, submissionToken: string, guard: string, trap: string, now = Date.now()) {
+  if (trap || submissionToken.length > 150 || !/^\d{13}\.[a-f0-9]{64}$/.test(guard)) return false;
+  const [issued, signature] = guard.split('.');
+  const age = now - Number(issued);
+  if (age < 2000 || age > 86400000) return false;
+  const expected = await mac(secret, 'form', `${submissionToken}:${issued}`);
+  let difference = 0;
+  for (let i=0;i<expected.length;i++) difference |= expected.charCodeAt(i) ^ signature.charCodeAt(i);
+  return difference === 0;
+}
+
 export async function verifySubmissionToken(secret: string, token: string) {
   const [id, signature, extra] = token.split('.');
   if (extra || !/^[a-f0-9-]{36}$/.test(id ?? '') || !/^[a-f0-9]{64}$/.test(signature ?? '')) return null;

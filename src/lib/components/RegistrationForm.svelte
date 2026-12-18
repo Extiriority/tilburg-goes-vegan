@@ -9,6 +9,7 @@
   let {
     ready,
     submissionToken,
+    formGuard,
     gatherings,
     error,
     fields = [],
@@ -16,6 +17,7 @@
   }: {
     ready: boolean;
     submissionToken: string;
+    formGuard: string;
     gatherings: {
       id: string;
       startsAt: number;
@@ -99,6 +101,8 @@
   >
     <fieldset disabled={!available || pending}>
       <legend class="sr-only">{t.formTitle}</legend>
+      <input type="hidden" name="formGuard" value={formGuard} />
+      <div class="registration-trap" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
       <input type="hidden" name="submissionToken" value={submissionToken} /><input
         type="hidden"
         name="language"
@@ -181,7 +185,7 @@
           ></label
         >
         </details>
-        <DietaryFields nl={$locale === 'nl'} compact invalid={fields.includes('dietaryNotes')} expanded={fields.includes('dietaryConsent')} error={r.fields.dietaryNotes}>
+        <DietaryFields nl={$locale === 'nl'} compact simple invalid={fields.includes('dietaryNotes')} expanded={fields.includes('dietaryConsent')} error={r.fields.dietaryNotes}>
         <p class="small muted">{$locale === 'nl' ? 'Voor jou en je gasten. Selecteer alles wat vermeden moet worden.' : 'For you and your guests. Select everything that must be avoided.'}</p>
         <label class="consent full"
           ><input
@@ -201,13 +205,14 @@
         </DietaryFields>
         <details class="full form-extra" open={commentsOpen || fields.includes('comments')} ontoggle={(event) => commentsOpen = event.currentTarget.open}>
           <summary>{t.comments} <span class="optional">({t.optional})</span></summary>
+          <p id="comments-help" class="small muted">{$locale === 'nl' ? 'Voor allergieën, intoleranties of ingrediënten die je wilt vermijden: gebruik ‘Allergieën of intoleranties’ hierboven.' : 'For allergies, intolerances or ingredients to avoid, use ‘Allergies or intolerances’ above.'}</p>
         <label class="full"
           ><span class="sr-only">{t.comments}</span><textarea
             name="comments"
             rows="2"
             maxlength="2000"
             aria-invalid={fields.includes('comments')}
-            aria-describedby={fields.includes('comments') ? 'comments-error' : undefined}
+            aria-describedby={fields.includes('comments') ? 'comments-help comments-error' : 'comments-help'}
           ></textarea>{#if fields.includes('comments')}<span id="comments-error" class="field-error"
               >{r.fields.comments}</span
             >{/if}</label
@@ -227,6 +232,7 @@
 </div>
 
 <style>
+  .registration-trap { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); pointer-events:none; }
   .registration-preview :global(.form-grid) { gap: 16px; }
   .registration-preview :global(.form-extra > summary), .registration-preview :global(.dietary-fields > summary) { cursor: pointer; font-family: var(--font-display); font-size: .95rem; padding-block: 5px; }
   .registration-preview :global(.form-extra > label) { display: block; margin-top: 10px; }

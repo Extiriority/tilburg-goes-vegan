@@ -7,6 +7,8 @@
     currentSrc,
   }: { nl?: boolean; onbusy: (busy: boolean) => void; currentSrc?: string } = $props();
   let fullInput: HTMLInputElement, thumbnails: HTMLInputElement;
+  const instanceId = $props.id();
+  const helpId = instanceId + '-photo-help';
   let preview = $state<HTMLCanvasElement>();
   let bitmap: ImageBitmap | null = null;
   let ready = $state(false),
@@ -153,7 +155,7 @@
       const file = event.currentTarget.files?.[0];
       if (file) void load(file);
     }}
-    aria-describedby="photo-help"
+    aria-describedby={helpId}
   /></label
 >
 {#if currentSrc}<button
@@ -216,7 +218,7 @@
           : 'Use crop'}</button
     >
   </div>{/if}
-<p id="photo-help" class="small muted">
+<p id={helpId} class="small muted">
   {nl
     ? 'Uitsnede 4:3. Foto’s worden lokaal omgezet naar WebP. Bewaar zelf het origineel.'
     : '4:3 crop. Photos are converted to WebP on your device. Keep your original.'}
