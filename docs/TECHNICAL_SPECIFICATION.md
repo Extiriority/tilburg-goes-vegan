@@ -1,5 +1,7 @@
 # Tilburg Goes Vegan — Codex Handoff
 
+Late absence copy: politely request the €7 per-person contribution after the cancellation deadline for confirmed guests/helper chefs, explaining planned groceries. This is appreciation, not a mandatory charge or online payment. Do not request it from waiting-list participants or free Main Chefs. Show this in private-page notice, FAQ and participant confirmation/reminder emails; do not resend existing mail.
+
 22 December 2026 cancellation deadline: participant cancellation closes at the existing Saturday 16:00 Europe/Amsterdam registration cutoff, enforced with both request and database clocks. After cutoff the private page shows a yellow explanation about fixed shopping/preparation numbers and asks people who cannot attend to contact organizers. Details remain editable until dinner starts; viewing remains available until dinner ends. Organizer cancellations, undecided expiry, meal allocation and retention stay unchanged. Update homepage, FAQ and email guidance in both languages. Staging review before production.
 
 18 December form layout: remove the nested Other allergens disclosure. Public signup shows main allergen choices with existing icons and a direct free-text dietary/preparation field, including a coriander example. Keep existing secondary selections editable rather than silently dropping them; organizer/private editors retain the full catalog. General comments explicitly direct dietary information to the allergy/intolerance field. Consent, encoding and retention remain unchanged.

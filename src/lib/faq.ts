@@ -30,7 +30,7 @@ export const faq = {
     ],
     [
       'Kan ik mijn aanmelding wijzigen of annuleren?',
-      'Annuleren kan via de privélink uit je bevestigingsmail tot zaterdag 16:00 vóór het diner. Daarna liggen de aantallen vast voor boodschappen en bereiding en kun je niet meer annuleren. Kun je toch niet komen? Laat het de organisatoren weten via tilburg@goesvegan.nl. Dieetgegevens en opmerkingen kun je tot het diner begint aanpassen.',
+      'Annuleren kan via de privélink uit je bevestigingsmail tot zaterdag 16:00 vóór het diner. Daarna liggen de aantallen vast voor boodschappen en bereiding en kun je niet meer annuleren. Kun je toch niet komen? Laat het de organisatoren weten via tilburg@goesvegan.nl. Voor gasten en hulpchefs stellen we de bijdrage van €7 per persoon dan alsnog op prijs, omdat we de boodschappen al hebben ingepland. Dieetgegevens en opmerkingen kun je tot het diner begint aanpassen.',
     ],
     [
       'Moet ik lid worden van WhatsApp?',
@@ -68,7 +68,7 @@ export const faq = {
     ],
     [
       'Can I change or cancel my registration?',
-      'Cancel using the private link in your confirmation email by 16:00 on the Saturday before dinner. After that, numbers are fixed for shopping and preparation and cancellation is closed. Cannot come? Let the organizers know at tilburg@goesvegan.nl. You can update dietary details and comments until dinner starts.',
+      'Cancel using the private link in your confirmation email by 16:00 on the Saturday before dinner. After that, numbers are fixed for shopping and preparation and cancellation is closed. Cannot come? Let the organizers know at tilburg@goesvegan.nl. For guests and helper chefs, we would still appreciate the €7 contribution per person, as groceries have already been planned. You can update dietary details and comments until dinner starts.',
     ],
     [
       'Do I have to join WhatsApp?',
