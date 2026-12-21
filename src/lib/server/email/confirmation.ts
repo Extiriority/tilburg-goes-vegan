@@ -19,8 +19,8 @@ export function renderLocalConfirmation(input: {
   const greeting = (nl ? 'Hoi ' : 'Hi ') + name + ',';
   const button = nl ? 'Mijn aanmelding beheren' : 'Manage my registration';
   const hint = nl
-    ? 'Via je privélink kun je je gegevens aanpassen of annuleren voordat het diner begint. Deel deze link niet.'
-    : 'Use your private link to update your details or cancel before dinner starts. Please keep it to yourself.';
+    ? 'Annuleren kan via je privélink tot zaterdag 16:00 vóór het diner. Gegevens wijzigen kan tot het diner begint. Deel deze link niet.'
+    : 'Cancel through your private link by 16:00 on the Saturday before dinner. You can update details until dinner starts. Please keep the link to yourself.';
   const local = input.stagingOrigin
     ? (nl ? 'Sandboxtest: meld je aan bij Cloudflare Access om de testsite te openen.' : 'Sandbox test: sign in with Cloudflare Access to open the staging site.')
     : (nl ? 'Sandboxtest: de link werkt alleen op de computer waarop de lokale site draait.' : 'Sandbox test: the link only works on the computer running the local site.');

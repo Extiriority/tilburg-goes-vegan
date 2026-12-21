@@ -9,6 +9,7 @@ it('renders a localized, escaped confirmation with the same private link in both
   expect(mail.html.replace(/<[^>]*>/g, '')).not.toContain(url);
   expect(mail.body).toContain('Mijn aanmelding beheren: ' + url);
   expect(mail.body).toContain('19:00');
+  expect(mail.body).toContain('zaterdag 16:00');
   expect(mail.html).toContain('V39 &amp; co');
   expect(mail.html).toContain('&lt;img&gt;');
   expect(mail.html).not.toContain('<img>');

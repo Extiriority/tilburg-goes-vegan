@@ -78,7 +78,7 @@ export function renderNotification(input: {
     lines.push(...chefConfirmationCopy(input.locale));
   }
   if (input.url) lines.push(`${label}: ${input.url}`);
-  if (!input.organizer && input.url) lines.push(nl ? 'Pas je gegevens aan of annuleer voordat het diner begint. Houd je privélink voor jezelf.' : 'Update your details or cancel before dinner starts. Keep your private link to yourself.');
+  if (!input.organizer && input.url) lines.push(nl ? 'Annuleren kan tot zaterdag 16:00 vóór het diner. Gegevens wijzigen kan tot het diner begint. Houd je privélink voor jezelf.' : 'Cancel by 16:00 on the Saturday before dinner. You can update details until dinner starts. Keep your private link to yourself.');
   const communityLabel = nl ? 'Sluit je aan bij onze WhatsApp-community' : 'Join our WhatsApp community';
   if (!input.organizer && input.invite) lines.push(nl ? 'Heb je nog vragen of opmerkingen?' : 'Do you have any questions or comments?', communityLabel + ': ' + input.invite, nl ? 'Stel ze gerust via WhatsApp en leer de community kennen. Deelname is vrijwillig voor gasten; hoofdchefs gebruiken de community om af te stemmen.' : 'Feel free to ask or share them via WhatsApp and get to know the community. Joining is optional for guests; Main Chefs use the community to coordinate.');
   lines.push('Tilburg Goes Vegan');

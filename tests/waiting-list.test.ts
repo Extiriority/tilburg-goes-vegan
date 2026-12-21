@@ -3,6 +3,7 @@ import { Miniflare } from 'miniflare';
 import { beforeEach,afterEach,it,expect } from 'vitest';
 import { freezeMealAllocation,promoteWaitingList,mondayStartsAt } from '../src/lib/server/events/waiting-list';
 import { changeRegistration } from '../src/lib/server/registrations/service';
+import { cancelRegistration } from '../src/lib/server/admin/service';
 import { managementToken,hashToken } from '../src/lib/server/registrations/tokens';
 
 const starts=Date.parse('2026-10-26T18:00:00Z');
@@ -18,7 +19,7 @@ beforeEach(async()=>{
   for(const file of readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort()) for(const sql of readFileSync(`drizzle/${file}`,'utf8').split('--> statement-breakpoint').map(s=>s.trim()).filter(Boolean)) await db.prepare(sql).run();
   await db.prepare("INSERT INTO events (id,occurrence_key,slug,starts_at,ends_at,venue_id,capacity,registration_cutoff,created_at) VALUES ('e','2026-10-26','waitlist-test',?,?,'tgv-v39',30,?,0)").bind(starts,starts+10800000,cutoff).run();
   clock=cutoff-1000;
-  timed={prepare:(sql:string)=>db.prepare(sql.replaceAll("CAST(strftime('%s','now') AS INTEGER) * 1000",String(clock))),batch:(s:D1PreparedStatement[])=>db.batch(s)} as D1Database;
+  timed={prepare:(sql:string)=>db.prepare(sql.replaceAll("CAST(strftime('%s','now') AS INTEGER) * 1000",String(clock)).replaceAll("CAST(strftime('%s','now') AS INTEGER)*1000",String(clock))),batch:(s:D1PreparedStatement[])=>db.batch(s)} as D1Database;
 });
 afterEach(async()=>{await mf?.dispose();});
 const signup=(id:string,status='confirmed',role='guest',created=1)=>db.prepare("INSERT INTO registrations (id,event_id,email_normalized,full_name,role,status,language,created_at,updated_at) VALUES (?,'e',?,'Synthetic waiter',?,?,'nl',?,0)").bind(id,`${id}@example.invalid`,role,status,created).run();
@@ -33,18 +34,20 @@ it('freezes only confirmed seats exactly at cutoff, once, including volunteers',
   await freezeMealAllocation(timed,'e',clock+1000).run();expect((await allocation())!.meal_allocation).toBe(2);
 });
 
-it('snapshots before a late cancellation even if the scheduler has not run',async()=>{
+it('preserves organizer cancellation and meal snapshots after the participant deadline',async()=>{
   const id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';await signup(id);await signup('waiting','waiting_list');
   const token=await managementToken(secret,id);
   await db.prepare("INSERT INTO registration_tokens VALUES ('t',?,?,?,NULL,0)").bind(id,await hashToken(token),starts+10800000).run();
   clock=cutoff+1000;
-  await changeRegistration(timed,token,'cancel',0,undefined,clock);
+  await db.prepare("INSERT INTO admin_users (id,email,password_hash,created_at) VALUES ('admin','admin@example.invalid','test',0)").run();
+  await expect(changeRegistration(timed,token,'cancel',0,undefined,clock)).rejects.toMatchObject({code:'cancellation_closed'});
+  await cancelRegistration(timed,'admin',id,0,clock);
   expect((await allocation())!.meal_allocation).toBe(1);
   expect((await promoteWaitingList(timed,'e',clock)).promoted).toBe(1);
   expect(await count('registrations',"status='confirmed'")).toBe(1);
 });
 
-it('rejects a cancellation that crosses cutoff between snapshot and mutation, then safely retries',async()=>{
+it('rejects a delayed cancellation crossing cutoff without changing seats or queuing mail',async()=>{
   const id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';await signup(id);
   const token=await managementToken(secret,id);
   await db.prepare("INSERT INTO registration_tokens VALUES ('t',?,?,?,NULL,0)").bind(id,await hashToken(token),starts+10800000).run();
@@ -52,9 +55,33 @@ it('rejects a cancellation that crosses cutoff between snapshot and mutation, th
   const crossing={prepare:(sql:string)=>db.prepare(sql.replaceAll("CAST(strftime('%s','now') AS INTEGER) * 1000",String(sql.startsWith('UPDATE registrations')?cutoff:clock))),batch:(s:D1PreparedStatement[])=>db.batch(s)} as D1Database;
   await expect(changeRegistration(crossing,token,'cancel',0,undefined,clock)).rejects.toMatchObject({code:'conflict'});
   expect(await count('registrations',"status='confirmed'")).toBe(1);
+  expect(await count('registration_mutations')).toBe(0);
+  expect(await count('email_outbox')).toBe(0);
   clock=cutoff;
-  await changeRegistration(timed,token,'cancel',0,undefined,clock);
-  expect((await allocation())!.meal_allocation).toBe(1);
+  await expect(changeRegistration(timed,token,'cancel',0,undefined,clock)).rejects.toMatchObject({code:'cancellation_closed'});
+  expect((await allocation())!.meal_allocation).toBeNull();
+});
+
+it('allows cancellation just before Saturday 16:00 and deduplicates retries',async()=>{
+  const id='cccccccc-cccc-4ccc-8ccc-cccccccccccc';await signup(id);
+  const token=await managementToken(secret,id);
+  await db.prepare("INSERT INTO registration_tokens VALUES ('t',?,?,?,NULL,0)").bind(id,await hashToken(token),starts+10800000).run();
+  clock=cutoff-1;
+  expect((await changeRegistration(timed,token,'cancel',0,undefined,clock)).status).toBe('cancelled');
+  await changeRegistration(timed,token,'cancel',1,undefined,cutoff);
+  expect(await count('email_outbox',"template='registration_cancel'")).toBe(1);
+});
+
+it.each(['confirmed','waiting_list','undecided'])('blocks %s participant cancellation at and after cutoff',async(status)=>{
+  const id='dddddddd-dddd-4ddd-8ddd-dddddddddddd';await signup(id,status);
+  const token=await managementToken(secret,id);
+  await db.prepare("INSERT INTO registration_tokens VALUES ('t',?,?,?,NULL,0)").bind(id,await hashToken(token),starts+10800000).run();
+  for(const time of [cutoff,cutoff+1]) {
+    clock=time;
+    await expect(changeRegistration(timed,token,'cancel',0,undefined,time)).rejects.toMatchObject({code:'cancellation_closed'});
+  }
+  expect(await count('registrations',`status='${status}'`)).toBe(1);
+  expect(await count('email_outbox')).toBe(0);
 });
 
 it('promotes FIFO with deterministic ties, skips full volunteer roles, and stops at the meal ceiling',async()=>{
