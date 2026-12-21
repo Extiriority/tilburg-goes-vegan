@@ -30,7 +30,7 @@ export const faq = {
     ],
     [
       'Kan ik mijn aanmelding wijzigen of annuleren?',
-      'Gebruik de privélink uit je bevestigingsmail vóór het diner begint. Annuleer als je niet kunt komen, zodat we met je plek rekening kunnen houden.',
+      'Annuleren kan via de privélink uit je bevestigingsmail tot zaterdag 16:00 vóór het diner. Daarna liggen de aantallen vast voor boodschappen en bereiding en kun je niet meer annuleren. Kun je toch niet komen? Laat het de organisatoren weten via tilburg@goesvegan.nl. Dieetgegevens en opmerkingen kun je tot het diner begint aanpassen.',
     ],
     [
       'Moet ik lid worden van WhatsApp?',
@@ -68,7 +68,7 @@ export const faq = {
     ],
     [
       'Can I change or cancel my registration?',
-      'Use the private link in your confirmation email before dinner starts. Please cancel if you cannot come so we can plan for your place.',
+      'Cancel using the private link in your confirmation email by 16:00 on the Saturday before dinner. After that, numbers are fixed for shopping and preparation and cancellation is closed. Cannot come? Let the organizers know at tilburg@goesvegan.nl. You can update dietary details and comments until dinner starts.',
     ],
     [
       'Do I have to join WhatsApp?',

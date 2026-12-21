@@ -1,6 +1,5 @@
 import { hashToken, managementToken, verifySubmissionToken } from './tokens.ts';
 import type { RegistrationInput, DetailsInput } from './validation';
-import { localInstant, TIMEZONE, registrationOpensAt } from '../events/schedule.ts';
 import { freezeMealAllocation } from '../events/waiting-list.ts';
 import { registrationWindow,priorDinnerSql } from '../events/window.ts';
 
@@ -10,7 +9,7 @@ const DAY = 86_400_000;
 const SQL_NOW = "CAST(strftime('%s','now') AS INTEGER) * 1000";
 export type RegistrationStatus = 'confirmed' | 'waiting_list' | 'undecided' | 'cancelled';
 export class RegistrationError extends Error {
-  constructor(public code: 'closed' | 'not_open' | 'duplicate' | 'invalid_token' | 'conflict' | 'full' | 'invalid_transition') { super(code); }
+  constructor(public code: 'closed' | 'cancellation_closed' | 'not_open' | 'duplicate' | 'invalid_token' | 'conflict' | 'full' | 'invalid_transition') { super(code); }
 }
 
 export type ManagedRegistration = {
@@ -107,6 +106,7 @@ export async function changeRegistration(db: D1Database, token: string, action: 
   if (!current) throw new RegistrationError('invalid_token');
   if (current.version !== expectedVersion) throw new RegistrationError('conflict');
   if (action==='cancel' && current.status==='cancelled') return current;
+  if (action==='cancel' && now>=current.registration_cutoff) throw new RegistrationError('cancellation_closed');
   if (now>=current.starts_at) throw new RegistrationError('closed');
   if (current.status==='cancelled' || (action!=='cancel' && current.event_status==='cancelled')) throw new RegistrationError('invalid_transition');
   if (action==='confirm' && current.status!=='undecided') throw new RegistrationError('invalid_transition');
@@ -126,11 +126,12 @@ export async function changeRegistration(db: D1Database, token: string, action: 
       .bind(details!.dietaryNotes,details!.dietaryNotes?now:null,details!.comments,now,current.id,expectedVersion,now,tokenHash,now)
     : db.prepare(`UPDATE registrations SET previous_status=status,status=?,version=version+1,updated_at=? WHERE id=? AND version=? AND status=?
         AND EXISTS (SELECT 1 FROM events e WHERE id=event_id AND starts_at>MAX(?,${SQL_NOW})
+          ${action==='cancel'?`AND registration_cutoff>MAX(?,${SQL_NOW})`:''}
           AND (status='cancelled' OR registration_cutoff>${SQL_NOW} OR meal_allocation IS NOT NULL)
           ${action==='confirm'?`AND status='scheduled' AND registration_cutoff>MAX(?,${SQL_NOW}) AND starts_at=? AND (${priorDinnerSql}) IS ? AND ?<=MIN(?,${SQL_NOW})
             AND NOT EXISTS (SELECT 1 FROM registrations w WHERE w.event_id=e.id AND w.status='waiting_list' AND w.anonymized_at IS NULL
               AND (w.role='guest' OR (SELECT count(*) FROM confirmed_participants WHERE event_id=e.id AND status='confirmed' AND role=w.role)<3))`:''}) ${validToken}`)
-      .bind(action==='cancel'?'cancelled':'confirmed',now,current.id,expectedVersion,current.status,now,...(action==='confirm'?[now,current.starts_at,window!.prior_end,window!.opensAt,now]:[]),tokenHash,now);
+      .bind(action==='cancel'?'cancelled':'confirmed',now,current.id,expectedVersion,current.status,now,...(action==='cancel'?[now]:[now,current.starts_at,window!.prior_end,window!.opensAt,now]),tokenHash,now);
   const key=`registration:${current.id}:${action}:${nextVersion}`;
   // The CHECK makes an unsuccessful conditional update abort the entire batch,
   // preventing a racing request from queuing an email for somebody else's update.
@@ -140,9 +141,6 @@ export async function changeRegistration(db: D1Database, token: string, action: 
   if (action==='cancel') statements.push(organizerIntents(db,current.id,key+':organizer','organizer_cancellation',now,'1=1',nextVersion));
   if (action==='confirm') statements.push(organizerIntents(db,current.id,key+':organizer','volunteer_signup',now,"r.role IN ('chef','helper_chef')",nextVersion));
   if (action==='details' && current.dietary_notes!==details!.dietaryNotes) statements.push(organizerIntents(db,current.id,key+':organizer','late_dietary_change',now,`e.registration_cutoff<=${now}`,nextVersion));
-  const eventDate=new Intl.DateTimeFormat('en-CA',{timeZone:TIMEZONE,year:'numeric',month:'2-digit',day:'2-digit'}).format(current.starts_at);
-  const eventDayStarts=localInstant(Date.parse(`${eventDate}T00:00:00Z`),0);
-  if (action==='cancel' && current.status==='confirmed' && now>=eventDayStarts && now<current.starts_at) statements.push(organizerIntents(db,current.id,key+':vacancy','vacancy',now,'1=1',nextVersion));
   try {
     const results=await db.batch(statements);
     if (results[1].meta.changes!==1) throw new RegistrationError('conflict');
