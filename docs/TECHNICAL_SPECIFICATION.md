@@ -1,5 +1,9 @@
 # Tilburg Goes Vegan — Codex Handoff
 
+Late absence copy: politely request the €7 per-person contribution after the cancellation deadline for confirmed guests/helper chefs, explaining planned groceries. This is appreciation, not a mandatory charge or online payment. Do not request it from waiting-list participants or free Main Chefs. Show this in private-page notice, FAQ and participant confirmation/reminder emails; do not resend existing mail.
+
+22 December 2026 cancellation deadline: participant cancellation closes at the existing Saturday 16:00 Europe/Amsterdam registration cutoff, enforced with both request and database clocks. After cutoff the private page shows a yellow explanation about fixed shopping/preparation numbers and asks people who cannot attend to contact organizers. Details remain editable until dinner starts; viewing remains available until dinner ends. Organizer cancellations, undecided expiry, meal allocation and retention stay unchanged. Update homepage, FAQ and email guidance in both languages. Staging review before production.
+
 18 December form layout: remove the nested Other allergens disclosure. Public signup shows main allergen choices with existing icons and a direct free-text dietary/preparation field, including a coriander example. Keep existing secondary selections editable rather than silently dropping them; organizer/private editors retain the full catalog. General comments explicitly direct dietary information to the allergy/intolerance field. Consent, encoding and retention remain unchanged.
 
 18 December 2026 staging increment: blog content supports up to 40 ordered text/photo blocks, with captions, separate alt text, reorder/removal and a separate card cover. Legacy bodies and covers remain intact. Inline photos reuse crop/WebP processing, draft protection, optimistic versions and unreferenced-asset cleanup. Display Next Up/R-newt support links and supplied logos, plus giang.dev credit, on public pages. Recipe schema includes step names and an organization author fallback; never invent ratings, nutrition or times.
@@ -40,7 +44,7 @@ Registration layout amendment: initially show name, email, role and date. Use na
 
 2 December 2026 homepage amendment: use click-to-load Google Maps and Google Maps directions. Dinner at 19:00 is the main arrival option; cooking from 17:00 and chat/games from 18:00 are optional alternatives. Hero plants respond smoothly to desktop scrolling and sway continuously on mobile while visible, respecting reduced-motion preferences.
 
-Private management deadline amendment: participants can edit or cancel before the scheduled dinner start. Their private link remains available for viewing until dinner ends. The earlier Saturday confirmation deadline still applies.
+Private management deadline amendment: participants can edit details before dinner starts and cancel only before Saturday 16:00. Their private link remains available for viewing until dinner ends. The earlier Saturday confirmation deadline still applies.
 
 Gathering horizon amendment: maintain six upcoming fortnightly occurrences for planning. The homepage and its registration picker receive only the next four, with the existing next-two registration opening rules. Dates beyond the public horizon are labelled admin-only in the organizer picker. Local operations replenish the horizon without replacing edits or cancellations; production scheduling remains pending.
 
@@ -115,7 +119,7 @@ An opaque, unguessable management token provides account-free access to the part
 
 ## 09. Deadlines and waiting list
 
-Saturday before each Monday event: undecided reminder at 10:00, then public registration and undecided confirmation cutoff at 16:00, Europe/Amsterdam. Meal allocation is fixed at cutoff. Late cancellations are permitted with a warning; dietary changes after cutoff warn the participant and notify organizers.
+Saturday before each Monday event: undecided reminder at 10:00, then public registration and undecided confirmation cutoff at 16:00, Europe/Amsterdam. Meal allocation is fixed at cutoff. Participant cancellations close at the same cutoff; dietary changes after cutoff warn the participant and notify organizers.
 Waiting list is first-come-first-served. Automatic promotion after a cancellation is permitted through Sunday, but must never exceed the Saturday meal allocation. On Monday, promotions are manual only: organizer contacts the next eligible person, then confirms the promotion by 19:00. No public new registrations after Saturday cutoff even if places open.
 Enforce deadlines in server actions independently of cron; a delayed job must not reopen registration or over-allocate meals.
 

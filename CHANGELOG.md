@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-22
+- Add a polite €7 contribution request for confirmed paying guests who cannot attend after the cancellation deadline, in the notice, FAQ and future participant emails.
+- Close participant cancellation at Saturday 16:00 with atomic deadline checks, a yellow private-page explanation and bilingual homepage/FAQ/email guidance; preserve organizer handling and dietary edits.
+
 ## 2026-12-18
 - Shorten signup chef/dietary guidance and keep the public allergen checklist in two columns on mobile.
 - Simplify public allergy input to icon-labelled main choices and a directly visible free-text field; point general comments to the dietary section and preserve existing selections.

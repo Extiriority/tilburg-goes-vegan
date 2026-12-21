@@ -146,6 +146,14 @@
       </p>
     {/if}
 
+    {#if data.late && registration.status !== 'cancelled'}
+      <div class="cancellation-closed" role="note">
+        <p>{r.lateCancellation}</p>
+        {#if registration.status === 'confirmed' && registration.role !== 'chef'}
+          <p>{r.lateContribution}</p>
+        {/if}
+      </div>
+    {/if}
     {#if data.started && registration.status !== 'cancelled'}
       <p class="form-notice">{$locale === 'nl' ? 'Het diner is begonnen. Je kunt je aanmelding niet meer wijzigen of annuleren.' : 'Dinner has started. You can no longer update or cancel your registration.'}</p>
     {/if}
@@ -203,12 +211,9 @@
         </section>
       {/if}
 
+      {#if !data.late}
       <section class="card management-card">
         <h2>{r.cancel}</h2>
-
-        {#if data.late}
-          <p class="form-notice">{r.lateCancellation}</p>
-        {/if}
 
         <form method="POST" action="?/cancel" use:enhance={enhanceManagement}>
           <input type="hidden" name="version" value={registration.version} />
@@ -221,11 +226,13 @@
           <button class="button" type="submit">{r.cancel}</button>
         </form>
       </section>
+      {/if}
     {/if}
   {/if}
 </main>
 
 <style>
+  .cancellation-closed { padding: 16px; border-left: 3px solid #a47713; border-radius: 6px; background: var(--color-butter); color: var(--color-ink); }
   .copy-link-row { display: flex; align-items: stretch; gap: 8px; margin-top: 8px; }
   .copy-link-row input { flex: 1; min-width: 0; margin-top: 0; cursor: copy; }
   .copy-link-button { display: grid; place-items: center; flex: 0 0 48px; border: 1px solid var(--color-line); border-radius: 3px; background: var(--color-paper2); color: var(--color-forest); cursor: pointer; }

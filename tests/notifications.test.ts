@@ -20,6 +20,7 @@ it('escapes live mail and uses group/chef on-site pricing without test wording',
   expect(mail.subject).not.toContain('(test)');
   expect(mail.body).not.toContain('Cloudflare Access');
   expect(mail.body).toContain('19:00');
+  expect(mail.body).toContain('zaterdag 16:00');
   const url='https://www.tilburggoesvegan.nl/registration/manage/synthetic';
   expect(mail.body).toContain('Mijn aanmelding beheren: '+url);
   expect(mail.html).toContain(`href="${url}"`);
@@ -32,6 +33,15 @@ it('requires explicit production activation and the confirmed public origin', ()
   expect(productionEnabled(env)).toBe(true);
   expect(productionEnabled({...env,PRODUCTION_ENABLED:undefined})).toBe(false);
   expect(productionEnabled({...env,PUBLIC_SITE_ORIGIN:'https://example.invalid'})).toBe(false);
+});
+
+it('politely requests a late-absence contribution only from confirmed paying participants', () => {
+  const input={template:'registration_confirmed',locale:'nl' as const,fullName:'Test guest',startsAt:Date.parse('2027-01-04T18:00:00Z'),venue:'V39',address:'Tilburg',role:'guest',extraGuests:0,status:'confirmed',organizer:false,url:'https://example.invalid/manage'};
+  expect(renderNotification(input)!.body).toContain('bijdrage van €7 per persoon alsnog op prijs');
+  expect(renderNotification({...input,locale:'en'})!.body).toContain('still appreciate your €7 contribution');
+  for(const status of ['waiting_list','undecided','cancelled']) expect(renderNotification({...input,status})!.body).not.toContain('alsnog op prijs');
+  expect(renderNotification({...input,role:'chef'})!.body).not.toContain('alsnog op prijs');
+  expect(renderNotification({...input,organizer:true})!.body).not.toContain('alsnog op prijs');
 });
 
 it('explains chef groceries and coordination only in participant chef confirmations', () => {

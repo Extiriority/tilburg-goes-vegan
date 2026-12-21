@@ -88,7 +88,7 @@ it('allows late edits before dinner but switches the private link to view-only a
   const details = detailsInput.parse({ version: 0, dietaryNotes: '', dietaryConsent: false, comments: 'Before dinner' });
   expect((await changeRegistration(db, token, 'details', 0, details, starts - 1)).comments).toBe('Before dinner');
   await expect(changeRegistration(db, token, 'details', 1, details, starts)).rejects.toMatchObject({ code: 'closed' });
-  await expect(changeRegistration(db, token, 'cancel', 1, undefined, starts)).rejects.toMatchObject({ code: 'closed' });
+  await expect(changeRegistration(db, token, 'cancel', 1, undefined, starts)).rejects.toMatchObject({ code: 'cancellation_closed' });
   expect((await getManagedRegistration(db, token, starts))?.status).toBe('confirmed');
 });
 
