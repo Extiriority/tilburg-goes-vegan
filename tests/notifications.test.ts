@@ -35,6 +35,15 @@ it('requires explicit production activation and the confirmed public origin', ()
   expect(productionEnabled({...env,PUBLIC_SITE_ORIGIN:'https://example.invalid'})).toBe(false);
 });
 
+it('politely requests a late-absence contribution only from confirmed paying participants', () => {
+  const input={template:'registration_confirmed',locale:'nl' as const,fullName:'Test guest',startsAt:Date.parse('2027-01-04T18:00:00Z'),venue:'V39',address:'Tilburg',role:'guest',extraGuests:0,status:'confirmed',organizer:false,url:'https://example.invalid/manage'};
+  expect(renderNotification(input)!.body).toContain('bijdrage van €7 per persoon alsnog op prijs');
+  expect(renderNotification({...input,locale:'en'})!.body).toContain('still appreciate your €7 contribution');
+  for(const status of ['waiting_list','undecided','cancelled']) expect(renderNotification({...input,status})!.body).not.toContain('alsnog op prijs');
+  expect(renderNotification({...input,role:'chef'})!.body).not.toContain('alsnog op prijs');
+  expect(renderNotification({...input,organizer:true})!.body).not.toContain('alsnog op prijs');
+});
+
 it('explains chef groceries and coordination only in participant chef confirmations', () => {
   const input={template:'registration_confirmed',locale:'en' as const,fullName:'Test chef',startsAt:Date.parse('2026-12-07T18:00:00Z'),venue:'V39',address:'Tilburg',role:'chef',extraGuests:0,status:'confirmed',organizer:false};
   const mail=renderNotification(input)!;

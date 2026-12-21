@@ -147,7 +147,12 @@
     {/if}
 
     {#if data.late && registration.status !== 'cancelled'}
-      <p class="cancellation-closed" role="note">{r.lateCancellation}</p>
+      <div class="cancellation-closed" role="note">
+        <p>{r.lateCancellation}</p>
+        {#if registration.status === 'confirmed' && registration.role !== 'chef'}
+          <p>{r.lateContribution}</p>
+        {/if}
+      </div>
     {/if}
     {#if data.started && registration.status !== 'cancelled'}
       <p class="form-notice">{$locale === 'nl' ? 'Het diner is begonnen. Je kunt je aanmelding niet meer wijzigen of annuleren.' : 'Dinner has started. You can no longer update or cancel your registration.'}</p>

@@ -1,5 +1,6 @@
 import { TIMEZONE } from '../events/schedule.ts';
 import { chefConfirmationCopy } from './chef-copy.ts';
+import { registrationCopy } from '../../registration-copy.ts';
 
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, character =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]!);
@@ -18,9 +19,10 @@ export function renderLocalConfirmation(input: {
   const heading = nl ? 'Je aanmelding is bevestigd!' : 'Your registration is confirmed!';
   const greeting = (nl ? 'Hoi ' : 'Hi ') + name + ',';
   const button = nl ? 'Mijn aanmelding beheren' : 'Manage my registration';
-  const hint = nl
+  const deadlineHint = nl
     ? 'Annuleren kan via je privélink tot zaterdag 16:00 vóór het diner. Gegevens wijzigen kan tot het diner begint. Deel deze link niet.'
     : 'Cancel through your private link by 16:00 on the Saturday before dinner. You can update details until dinner starts. Please keep the link to yourself.';
+  const hint = deadlineHint + (input.role === 'chef' ? '' : ' ' + registrationCopy[input.locale].lateContribution);
   const local = input.stagingOrigin
     ? (nl ? 'Sandboxtest: meld je aan bij Cloudflare Access om de testsite te openen.' : 'Sandbox test: sign in with Cloudflare Access to open the staging site.')
     : (nl ? 'Sandboxtest: de link werkt alleen op de computer waarop de lokale site draait.' : 'Sandbox test: the link only works on the computer running the local site.');

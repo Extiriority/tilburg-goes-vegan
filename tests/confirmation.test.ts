@@ -23,5 +23,7 @@ it('renders a localized, escaped confirmation with the same private link in both
   const chef=renderLocalConfirmation({...input,role:'chef'});
   expect(chef.body).toContain('We vergoeden de volledige kosten.');
   expect(chef.html).toContain('welke ingrediënten we al hebben');
-  expect(mail.body).not.toContain('boodschappen');
+  expect(mail.body).not.toContain('We vergoeden de volledige kosten.');
+  expect(mail.body).toContain('bijdrage van €7 per persoon alsnog op prijs');
+  expect(chef.body).not.toContain('alsnog op prijs');
 });
