@@ -1,5 +1,7 @@
 # Items requiring organizer or technical confirmation
 
+Payment pilot: agree late/buffer payment handling, confirm the destination and group-payment behavior, choose the pilot dinner/capacity/reviewer, and confirm chef extra-guest/refund handling before enabling chef group edits. Existing +24h dietary/+7-day identity retention remains. See PAYMENTS.md.
+
 Resolved special-date policy: Saturday 16:00 registration cutoff; automatic promotion ends at gathering-day midnight; contacted-person manual promotion on gathering day before 19:00. The organizer approved the local shared admin login for tilburg@goesvegan.nl. Production password/reset/runtime parameters remain launch checks. See ADMIN.md.
 
 Resolved meal-allocation algorithm: confirmed participants at Saturday cutoff, including volunteers. FIFO promotion selects the earliest role-eligible participant, with ID as a deterministic timestamp tie-breaker. Contacted-person confirmation is implemented in the local authenticated admin panel. See WAITING_LIST.md.

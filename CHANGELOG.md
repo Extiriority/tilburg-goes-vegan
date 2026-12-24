@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — local payment foundation
+- Integrate payment review into Gatherings & participants, with responsive spacing, clearer CSV/match cards and deadline-aware approval controls.
+- Add isolated payment ledger, opaque references and amount-only bunq URL construction.
+- Add local-only authenticated CSV review with exact matching, exceptions, atomic approval, verified course budgets and seven-day cascading deletion.
+- Keep public signup and existing emails unchanged pending the next reservation-flow increment. No deployment or real payments.
+
 ## 2026-12-22
 - Add a polite €7 contribution request for confirmed paying guests who cannot attend after the cancellation deadline, in the notice, FAQ and future participant emails.
 - Close participant cancellation at Saturday 16:00 with atomic deadline checks, a yellow private-page explanation and bilingual homepage/FAQ/email guidance; preserve organizer handling and dietary edits.

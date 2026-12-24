@@ -1,5 +1,7 @@
 # Implementation plan
 
+Payment pilot milestones and first tested increment are tracked in PAYMENTS.md. Keep feature/payment-solution local. Do not enable public payments, live email or deployment during these increments.
+
 Release management: dev → staging → main, with main reserved for production.
 CI verifies before environment-scoped deployment and tags successful deployments
 using Amsterdam date plus workflow run number. Production deployment remains

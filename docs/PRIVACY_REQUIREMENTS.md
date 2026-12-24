@@ -1,5 +1,7 @@
 # Privacy and retention
 
+Local payment foundation: CSV remains in the admin browser; upload only approved opaque references, cents and versions. Do not log or persist bank statements, IBANs, payer names or free bank descriptions. Payment rows cascade with participant deletion at scheduled end +7 days. The handover’s seven-month wording is not adopted. See PAYMENTS.md.
+
 18 December: signup/cancellation alerts remain dietary-free; dietary email stays limited to the existing registration-closing summary and its +24h deletion rule. Signed form-age/honeypot checks store no new personal data. Blog inline photos use the same private-draft and metadata-stripping rules as covers.
 
 6 December 2026 consent presentation: use a centered native modal with readable typography, a dimmed background, keyboard focus and equally prominent Allow/Decline controls that remain visible on small screens. With no saved choice, keep it open until an explicit choice; do not dismiss on scrolling, backdrop clicks or Escape. Allow the privacy notice to be read without choosing, then show the prompt again on other public pages. Preserve existing choices, 180-day expiry, DNT/GPC, route/environment gates and later withdrawal through the footer preferences control. No tracking starts before consent.

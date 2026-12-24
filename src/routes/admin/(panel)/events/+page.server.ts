@@ -21,6 +21,9 @@ import {
   AdminError,
 } from '$lib/server/admin/service';
 import { redirect } from '@sveltejs/kit';
+import {dev} from '$app/environment';
+import {paymentBookings} from '$lib/server/payments/ledger';
+import {paymentApprovalAction} from '$lib/server/payments/actions';
 import { actions as participantActions } from '../registrations/+page.server';
 import {
   addWalkIn,
@@ -49,6 +52,7 @@ export const load = async (event: import('./$types').PageServerLoadEvent) => {
       id: string;
       starts_at: number;
       ends_at: number;
+      registration_cutoff: number;
       status: string;
       venue: string;
       address: string;
@@ -142,6 +146,7 @@ export const load = async (event: import('./$types').PageServerLoadEvent) => {
       missing: finance!.missing,
     },
     now,
+    paymentReview:dev && selected?{bookings:await paymentBookings(db,now),event:{id:selected.id,cutoff:selected.registration_cutoff,endsAt:selected.ends_at,status:selected.status}}:null,
     page,
     total: totals.results.reduce((sum, row) => sum + row.records, 0),
     counts,
@@ -155,6 +160,7 @@ const transition = z.object({
   ack: z.literal('on'),
 });
 export const actions = {
+  approvePayments:paymentApprovalAction,
   dietary: async (event) => {
     const { db, admin } = requireAdmin(event);
     try {

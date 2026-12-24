@@ -1,5 +1,7 @@
 # Database design
 
+Local payment foundation: migration 0028 adds registration_payments with a unique reference, expected/received/refunded integer cents, payment state and optimistic version. FK deletion cascades with registrations. No raw statements, IBANs or payer identities are stored. No backfill or public signup wiring. See PAYMENTS.md.
+
 Migration 0027 adds nullable blog_posts.blocks JSON and changes blog_media to a (post_id,slot) primary key. Existing links migrate to slot=cover; inline slots match validated photo-block UUIDs. Media ownership remains post-scoped, unique per asset and cascade-deleted with the post. Removing a block drops its link atomically with the versioned content save; R2 cleanup follows. No participant fields are added.
 
 Registration-closing emails reuse email_outbox with an event_id and NULL registration_id. The registration_summary template has one unique event/recipient key and purge_at at scheduled end +24 hours. Counts, confirmed names and dietary data are rendered from current records and are not stored in the queue. No migration or additional participant fields.

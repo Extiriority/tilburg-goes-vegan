@@ -1,6 +1,7 @@
 <script lang="ts">
   import GatheringDateTime from '$lib/components/GatheringDateTime.svelte';
   import PaymentPreview from '$lib/components/PaymentPreview.svelte';
+  import PaymentReviewPanel from '$lib/components/PaymentReviewPanel.svelte';
   import { goto } from '$app/navigation';
   import { navigating } from '$app/state';
   import { getLocaleStore } from '$lib/locale-context';
@@ -242,6 +243,12 @@
 </section>
 {#if data.selected}
   {@const gathering = data.selected}
+  {#if data.paymentReview}
+    {#key gathering.id}
+      <PaymentReviewPanel bookings={data.paymentReview.bookings} event={data.paymentReview.event} now={data.now}
+        feedback={form?.paymentEventId===gathering.id?{paymentError:typeof form.paymentError==='string'?form.paymentError:undefined,paymentApproved:typeof form.paymentApproved==='number'?form.paymentApproved:undefined}:null}/>
+    {/key}
+  {/if}
   <div class="admin-gathering-workspace" aria-busy={!!navigating.to}>
     <section class="card admin-gathering-card" aria-labelledby="selected-gathering">
       <div class="admin-gathering-heading">

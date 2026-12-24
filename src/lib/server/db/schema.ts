@@ -175,6 +175,23 @@ export const registrationTokens = sqliteTable('registration_tokens', {
   createdAt: created(),
 });
 
+// Local payment pilot. No raw bank statement or counterparty data is retained.
+export const registrationPayments = sqliteTable('registration_payments', {
+  registrationId: text('registration_id').primaryKey().references(() => registrations.id, { onDelete: 'cascade' }),
+  reference: text('reference').notNull().unique(),
+  expectedCents: integer('expected_cents').notNull(),
+  receivedCents: integer('received_cents').notNull().default(0),
+  refundedCents: integer('refunded_cents').notNull().default(0),
+  state: text('state').notNull().default('pending'),
+  version: integer('version').notNull().default(0),
+  verifiedAt: integer('verified_at'),
+  updatedAt: integer('updated_at').notNull(),
+}, t => [check('payment_values', sql`typeof(${t.expectedCents})='integer' AND ${t.expectedCents} BETWEEN 0 AND 70000
+  AND typeof(${t.receivedCents})='integer' AND ${t.receivedCents}>=0
+  AND typeof(${t.refundedCents})='integer' AND ${t.refundedCents} BETWEEN 0 AND ${t.receivedCents}
+  AND ${t.state} IN ('pending','review','verified','exempt','refund_pending','refunded')
+  AND ${t.version}>=0 AND (${t.state}<>'exempt' OR ${t.expectedCents}=0)`)]);
+
 export const registrationMutations = sqliteTable(
   'registration_mutations',
   {
