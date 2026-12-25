@@ -4,6 +4,7 @@ export function publicPath(pathname: string) {
   pathname = pathname === '/' ? '/' : pathname.replace(/\/$/, '');
   return (
     pathname === '/' ||
+    /^\/r\/\d{4}-\d{2}-\d{2}$/.test(pathname) ||
     pathname === '/recipes' ||
     /^\/(recipes|events)\/[^/]+$/.test(pathname) ||
     pathname === '/privacy' ||

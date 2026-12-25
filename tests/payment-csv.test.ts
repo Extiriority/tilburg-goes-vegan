@@ -1,9 +1,46 @@
 import {describe,it,expect} from 'vitest';
-import {bunqPaymentUrl,expectedPayment,paymentBudget,type PaymentBooking} from '../src/lib/payments';
+import {bunqPaymentUrl,walkInPaymentRequest,expectedPayment,paymentBudget,type PaymentBooking} from '../src/lib/payments';
 import {parseBankCsv,parseCents,reconcilePayments} from '../src/lib/payment-csv';
+import {referenceDistance,referenceCharacters} from '../src/lib/payment-reference-review';
 
 const ref='TGV-1234567890ABCDEF';
 const booking=(overrides:Partial<PaymentBooking>={}):PaymentBooking=>({registrationId:'a',eventId:'e',reference:ref,expectedCents:2100,receivedCents:0,refundedCents:0,state:'pending',version:0,status:'confirmed',role:'guest',extraGuests:2,fullName:'Synthetic guest',registrationVersion:0,...overrides});
+
+it('builds actual walk-in requests using the Amsterdam dinner date and keeps them separate',()=>{
+  const request=walkInPaymentRequest(Date.parse('2027-01-04T18:00:00Z'),2);
+  expect(request.reference).toBe('TGV-WI-20270104');expect(request.cents).toBe(1400);
+  expect(new URL(request.url).searchParams.get('description')).toBe(request.reference);
+  expect(new URL(request.url).searchParams.get('amount')).toBe('14.00');
+  expect(walkInPaymentRequest(Date.parse('2027-07-04T23:30:00Z')).reference).toBe('TGV-WI-20270705');
+  const rows=[{row:2,description:request.reference,cents:700},{row:3,description:request.reference,cents:700}];
+  expect(reconcilePayments(rows,[booking()],'e').exceptions.map(e=>e.reason)).toEqual(['walk_in','walk_in']);
+  for(const count of [0,-1,1.5,101])expect(()=>walkInPaymentRequest(Date.now(),count)).toThrow();
+});
+
+it('uses readable grouped references in the actual payment URL and exact bank matching',()=>{
+  const reference='TGV-7K4M-AB';
+  expect(new URL(bunqPaymentUrl(reference,2100)).searchParams.get('description')).toBe(reference);
+  const b=booking({reference});
+  expect(reconcilePayments([{row:2,description:reference,cents:2100}],[b],'e').matches).toHaveLength(1);
+  expect(reconcilePayments([{row:2,description:'TGV-7K4M-AC',cents:2100}],[b],'e').exceptions[0]).toMatchObject({reason:'unknown',reference:'TGV-7K4M-AC'});
+});
+it('suggests similar references visually without automatically assigning them',()=>{
+  expect(referenceDistance('TGV-7K4M-AB','TGV-7K4M-AZ')).toBe(1);
+  expect(referenceDistance('TGV-7K4M-AB','TGV-9P2H-CD')).toBeGreaterThan(1);
+  const parts=referenceCharacters('TGV-7K4M-AZ','TGV-7K4M-AB');
+  expect(parts.filter(p=>!p.matched).map(p=>p.character).join('')).toBe('Z');
+});
+it('recognises manually linked references and approved actual amounts on reimport',()=>{
+  const b=booking({reference:'TGV-7K4M-AB',bankReference:'TGV-7K4M-AZ',expectedCents:700,receivedCents:800,state:'verified',extraGuests:0});
+  expect(reconcilePayments([{row:2,description:'TGV-7K4M-AZ',cents:800}],[b],'e').exceptions).toHaveLength(0);
+  expect(reconcilePayments([{row:2,description:'TGV-7K4M-AZ',cents:800}],[b],'e').matches).toHaveLength(0);
+});
+it('holds repeated unknown references and recognises explicitly linked missing-character typos',()=>{
+  const source='TGV-7K4M-A',rows=[{row:2,description:source,cents:700},{row:3,description:source,cents:700}];
+  expect(reconcilePayments(rows,[booking()],'e').exceptions.map(e=>e.reason)).toEqual(['duplicate','duplicate']);
+  const linked=booking({reference:'TGV-7K4M-AB',bankReference:source,state:'verified',receivedCents:700,expectedCents:700,extraGuests:0});
+  expect(reconcilePayments([rows[0]],[linked],'e').exceptions).toHaveLength(0);
+});
 
 it('builds a group URL containing only amount and opaque reference, with a chef-only exemption',()=>{
   expect(expectedPayment('guest',2)).toBe(2100);expect(expectedPayment('chef',2)).toBe(1400);expect(expectedPayment('chef',0)).toBe(0);
@@ -28,7 +65,7 @@ it('accepts semicolon files, decimal commas and explicit outgoing refunds',()=>{
 it('rejects malformed or ambiguous data and makes header-only files a no-change warning',()=>{
   for(const value of ['1,000','1.000,00','7e0','€7','7.001','NaN',''])expect(()=>parseCents(value)).toThrow();
   for(const source of ['Date,Amount,Amount,Description\nx,7,7,a','Date,Amount,Description\nx,7,"unclosed','Date,Amount,Description\nx,7,a,extra','Date,Amount,Description\nx,7.001,a'])expect(()=>parseBankCsv(source)).toThrow();
-  expect(parseBankCsv('Date,Amount,Description\n')).toEqual({rows:[],warnings:['empty']});
+  expect(parseBankCsv('Date,Amount,Description\n')).toEqual({rows:[],warnings:['empty'],dates:{values:[],unreadableRows:[]}});
 });
 
 it('never silently approves duplicate, partial, excessive, cancelled, wrong-event or unknown credits',()=>{

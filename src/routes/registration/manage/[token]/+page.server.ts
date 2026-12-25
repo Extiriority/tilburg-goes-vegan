@@ -1,3 +1,5 @@
+import {dev} from "$app/environment";
+import {bunqPaymentUrl} from "$lib/payments";
 import { fail } from '@sveltejs/kit';
 import { readDietaryForm } from '$lib/dietary';
 import { expireUndecided } from '$lib/server/events/undecided';
@@ -17,7 +19,7 @@ export const load:PageServerLoad=async({platform,params,url,locals})=>{
       registration=await getManagedRegistration(platform.env.DB,params.token);
     }
   } } catch { /* Do not log bearer URLs or participant data. */ }
-  return {registration,managementUrl:url.origin+url.pathname,site:confirmedSite,
+  return {paymentUrl:dev && registration?.booking_state==='reserved' && registration.status!=='cancelled' && registration.event_status==='scheduled' && Date.now()<registration.registration_cutoff && registration.expected_cents && !registration.received_cents ? bunqPaymentUrl(registration.payment_reference!,registration.expected_cents):null,registration,managementUrl:url.origin+url.pathname,site:confirmedSite,
     invite:coordinationInvite(registration,platform?.env.WHATSAPP_INVITE_URL),
     editable:registrationEnabled(platform?.env, locals.stagingAccess), started:registration ? Date.now()>=registration.starts_at : false,
     late:registration?Date.now()>=registration.registration_cutoff:false};

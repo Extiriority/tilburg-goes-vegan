@@ -12,8 +12,9 @@
   import { enhance } from '$app/forms';
   import { tick } from 'svelte';
   import type { SubmitFunction } from '@sveltejs/kit';
+  let matchedReferences=$state<string[]>([]);
   let { data, form } = $props();
-  let paymentPreview: { open: () => void };
+  let paymentPreview = $state<{ open: () => void }>();
   let budgetCopyStatus = $state('');
   $effect(() => {
     if (!budgetCopyStatus) return;
@@ -243,18 +244,13 @@
 </section>
 {#if data.selected}
   {@const gathering = data.selected}
-  {#if data.paymentReview}
-    {#key gathering.id}
-      <PaymentReviewPanel bookings={data.paymentReview.bookings} event={data.paymentReview.event} now={data.now}
-        feedback={form?.paymentEventId===gathering.id?{paymentError:typeof form.paymentError==='string'?form.paymentError:undefined,paymentApproved:typeof form.paymentApproved==='number'?form.paymentApproved:undefined}:null}/>
-    {/key}
-  {/if}
   <div class="admin-gathering-workspace" aria-busy={!!navigating.to}>
     <section class="card admin-gathering-card" aria-labelledby="selected-gathering">
       <div class="admin-gathering-heading">
         <div class="admin-gathering-heading-text">
         <h3 id="selected-gathering">{gatheringDate.format(gathering.starts_at)}</h3>
         <p class="admin-gathering-venue">{gathering.venue} · {shortAddress(gathering.address)}</p>
+        {#if data.paymentReview && gathering.payment_pilot}<a class="small" href={`/${nl?'nl':'en'}/r/${gathering.occurrence_key}`}>{nl?'Aanmeldlink voor dit diner':'Signup link for this dinner'} ↗</a>{/if}
         </div>
         <button type="button" class="admin-edit-gathering" aria-label={nl ? 'Bijeenkomst bewerken' : 'Edit gathering'} title={nl ? 'Bijeenkomst bewerken' : 'Edit gathering'} aria-expanded={editingGathering} aria-controls="edit-gathering" onclick={() => editingGathering = !editingGathering}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5-12 12-6 1 1-6Z M14 5l5 5"/></svg>
@@ -265,7 +261,7 @@
         class="gathering-count-chips"
         aria-label={nl ? 'Deelnemers en gangbudgetten' : 'Participants and course budgets'}
       >
-        <li><button type="button" class="gathering-count-chip count-primary" onclick={() => paymentPreview.open()} aria-haspopup="dialog" aria-label={nl ? `${gathering.confirmed} van ${gathering.capacity} plaatsen bezet. QR-betaling bekijken` : `${gathering.confirmed} of ${gathering.capacity} seats filled. View payment QR`}>
+        <li><button type="button" class="gathering-count-chip count-primary" onclick={() => paymentPreview?.open()} aria-haspopup="dialog" aria-label={nl ? `${gathering.confirmed} van ${gathering.capacity} plaatsen bezet. Betaalverzoek voor extra gasten openen` : `${gathering.confirmed} of ${gathering.capacity} seats filled. Open walk-in payment request`}>
           <strong aria-hidden="true">{gathering.confirmed}<span> / {gathering.capacity}</span></strong>
         </button></li>
         <li><button type="button" onclick={() => copyBudget(gathering.budget)}
@@ -361,10 +357,17 @@
       ].filter(group => group.status === 'main' || group.people.length) as group (group.status)}
     <section class="card admin-participants-panel" class:admin-other-registrations={group.status === 'other'} aria-labelledby={group.status === 'main' ? 'gathering-participants' : 'other-registrations'}>
       <h3 id={group.status === 'main' ? 'gathering-participants' : 'other-registrations'}>
-        {group.status === 'main' ? (nl ? 'Deelnemers' : 'Participants') : (nl ? 'Overige aanmeldingen' : 'Other registrations')}
+        {group.status === 'main' ? (nl ? 'Deelnemers & betalingen' : 'Participants & payments') : (nl ? 'Overige aanmeldingen' : 'Other registrations')}
         ({group.status === 'main' ? data.selected.confirmed : Object.entries(data.counts).reduce((sum,[status,count]) => sum + (status === 'confirmed' ? 0 : count),0)})
       </h3>
 
+      {#if group.status==='main'}  {#if data.paymentReview}
+    {#key gathering.id}
+      <PaymentReviewPanel bind:matchedReferences exportUrl={data.paymentReview.exportUrl} bookings={data.paymentReview.bookings} event={data.paymentReview.event} now={data.now}
+        feedback={form?.paymentEventId===gathering.id?{paymentError:typeof form.paymentError==='string'?form.paymentError:undefined,paymentApproved:typeof form.paymentApproved==='number'?form.paymentApproved:undefined,paymentReviewed:typeof form.paymentReviewed==='number'?form.paymentReviewed:undefined,paymentUndone:typeof form.paymentUndone==='number'?form.paymentUndone:undefined}:null}/>
+    {/key}
+  {/if}
+{/if}
       {#if group.status === 'main' && gathering.status === 'scheduled' && gathering.ends_at > data.now}
         <details class="admin-new-gathering" bind:open={addPersonOpen}
           ontoggle={(event) => { if (event.currentTarget.open) editingPerson = null; }}>
@@ -399,6 +402,7 @@
       <ul class="admin-list admin-people">
         {#each group.people as person, index (person.id)}<li
             class="card"
+            class:bank-match={!!person.payment && matchedReferences.includes(person.payment.reference)}
             class:admin-last-chef={group.status === 'main' && person.role === 'chef' && group.people[index + 1]?.role !== 'chef'}
           >
             <div class="admin-person-header">
@@ -413,7 +417,7 @@
                 }}
               >
                 <span aria-hidden="true">{editingPerson === person.id ? '−' : '+'}</span><strong
-                  >{person.full_name}{person.extra_guests
+                  >{person.full_name || (nl?'Naam niet opgegeven':'Name not provided')}{person.extra_guests
                     ? ` + ${person.extra_guests}`
                     : ''}</strong
                 ><span class="admin-person-role"
@@ -422,7 +426,9 @@
                     : ''}</span
                 >
               </button>
-              <AdminPersonControls
+              {#if person.payment}
+                <div class="participant-payment"><span class="booking-number">{person.payment.reference}</span><strong class:payment-approved={person.payment.state==='verified'}>{person.status==='cancelled'?(nl?'Geannuleerd':'Cancelled'):person.payment.bookingState==='reserved'?(nl?'Gereserveerd':'Reserved'):person.payment.state==='verified'?(nl?'Betaald ✓':'Paid ✓'):(nl?'Betaling open':'Payment pending')}</strong><span>€{person.payment.expectedCents/100} · {person.payment.extraGuests+1} {nl?(person.payment.extraGuests?'personen':'persoon'):(person.payment.extraGuests?'people':'person')}</span>{#if person.payment.receivedCents}<span>{nl?'Ontvangen':'Received'}: €{person.payment.receivedCents/100}</span>{/if}{#if person.payment.receivedCents>person.payment.expectedCents}<span>{nl?'Extra, apart beoordelen':'Extra, review separately'}: €{(person.payment.receivedCents-person.payment.expectedCents)/100}</span>{/if}{#if person.payment.bankReference && person.payment.bankReference!==person.payment.reference}<span class="linked-reference">{nl?'Gekoppelde bankreferentie':'Linked bank reference'}: {person.payment.bankReference}</span>{/if}{#if matchedReferences.includes(person.payment.reference)}<span class="match-label">✓ CSV match</span>{/if}{#if person.payment.undoId && person.status==='confirmed'}<form method="POST" action={`?event=${encodeURIComponent(gathering.id)}&/undoPayment`} use:enhance><input type="hidden" name="eventId" value={gathering.id}/><input type="hidden" name="reviewId" value={person.payment.undoId}/><input type="hidden" name="version" value={person.payment.version}/><button type="submit" class="undo-review">↶ {nl?'Ongedaan maken':'Undo review'}</button></form>{/if}</div>
+              {:else}<AdminPersonControls
                 {person}
                 onCostPreview={previewCost}
                 eventId={gathering.id}
@@ -431,7 +437,7 @@
                 full={gathering.confirmed >= gathering.capacity}
                 now={data.now}
                 cancelled={gathering.status === 'cancelled'}
-              />
+              />{/if}
             </div>
             {#if editingPerson === person.id}<div
                 class="admin-editor"
@@ -460,7 +466,7 @@
                         type="hidden"
                         value={person.email_normalized ?? ''}
                       />{/if}
-                    <div class="full admin-role-guests">
+                    {#if person.payment?.bookingState}<input type="hidden" name="role" value={person.role}/><input type="hidden" name="extraGuests" value={person.extra_guests}/><p class="small full">{nl?'Rol en groepsgrootte staan vast voor deze betaalreservering.':'Role and group size are fixed for this payment reservation.'}</p>{:else}<div class="full admin-role-guests">
                       <label
                         >{nl ? 'Rol' : 'Role'}<select name="role" value={person.role}
                           >{#each Object.entries(roles) as [value, label]}<option {value}
@@ -478,7 +484,7 @@
                         required
                       /></label
                     >
-                    </div>
+                    </div>{/if}
                     <label class="full"
                       >{nl ? 'Notities' : 'Notes'}<textarea
                         name="comments"
@@ -529,9 +535,12 @@
     {nl ? 'Voeg een bijeenkomst toe om te beginnen.' : 'Add a gathering to get started.'}
   </p>{/if}
 
-<PaymentPreview bind:this={paymentPreview} {nl} />
+{#if data.selected}<PaymentPreview bind:this={paymentPreview} {nl} startsAt={data.selected.starts_at}/>{/if}
 <div role="status" aria-live="polite" class="budget-copy-feedback">{budgetCopyStatus}</div>
 
 <style>
+ .undo-review{padding:7px 10px;margin-top:5px;border:1px solid #809577;border-radius:6px;background:white;color:#243b29;cursor:pointer;font-size:.8rem}.undo-review:hover{background:#e2edde}.linked-reference{font-size:.75rem;overflow-wrap:anywhere}
+ .bank-match{background:#edf6ec!important;box-shadow:inset 4px 0 #3f704b}.participant-payment{display:grid;gap:4px;padding:10px 12px;border-radius:10px;background:#f5f7f1;border:1px solid #cbd4c3;color:#243b29;font-size:.9rem;line-height:1.5;min-width:0}.booking-number{font-weight:700;font-size:1rem;color:#243b29;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;user-select:all}.participant-payment .payment-approved,.match-label{color:var(--color-forest)}
+
   .budget-copy-feedback:not(:empty) { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 100; max-width: calc(100vw - 32px); padding: 12px 20px; border-radius: 12px; background: #e0f2e4; color: #174a2a; box-shadow: 0 4px 16px rgb(0 0 0 / .15); }
 </style>

@@ -17,7 +17,7 @@ export function renderLocalConfirmation(input: {
   const url = (input.stagingOrigin ?? 'http://localhost:5173') + '/registration/manage/' + encodeURIComponent(input.token);
   const subject = nl ? 'Je staat op de lijst! 🌱 Tilburg Goes Vegan (test)' : 'You’re on the list! 🌱 Tilburg Goes Vegan (test)';
   const heading = nl ? 'Je aanmelding is bevestigd!' : 'Your registration is confirmed!';
-  const greeting = (nl ? 'Hoi ' : 'Hi ') + name + ',';
+  const greeting = (nl ? 'Hoi' : 'Hi') + (name ? ' ' + name : '') + ',';
   const button = nl ? 'Mijn aanmelding beheren' : 'Manage my registration';
   const deadlineHint = nl
     ? 'Annuleren kan via je privélink tot zaterdag 16:00 vóór het diner. Gegevens wijzigen kan tot het diner begint. Deel deze link niet.'

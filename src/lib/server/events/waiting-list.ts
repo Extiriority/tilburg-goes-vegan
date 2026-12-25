@@ -14,12 +14,12 @@ export function mondayStartsAt(startsAt: number) {
 export function freezeMealAllocation(db: D1Database, eventId: string, now: number, participant?: { id: string; version: number; walkIn: boolean }) {
   const match = participant ? `AND EXISTS (SELECT 1 FROM ${participant.walkIn ? 'walk_in_guests' : 'registrations'} WHERE event_id=events.id AND id=? AND version=?)` : '';
   return db.prepare(`UPDATE events SET meal_allocation=(SELECT COALESCE(sum(seats),0) FROM confirmed_participants WHERE event_id=events.id AND status='confirmed')
-    WHERE id=? AND status='scheduled' AND meal_allocation IS NULL AND registration_cutoff<=MAX(?,${SQL_NOW}) ${match}`)
+    WHERE id=? AND payment_pilot=0 AND status='scheduled' AND meal_allocation IS NULL AND registration_cutoff<=MAX(?,${SQL_NOW}) ${match}`)
     .bind(eventId,now,...(participant ? [participant.id, participant.version] : []));
 }
 
 const candidateSql = `SELECT r.id,r.version FROM registrations r JOIN events e ON e.id=r.event_id
-  WHERE e.id=? AND e.starts_at=? AND e.status='scheduled' AND r.status='waiting_list' AND r.anonymized_at IS NULL
+  WHERE e.id=? AND e.payment_pilot=0 AND e.starts_at=? AND e.status='scheduled' AND r.status='waiting_list' AND r.anonymized_at IS NULL
     AND MAX(?,${SQL_NOW})<? AND e.ends_at>MAX(?,${SQL_NOW})
     AND (e.registration_cutoff>MAX(?,${SQL_NOW}) OR e.meal_allocation IS NOT NULL)
     AND (SELECT COALESCE(sum(seats),0) FROM confirmed_participants WHERE event_id=e.id AND status='confirmed')+r.extra_guests+1<=e.capacity

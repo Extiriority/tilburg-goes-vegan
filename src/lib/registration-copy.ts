@@ -18,7 +18,7 @@ export const registrationCopy = {
       server: 'We could not save your change. Please try again.'
     },
     fields: {
-      fullName: 'Enter your full name (up to 160 characters).',
+      fullName: 'First name must be at most 160 characters.',
       email: 'Enter a valid email address.',
       role: 'Choose a role.',
       eventId: 'Choose a gathering.',
@@ -76,7 +76,7 @@ export const registrationCopy = {
       server: 'We konden je wijziging niet opslaan. Probeer het opnieuw.'
     },
     fields: {
-      fullName: 'Vul je volledige naam in (maximaal 160 tekens).',
+      fullName: 'Gebruik maximaal 160 tekens voor je voornaam.',
       email: 'Vul een geldig e-mailadres in.',
       role: 'Kies een rol.',
       eventId: 'Kies een bijeenkomst.',

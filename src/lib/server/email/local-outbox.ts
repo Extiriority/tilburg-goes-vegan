@@ -9,7 +9,7 @@ export async function claimLocalConfirmation(db: D1Database, recipient: string, 
     WHERE id=(SELECT o.id FROM email_outbox o
       JOIN registrations r ON r.id=o.registration_id AND r.event_id=o.event_id
       JOIN events e ON e.id=o.event_id
-      WHERE o.recipient=? AND o.template='registration_confirmed' AND o.status='pending'
+      WHERE NOT EXISTS(SELECT 1 FROM registration_payments p WHERE p.registration_id=r.id AND p.booking_state IS NOT NULL) AND o.recipient=? AND o.template='registration_confirmed' AND o.status='pending'
         AND o.next_attempt_at<=? AND o.purge_at>? AND o.attempts<?
         AND r.email_normalized=o.recipient AND r.status='confirmed' AND r.anonymized_at IS NULL
         AND e.status='scheduled' AND e.starts_at>?

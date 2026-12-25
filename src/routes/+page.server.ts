@@ -1,3 +1,4 @@
+import { dev } from "$app/environment";
 import { publishedPosts } from '$lib/server/admin/blog';
 import {
   upcomingOccurrences,
@@ -6,7 +7,7 @@ import {
   UPCOMING_COUNT,
 } from '$lib/server/events/schedule';
 import type { PageServerLoad } from './$types';
-import type { Actions } from './$types';
+import type { Actions } from '@sveltejs/kit';
 import { confirmedSite } from '$lib/server/site';
 import { fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
@@ -17,7 +18,7 @@ import { register, RegistrationError } from '$lib/server/registrations/service';
 import { registrationWindow } from '$lib/server/events/window';
 import { publishedAnnouncements } from '$lib/server/admin/announcements';
 
-export const load = async ({ platform, locals }: Parameters<PageServerLoad>[0]) => {
+export const load = async ({ platform, locals }: Pick<Parameters<PageServerLoad>[0],'platform'|'locals'>) => {
   const now = Date.now();
   const occurrences = upcomingOccurrences(now);
   const ready = registrationEnabled(platform?.env, locals.stagingAccess);
@@ -43,6 +44,7 @@ export const load = async ({ platform, locals }: Parameters<PageServerLoad>[0]) 
       site: confirmedSite,
       gatherings: occurrences.map((event) => ({
         ...event,
+        paymentPilot:false,
         id: '',
         canRegister: false,
         registrationOpensAt: registrationOpensAt(event.startsAt),
@@ -54,13 +56,16 @@ export const load = async ({ platform, locals }: Parameters<PageServerLoad>[0]) 
     };
   const rows = await platform.env.DB.prepare(
     `
-    SELECT e.id,e.slug,e.occurrence_key,e.starts_at,e.ends_at,e.registration_cutoff,e.capacity,e.status,v.name AS venue,v.address,
+    SELECT e.capacity-MAX(0,3-(SELECT count(*) FROM confirmed_participants WHERE event_id=e.id AND role='chef')) -MAX(0,3-(SELECT count(*) FROM confirmed_participants WHERE event_id=e.id AND role='helper_chef')) AS public_capacity,(SELECT count(*) FROM confirmed_participants WHERE event_id=e.id AND role='helper_chef') AS helpers,e.payment_pilot,e.id,e.slug,e.occurrence_key,e.starts_at,e.ends_at,e.registration_cutoff,e.capacity,e.status,v.name AS venue,v.address,
       (SELECT COALESCE(sum(seats),0) FROM confirmed_participants r WHERE r.event_id=e.id) AS confirmed
     FROM events e JOIN venues v ON v.id=e.venue_id WHERE e.ends_at>? ORDER BY e.starts_at,e.id LIMIT ?
   `,
   )
     .bind(now, UPCOMING_COUNT)
     .all<{
+      public_capacity:number;
+      helpers:number;
+      payment_pilot:number;
       id: string;
       slug: string;
       occurrence_key: string;
@@ -92,7 +97,13 @@ export const load = async ({ platform, locals }: Parameters<PageServerLoad>[0]) 
     rows.results.map(async (row) => {
       const window = await registrationWindow(platform.env.DB, row.id);
       const opensAt = window?.opensAt ?? registrationOpensAt(row.starts_at);
+      const availableNow=now>=opensAt && ready && row.status==='scheduled' && now<row.registration_cutoff;
+      const canRegisterGuest=availableNow && (!row.payment_pilot || (dev && row.confirmed<row.public_capacity));
+      const canRegisterHelper=availableNow && (!row.payment_pilot || (dev && row.helpers<3 && row.confirmed<row.public_capacity+1));
       return {
+        canRegisterGuest,canRegisterHelper,
+        helperPlacesLeft: Math.max(0,3-row.helpers),
+        paymentPilot: dev && row.payment_pilot===1,
         occurrenceKey: row.occurrence_key,
         slug: row.slug,
         startsAt: row.starts_at,
@@ -100,7 +111,7 @@ export const load = async ({ platform, locals }: Parameters<PageServerLoad>[0]) 
         registrationOpensAt: opensAt,
         id: row.id,
         canRegister:
-          now >= opensAt && ready && row.status === 'scheduled' && now < row.registration_cutoff,
+          canRegisterGuest || canRegisterHelper,
         registrationCutoff: row.registration_cutoff,
         venue: row.venue,
         address: row.address,
@@ -108,12 +119,12 @@ export const load = async ({ platform, locals }: Parameters<PageServerLoad>[0]) 
           row.address === confirmedSite.address
             ? confirmedSite.mapsUrl
             : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(row.address)}`,
-        availability: availability(
+        availability: row.payment_pilot && canRegisterHelper && !canRegisterGuest ? 'almost_full' : availability(
           {
             registrationOpensAt: opensAt,
             status: row.status,
             registrationCutoff: row.registration_cutoff,
-            capacity: row.capacity,
+            capacity: row.payment_pilot?row.public_capacity:row.capacity,
           },
           row.confirmed,
           now,
@@ -132,6 +143,7 @@ export const load = async ({ platform, locals }: Parameters<PageServerLoad>[0]) 
       ? gatherings
       : occurrences.map((occurrence) => ({
           ...occurrence,
+          paymentPilot:false,
           id: '',
           canRegister: false,
           registrationOpensAt: registrationOpensAt(occurrence.startsAt),
@@ -161,6 +173,7 @@ export const actions: Actions = {
         platform!.env.DB,
         platform!.env.MANAGEMENT_TOKEN_SECRET!,
         parsed.data,
+        Date.now(),dev,
       ));
     } catch (error) {
       return fail(error instanceof RegistrationError ? 400 : 500, {

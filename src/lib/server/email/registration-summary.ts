@@ -15,7 +15,7 @@ export async function queueRegistrationSummaries(db: D1Database, now = Date.now(
       SELECT organizer_email AS recipient FROM settings WHERE id=1 AND organizer_email IS NOT NULL
       UNION SELECT value FROM settings,json_each(COALESCE(additional_recipients,'[]')) WHERE settings.id=1
     ) recipients WHERE e.status='scheduled' AND e.meal_allocation IS NOT NULL
-      AND e.registration_cutoff<=MIN(?,${SQL_NOW}) AND e.starts_at>MAX(?,${SQL_NOW})
+      AND e.payment_pilot=0 AND e.registration_cutoff<=MIN(?,${SQL_NOW}) AND e.starts_at>MAX(?,${SQL_NOW})
     ON CONFLICT(idempotency_key) DO NOTHING`).bind(now, now, now, now).run();
   return { queued: result.meta.changes };
 }
@@ -63,7 +63,7 @@ export async function renderRegistrationSummary(db: D1Database, claim: {
     timeZone:TIMEZONE,dateStyle:'full',timeStyle:'short',hourCycle:'h23',
   }).format(time);
   const roleLabels:Record<string,string> = nl ? {guest:'Gast',helper_chef:'Hulpchef',chef:'Hoofdchef'} : {guest:'Guest',helper_chef:'Helper chef',chef:'Main Chef'};
-  const names = participants.results.map(person => person.full_name + ' — ' + roleLabels[person.role] + (person.extra_guests ? (nl ? ` (+${person.extra_guests} extra gasten)` : ` (+${person.extra_guests} extra guests)`) : '')).join('\n');
+  const names = participants.results.map(person => (person.full_name || (nl?'Naam niet opgegeven':'Name not provided')) + ' — ' + roleLabels[person.role] + (person.extra_guests ? (nl ? ` (+${person.extra_guests} extra gasten)` : ` (+${person.extra_guests} extra guests)`) : '')).join('\n');
   const heading = nl ? 'Aanmelding gesloten — overzicht voor de koks' : 'Registration closed — planning summary';
   const lines = [format(event.starts_at), `${event.venue} · ${event.address}`,
     `${nl ? 'Bevestigde personen, inclusief extra gasten en door organisatoren toegevoegde gasten' : 'Confirmed people, including extra guests and organizer additions'}: ${confirmed.people} / ${event.capacity}`,

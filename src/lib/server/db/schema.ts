@@ -89,6 +89,7 @@ export const events = sqliteTable(
     capacity: integer('capacity').notNull(),
     registrationCutoff: integer('registration_cutoff').notNull(),
     mealAllocation: integer('meal_allocation'),
+    paymentPilot: integer('payment_pilot').notNull().default(0),
     status: text('status', {
       enum: ['scheduled', 'cancelled'],
     })
@@ -175,6 +176,12 @@ export const registrationTokens = sqliteTable('registration_tokens', {
   createdAt: created(),
 });
 
+// A non-identifying high-water mark prevents reuse after participant deletion.
+export const paymentReferenceCounter = sqliteTable('payment_reference_counter', {
+  id: integer('id').primaryKey(),
+  lastNumber: integer('last_number').notNull().default(0),
+}, t => [check('payment_reference_counter_values', sql`${t.id}=1 AND typeof(${t.lastNumber})='integer' AND ${t.lastNumber} BETWEEN 0 AND 999999999`)]);
+
 // Local payment pilot. No raw bank statement or counterparty data is retained.
 export const registrationPayments = sqliteTable('registration_payments', {
   registrationId: text('registration_id').primaryKey().references(() => registrations.id, { onDelete: 'cascade' }),
@@ -183,6 +190,10 @@ export const registrationPayments = sqliteTable('registration_payments', {
   receivedCents: integer('received_cents').notNull().default(0),
   refundedCents: integer('refunded_cents').notNull().default(0),
   state: text('state').notNull().default('pending'),
+  bankReference: text('bank_reference').unique(),
+  bookingState: text('booking_state'),
+  cancelledAt: integer('cancelled_at'),
+  cancellationReason: text('cancellation_reason'),
   version: integer('version').notNull().default(0),
   verifiedAt: integer('verified_at'),
   updatedAt: integer('updated_at').notNull(),
@@ -191,6 +202,14 @@ export const registrationPayments = sqliteTable('registration_payments', {
   AND typeof(${t.refundedCents})='integer' AND ${t.refundedCents} BETWEEN 0 AND ${t.receivedCents}
   AND ${t.state} IN ('pending','review','verified','exempt','refund_pending','refunded')
   AND ${t.version}>=0 AND (${t.state}<>'exempt' OR ${t.expectedCents}=0)`)]);
+
+export const paymentReviews = sqliteTable('payment_reviews', {
+  id:id(), registrationId:text('registration_id').notNull().references(()=>registrations.id,{onDelete:'cascade'}),
+  previousState:text('previous_state').notNull(), previousBookingState:text('previous_booking_state'),
+  previousReceivedCents:integer('previous_received_cents').notNull(), previousBankReference:text('previous_bank_reference'),
+  previousPaidAt:integer('previous_paid_at'), previousPaidAmountCents:integer('previous_paid_amount_cents'),
+  appliedVersion:integer('applied_version').notNull(), undoneAt:integer('undone_at'), createdAt:created(),
+});
 
 export const registrationMutations = sqliteTable(
   'registration_mutations',

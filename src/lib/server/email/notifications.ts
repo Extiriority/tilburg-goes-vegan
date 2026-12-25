@@ -55,7 +55,7 @@ export function renderNotification(input: {
   const when = new Intl.DateTimeFormat(nl ? 'nl-NL' : 'en-GB', {
     timeZone: TIMEZONE, dateStyle: 'full', timeStyle: 'short', hourCycle: 'h23',
   }).format(input.startsAt);
-  const lines = [heading, input.organizer ? input.fullName : `${nl ? 'Hoi' : 'Hi'} ${input.fullName.trim().split(/\s+/)[0]},`,
+  const lines = [heading, input.organizer ? (input.fullName || (nl?'Naam niet opgegeven':'Name not provided')) : `${nl ? 'Hoi' : 'Hi'}${input.fullName.trim()?' '+input.fullName.trim().split(/\s+/)[0]:''},`,
     `${when}\n${input.venue} · ${input.address}`];
   if (input.organizer && ['organizer_signup','organizer_cancellation'].includes(input.template)) {
     const roles: Record<string,string> = nl ? { guest: 'Gast', helper_chef: 'Hulpkok', chef: 'Hoofdchef' } : { guest: 'Guest', helper_chef: 'Helper chef', chef: 'Main Chef' };

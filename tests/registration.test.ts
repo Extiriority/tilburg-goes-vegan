@@ -161,7 +161,11 @@ it('rejects direct submissions for gray gatherings and opens exactly at local mi
 
 it('atomically confirms at most 30 people and three of each volunteer role',async()=>{
   const inputs=await Promise.all(Array.from({length:40},(_,i)=>input(`person${i}@example.invalid`,i<5?'chef':i<10?'helper_chef':'guest')));
-  const results=await Promise.all(inputs.map(value=>register(db,secret,value,now)));
+  // Fill volunteer slots while capacity is available, then race guests for the
+  // remaining places. A mixed full-capacity race does not guarantee which roles win.
+  const volunteers=await Promise.all(inputs.slice(0,10).map(value=>register(db,secret,value,now)));
+  const guests=await Promise.all(inputs.slice(10).map(value=>register(db,secret,value,now)));
+  const results=[...volunteers,...guests];
   expect(results.filter(r=>r.registration.status==='confirmed')).toHaveLength(30);
   expect(await n('registrations',"role='chef' AND status='confirmed'")).toBe(3);
   expect(await n('registrations',"role='helper_chef' AND status='confirmed'")).toBe(3);
@@ -380,4 +384,12 @@ it('also notifies organizers when an admin cancels a guest registration', async 
   expect(await n('email_outbox',"template='organizer_cancellation'")).toBe(1);
   await expect(cancelRegistration(db,'admin',person.registration.id,0,now+2)).rejects.toThrow();
   expect(await n('email_outbox',"template='organizer_cancellation'")).toBe(1);
+});
+
+it('accepts an omitted or blank first name while keeping email mandatory',async()=>{
+  const sample={...await input(),dietaryNotes:"",comments:""};
+  expect(registrationInput.parse({...sample,fullName:undefined}).fullName).toBe('');
+  expect(registrationInput.parse({...sample,fullName:'   '}).fullName).toBe('');
+  expect(registrationInput.safeParse({...sample,fullName:'',email:''}).success).toBe(false);
+  expect(registrationInput.safeParse({...sample,fullName:'x'.repeat(161)}).success).toBe(false);
 });

@@ -30,7 +30,7 @@ export async function queueDueReminders(db: D1Database, now = Date.now()) {
           'reminder_${status}',r.language,'pending',?,e.ends_at+604800000,?
         FROM registrations r JOIN events e ON e.id=r.event_id
         WHERE e.id=? AND e.status='scheduled' AND e.starts_at=? AND e.registration_cutoff=?
-          AND r.status=? AND r.anonymized_at IS NULL AND r.email_normalized IS NOT NULL
+          AND NOT EXISTS(SELECT 1 FROM registration_payments p WHERE p.registration_id=r.id AND p.booking_state IS NOT NULL) AND r.status=? AND r.anonymized_at IS NULL AND r.email_normalized IS NOT NULL
           AND ?<=MIN(?,${SQL_NOW}) AND ?>MAX(?,${SQL_NOW})
         ON CONFLICT(idempotency_key) DO NOTHING`)
         .bind(now, now, event.id, event.starts_at, event.registration_cutoff, status, due, now, until, now);
@@ -38,5 +38,17 @@ export async function queueDueReminders(db: D1Database, now = Date.now()) {
     const results = await db.batch(statements);
     queued += results.reduce((sum, result) => sum + result.meta.changes, 0);
   }
+  // Pilot intents are local-only and excluded from both delivery claimers.
+  // One Saturday 10:00 reminder, never the legacy Sunday reminder.
+  const payment=await db.prepare(`INSERT INTO email_outbox
+    (id,idempotency_key,event_id,registration_id,recipient,template,locale,status,next_attempt_at,purge_at,created_at)
+    SELECT 'payment-reminder:'||r.id,'payment-reminder:'||r.id,r.event_id,r.id,r.email_normalized,
+      'reminder_payment',r.language,'pending',?,e.ends_at+604800000,?
+    FROM registrations r JOIN events e ON e.id=r.event_id JOIN registration_payments p ON p.registration_id=r.id
+    WHERE e.payment_pilot=1 AND e.status='scheduled' AND p.booking_state='reserved' AND p.state IN ('pending','review')
+      AND r.status='confirmed' AND r.anonymized_at IS NULL AND r.email_normalized IS NOT NULL
+      AND e.registration_cutoff-21600000<=MIN(?,${SQL_NOW}) AND e.registration_cutoff>MAX(?,${SQL_NOW})
+    ON CONFLICT(idempotency_key) DO NOTHING`).bind(now,now,now,now).run();
+  queued+=payment.meta.changes;
   return { queued };
 }

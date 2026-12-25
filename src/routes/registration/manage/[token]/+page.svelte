@@ -61,14 +61,23 @@
     </p>
   {:else}
     <div class="card management-card">
-      <p class="registration-status" role="status">{r[registration.status]}</p>
+      <p class="registration-status" role="status">{registration.status==='cancelled'?r.cancelled:registration.booking_state==='reserved'?($locale==='nl'?'Gereserveerd · betaling wordt gecontroleerd':'Reserved · payment awaiting review'):r[registration.status]}</p>
 
       {#if registration.event_status === 'cancelled'}
         <p class="form-error">{r.eventCancelled}</p>
       {/if}
 
       <h2>{registration.full_name}</h2>
-      <p>{$locale==='nl'?'Groepsgrootte':'Group size'}: {1+registration.extra_guests} · {$locale==='nl'?'Te betalen op locatie':'Due on site'}: €{(registration.extra_guests+(registration.role==='chef'?0:1))*7}</p>
+      <p>{$locale==='nl'?'Groepsgrootte':'Group size'}: {1+registration.extra_guests} · {registration.booking_state?($locale==='nl'?'Bijdrage':'Contribution'):($locale==='nl'?'Te betalen op locatie':'Due on site')}: €{(registration.extra_guests+(registration.role==='chef'?0:1))*7}</p>
+      {#if registration.booking_state}
+        <section class="form-notice">
+          <strong>{$locale==='nl'?'Betaling':'Payment'}: {registration.payment_state==='verified'?($locale==='nl'?'Goedgekeurd':'Approved'):registration.payment_state==='refund_pending'?($locale==='nl'?'Terugbetaling te beoordelen':'Refund awaiting review'):($locale==='nl'?'Nog te controleren':'Awaiting review')}</strong>
+          <p>{$locale==='nl'?'Betaalreferentie':'Payment reference'}: <code>{registration.payment_reference}</code></p>
+          {#if data.paymentUrl}<p>{$locale==='nl'?'Betaal voor je hele groep vóór':'Pay for your whole group before'} {formatter.format(registration.registration_cutoff)}. {$locale==='nl'?'Al betaald? Je hoeft niets te doen. Na bankcontrole ontvang je de bevestiging.':'Already paid? No action needed. Confirmation follows bank review.'}</p><a class="button" href={data.paymentUrl} target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">{$locale==='nl'?'Betaal met bunq':'Pay with bunq'} · €{(registration.expected_cents??0)/100}</a>{/if}
+          {#if registration.booking_state==='reserved' && !data.paymentUrl}<p>{registration.received_cents?($locale==='nl'?'Een deelbetaling is vastgelegd. Neem contact op met de organisatoren over het resterende bedrag.':'A partial payment has been recorded. Contact the organizers about the remaining amount.'):($locale==='nl'?'De betaaltermijn is verstreken. De organisatoren controleren de betalingen; neem bij vragen contact op.':'The payment deadline has passed. Organizers are reviewing payments; contact us with questions.')}</p>{/if}
+          <p class="small">{$locale==='nl'?'Lokaal prototype: er wordt geen e-mail verstuurd. De betaalknop opent een echte externe betaalpagina.':'Local prototype: no email is sent. The payment button opens a real external payment page.'}</p>
+        </section>
+      {/if}
       <p>{formatter.format(registration.starts_at)}</p>
       <p>{registration.venue} · {registration.address}</p>
       <p>{registration.email_normalized}</p>
@@ -116,7 +125,7 @@
         <p id="copy-link-feedback" class="small copy-feedback" role="status" aria-atomic="true">{copyState === 'copied' ? r.linkCopied : copyState === 'failed' ? r.copyFailed : ''}</p>
       </div>
       <p class="small muted">{r.privateHelp}</p>
-      <p class="form-notice">{r.emailQueued}</p>
+      {#if !registration.booking_state}<p class="form-notice">{r.emailQueued}</p>{/if}
 
       {#if registration.role !== 'guest' && ['confirmed', 'waiting_list'].includes(registration.status) && registration.event_status === 'scheduled'}
         <p>
@@ -149,7 +158,7 @@
     {#if data.late && registration.status !== 'cancelled'}
       <div class="cancellation-closed" role="note">
         <p>{r.lateCancellation}</p>
-        {#if registration.status === 'confirmed' && registration.role !== 'chef'}
+        {#if registration.status === 'confirmed' && registration.role !== 'chef' && !registration.booking_state}
           <p>{r.lateContribution}</p>
         {/if}
       </div>

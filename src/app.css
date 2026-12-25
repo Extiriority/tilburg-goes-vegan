@@ -386,7 +386,7 @@
 .admin-participants-column > .admin-pagination:empty { display: none; }
 .admin-other-registrations > h3 { padding-right: 0; }
 .admin-participants-panel .admin-pagination:empty { display: none; }
-.admin-participants-panel > h3 { margin: 0; min-height: 44px; display: flex; align-items: center; padding-right: 54px; }
+.admin-participants-panel > h3 { margin: 0 0 20px; min-height: 44px; display: flex; align-items: center; padding-right: 54px; }
 .admin-participants-panel .admin-new-gathering { margin: 0; }
 .admin-participants-panel .admin-new-gathering > summary { position: absolute; top: 24px; right: 24px; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 8px; border: 1px solid var(--color-line); border-radius: 4px; color: var(--color-forest); list-style: none; }
 .admin-participants-panel .admin-new-gathering > summary::-webkit-details-marker { display: none; }

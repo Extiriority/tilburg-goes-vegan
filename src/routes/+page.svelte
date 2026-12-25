@@ -59,6 +59,7 @@
   );
   let first = $derived(data.gatherings[0]);
   let selectedEventId = $state('');
+  let paymentPilotSelected=$derived((data.gatherings.find(e=>e.id===selectedEventId && e.canRegister)??data.gatherings.find(e=>e.canRegister))?.paymentPilot===true);
   $effect(() => {
     const requested = page.url.searchParams.get('gathering');
     if (requested && data.gatherings.some((item) => item.id === requested && item.canRegister))
@@ -209,7 +210,7 @@
         <Photo name="koks-buffet" alt={t.photoAlts['koks-buffet']} />
         <div class="card-body">
           <h3>{t.coursesTitle}</h3>
-          <p>{t.coursesText}</p>
+          <p>{data.gatherings.some(e=>e.paymentPilot)?(locale==='nl'?'Een voor-, hoofd- en nagerecht. De bijdrage voor gasten en hulpchefs is €7; hoofdchefs eten gratis.':'A starter, main and dessert. Guests and helper chefs contribute €7; Main Chefs eat for free.'):t.coursesText}</p>
         </div>
       </article>
 
@@ -360,7 +361,7 @@
       <div class="join-information">
         <div class="join-introduction">
           <h2 id="join-title" class="section-title">{t.joinTitle}</h2>
-          <p class="section-intro">{t.joinText}</p>
+          <p class="section-intro">{paymentPilotSelected?(locale==='nl'?'Reserveer en betaal vóór zaterdag 16:00. Je privélink bevat je betaalreferentie en laat je de hele groep beheren. Bevestiging volgt na bankcontrole.':'Reserve and pay before Saturday 16:00. Your private link contains your payment reference and lets you manage your whole group. Confirmation follows bank review.'):t.joinText}</p>
         </div>
         <div class="join-contact">
           <p class="contact-line">

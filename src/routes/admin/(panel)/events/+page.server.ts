@@ -22,8 +22,10 @@ import {
 } from '$lib/server/admin/service';
 import { redirect } from '@sveltejs/kit';
 import {dev} from '$app/environment';
+import {paymentBudget} from '$lib/payments';
 import {paymentBookings} from '$lib/server/payments/ledger';
-import {paymentApprovalAction} from '$lib/server/payments/actions';
+import {paymentExceptionAction,paymentUndoAction,paymentApprovalAction} from '$lib/server/payments/actions';
+import {registrationWindow} from '$lib/server/events/window';
 import { actions as participantActions } from '../registrations/+page.server';
 import {
   addWalkIn,
@@ -57,6 +59,8 @@ export const load = async (event: import('./$types').PageServerLoadEvent) => {
       venue: string;
       address: string;
       description: string;
+      payment_pilot:number;
+      occurrence_key:string;
       capacity: number;
       version: number;
       meal_allocation: number | null;
@@ -128,11 +132,16 @@ export const load = async (event: import('./$types').PageServerLoadEvent) => {
     attendanceOpensAt: mondayStartsAt(r.starts_at),
     ends: localInput(r.ends_at),
   }));
+  const bookings=dev?await paymentBookings(db,now):[];
+  const paymentWindow=dev && selected?await registrationWindow(db,selected.id):null;
+  let statementExportUrl:string|null=null;
+  try{const exportLink=new URL(event.platform?.env.BUNQ_STATEMENT_EXPORT_URL??'');if(exportLink.protocol==='https:' && exportLink.hostname==='web.bunq.com' && !exportLink.port && !exportLink.username && !exportLink.password && !exportLink.search && !exportLink.hash && /^\/user\/[0-9]+\/account\/[0-9]+\/export-statements\/?$/.test(exportLink.pathname))statementExportUrl=exportLink.href;}catch{/* Optional private organizer shortcut. */}
+  for(const row of mapped)if(row.payment_pilot){const budget=paymentBudget(bookings.filter(b=>b.eventId===row.id));row.budget={starter:budget.starterCents/100,main:budget.mainCents/100,dessert:budget.dessertCents/100};}
   return {
     rows: mapped,
     adminOnlyIds: rows.results.filter(row => row.ends_at > now && !publicIds.has(row.id)).map(row => row.id),
     selected: mapped.find((r) => r.id === selected?.id),
-    people: people.results.map(({ dietary_notes, ...person }) => person),
+    people: people.results.map(({ dietary_notes, ...person }) => ({...person,payment:bookings.find(b=>b.registrationId===person.id)??null})),
     dietaryNotes: dietary.notes,
     dietaryAllergens: dietary.allergens,
     manualDietary: { notes: dietary.manualNotes, version: dietary.version },
@@ -146,7 +155,7 @@ export const load = async (event: import('./$types').PageServerLoadEvent) => {
       missing: finance!.missing,
     },
     now,
-    paymentReview:dev && selected?{bookings:await paymentBookings(db,now),event:{id:selected.id,cutoff:selected.registration_cutoff,endsAt:selected.ends_at,status:selected.status}}:null,
+    paymentReview:dev && selected?{bookings,exportUrl:statementExportUrl,event:{id:selected.id,opensAt:paymentWindow?.opensAt??0,cutoff:selected.registration_cutoff,endsAt:selected.ends_at,status:selected.status}}:null,
     page,
     total: totals.results.reduce((sum, row) => sum + row.records, 0),
     counts,
@@ -161,6 +170,8 @@ const transition = z.object({
 });
 export const actions = {
   approvePayments:paymentApprovalAction,
+  reviewPayment:paymentExceptionAction,
+  undoPayment:paymentUndoAction,
   dietary: async (event) => {
     const { db, admin } = requireAdmin(event);
     try {

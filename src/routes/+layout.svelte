@@ -12,6 +12,7 @@
   import { page } from '$app/state';
   import { publicPath, stripLocale } from '$lib/public-paths';
   let { data, children } = $props();
+  const quickSignup=$derived(/^\/r\/\d{4}-\d{2}-\d{2}$/.test(stripLocale(page.url.pathname)?.pathname??page.url.pathname));
   const recipeDetail = $derived(
     /^\/recipes\/[^/]+$/.test(stripLocale(page.url.pathname)?.pathname ?? page.url.pathname),
   );
@@ -28,7 +29,7 @@
 
 <Seo />
 {#if publicPath(stripLocale(page.url.pathname)?.pathname ?? page.url.pathname)}
-  <PublicHeader locale={data.locale} hideOnMobile={recipeDetail} />
+  {#if quickSignup}<header class="quick-signup-toolbar"><div class="page-width"><a href={'/'+data.locale+'/'}>← Tilburg Goes Vegan</a><LanguageLinks/></div></header>{:else}<PublicHeader locale={data.locale} hideOnMobile={recipeDetail} />{/if}
   {#if recipeDetail}<header class="recipe-mobile-header">
       <a class="skip-link" href="#main"
         >{data.locale === 'nl' ? 'Naar inhoud' : 'Skip to content'}</a
@@ -45,6 +46,7 @@
 <Analytics enabled={data.analyticsEnabled} />
 
 <style>
+  .quick-signup-toolbar{border-bottom:1px solid var(--color-line);background:var(--color-paper)}.quick-signup-toolbar>div{max-width:560px;display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:15px}.quick-signup-toolbar a{font-size:.85rem;text-decoration:none}
   .recipe-mobile-header {
     display: none;
   }
@@ -73,4 +75,5 @@
       color: var(--color-forest);
     }
   }
+@media(max-width:600px){.quick-signup-toolbar>div{width:100%;padding:8px 22px;min-height:56px}.quick-signup-toolbar{position:relative}}
 </style>

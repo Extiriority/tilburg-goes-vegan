@@ -1,10 +1,22 @@
 # Changelog
 
-## Unreleased — local payment foundation
+## Unreleased — local payment reservations
+- Link the admin export date range to a privately configured bunq export page in a new tab.
+- Distinguish bunq Web (bank account → Settings → Export Statement) and mobile-app export steps in the help tooltip.
+- Reserve both three Main Chef and three Helper Chef places within the pilot capacity (24 guest places for a 30-seat dinner), including role-aware signup and guest-counted accompanying people.
+- Add explicit manual reference linking with character comparisons, actual-amount review, excess-aware budgets and versioned undo; keep partial payments reserved and reject duplicate credit claims.
+- Make Saturday 16:30 a recommended review time with an early-approval warning.
+- Compact the export range, accept CSV drag-and-drop and add bilingual bunq export help.
+- Use readable actual bank references such as TGV-7K4M-AB: four random characters without 0/O or 1/I, plus an ordered two-letter suffix. Allocate atomically, retain older references, and show the actual reference prominently instead of row numbers.
+- Show the selected dinner’s actual registration-opening and Saturday cutoff dates as the bank-statement export range.
+- Simplify payment review by removing duplicate totals/course budgets, spacing the participant heading from controls, strengthening notice contrast and adding numbered booking labels with expandable bank references.
 - Integrate payment review into Gatherings & participants, with responsive spacing, clearer CSV/match cards and deadline-aware approval controls.
 - Add isolated payment ledger, opaque references and amount-only bunq URL construction.
 - Add local-only authenticated CSV review with exact matching, exceptions, atomic approval, verified course budgets and seven-day cascading deletion.
-- Keep public signup and existing emails unchanged pending the next reservation-flow increment. No deployment or real payments.
+- Connect local pilot signup and exact-date /nl/r/YYYY-MM-DD and /en/r/YYYY-MM-DD links to atomic whole-party reservations, unique payment references and private bunq retry links.
+- Merge payment review into the participant panel; show payment details once and highlight CSV matches in the participant rows. Verified receipts drive pilot budgets.
+- Reserve three Main Chef seats, enforce helper limits and both deadline clocks, confirm only through versioned bank approval, and protect paid parties from cash/role/size bypasses.
+- Queue reservation, Saturday payment-reminder and post-review confirmation intents without delivering pilot mail. Preserve legacy bookings and the three requested January 4 fixtures. No push, deployment, real payment or email.
 
 ## 2026-12-22
 - Add a polite €7 contribution request for confirmed paying guests who cannot attend after the cancellation deadline, in the notice, FAQ and future participant emails.
@@ -404,3 +416,11 @@
 - Enlarge homepage and blog-list cards, with a two-column desktop grid and larger right-side photos; retain one column on mobile.
 - Place optional recipe video tutorials above the preparation steps, preserving click-to-load privacy.
 - Match homepage recipe carousel course chips to the recipe list, with course colors and icons.
+
+- Local payment pilot: strict full-period CSV checks with Expected/Found, blocked wrong-file approval and accessible rejection feedback; synthetic correct/wrong export samples.
+- Compact date-led quick signup with optional 90-day device identity memory. Replace walk-in payment demo with dated bunq requests; keep shared walk-in references separate from booking reconciliation.
+- Local payment UI refinement: edge-to-edge mobile quick form with language toolbar; visible walk-in party-size stepper without displaying the bank reference. Export-date success moves into the picker; errors retain Expected/Found. Known payment exceptions show the participant directly, while unknown references retain an explicit styled selector and comparison. Approval checks and money handling remain unchanged.
+- Center the walk-in quantity control with equal button columns and a flexible centered number field.
+- Simplify quick registration copy: hide retention footer, keep payment deadline, identify Guest/Helper Chef role and show remaining helper places from the server.
+- Make public first name optional in both signup forms and server validation; handle unnamed guests in email, review and participant lists.
+- Remove the redundant place-allocation text from the admin gathering view.

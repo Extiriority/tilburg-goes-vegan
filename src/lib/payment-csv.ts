@@ -1,4 +1,5 @@
-import { PAYMENT_REFERENCE, type PaymentBooking } from './payments';
+import { BANK_REFERENCE, PAYMENT_REFERENCE,WALK_IN_REFERENCE,type PaymentBooking } from './payments';
+import {parseStatementDate,type StatementDates} from './payment-statement-period';
 
 export type BankRow = { row: number; description: string; cents: number };
 export type PaymentMatch = { reference: string; expectedCents: number; version: number };
@@ -44,7 +45,7 @@ function parseTable(text: string, delimiter: string) {
 }
 
 /** Browser-only caller: account, counterparty and name cells are discarded here. */
-export function parseBankCsv(source: string): { rows: BankRow[]; warnings: string[] } {
+export function parseBankCsv(source: string): { rows: BankRow[]; warnings: string[];dates:StatementDates } {
   if(source.length>2_000_000) throw new Error('CSV too large');
   const text=source.replace(/^\uFEFF/,'');
   const candidates=[',',';'].map(delimiter=>{
@@ -56,11 +57,14 @@ export function parseBankCsv(source: string): { rows: BankRow[]; warnings: strin
   if(candidates.length!==1) throw new Error('Unsupported or ambiguous CSV headers');
   const {rows,headers}=candidates[0];
   if(rows.length>10001) throw new Error('Too many CSV rows');
-  const amount=headers.indexOf('Amount'), description=headers.indexOf('Description');
+  const amount=headers.indexOf('Amount'), description=headers.indexOf('Description'),dateIndex=headers.indexOf('Date');
+  const dates:StatementDates={values:[],unreadableRows:[]};
   return {rows:rows.slice(1).map((cells,i)=>{
     if(cells.length!==headers.length || cells[description].length>2000) throw new Error('Malformed CSV row');
+    const date=parseStatementDate(cells[dateIndex]);
+    if(date)dates.values.push({row:i+2,date});else dates.unreadableRows.push(i+2);
     return {row:i+2,description:cells[description].trim(),cents:parseCents(cells[amount])};
-  }),warnings:rows.length===1?['empty']:[]};
+  }),warnings:rows.length===1?['empty']:[],dates};
 }
 
 export function reconcilePayments(rows: BankRow[], bookings: PaymentBooking[], eventId: string) {
@@ -68,17 +72,18 @@ export function reconcilePayments(rows: BankRow[], bookings: PaymentBooking[], e
   const occurrences=new Map<string,number>();
   for(const row of rows) occurrences.set(row.description,(occurrences.get(row.description)??0)+1);
   for(const row of rows) {
-    const b=bookings.find(b=>b.reference===row.description);
+    const b=bookings.find(b=>b.reference===row.description || b.bankReference===row.description);
     let reason='';
     if(row.cents<=0) reason='outgoing';
-    else if(!PAYMENT_REFERENCE.test(row.description) || !b) reason='unknown';
+    else if(WALK_IN_REFERENCE.test(row.description))reason='walk_in';
     else if(occurrences.get(row.description)!==1) reason='duplicate';
+    else if(!b || (!PAYMENT_REFERENCE.test(row.description) && b.bankReference!==row.description)) reason='unknown';
     else if(b.eventId!==eventId) reason='other_event';
     else if(b.status==='cancelled') reason='cancelled';
+    else if(b.state==='verified' && b.receivedCents===row.cents) continue;
     else if(row.cents!==b.expectedCents) reason=row.cents<b.expectedCents?'partial':'overpayment';
-    else if(b.state==='verified' && b.receivedCents===row.cents) continue; // approved reimport is a no-op
-    else if(!['pending','review'].includes(b.state)) reason='review';
-    if(reason) exceptions.push({row:row.row,reason,reference:b?.reference,cents:row.cents});
+    else if(b.receivedCents>0 || !['pending','review'].includes(b.state)) reason='review';
+    if(reason) exceptions.push({row:row.row,reason,reference:b?.reference??(BANK_REFERENCE.test(row.description)?row.description:undefined),cents:row.cents});
     else matches.push({reference:b!.reference,expectedCents:b!.expectedCents,version:b!.version});
   }
   const matched=new Set(matches.map(m=>m.reference));

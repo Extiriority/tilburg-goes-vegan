@@ -8,7 +8,7 @@ export async function claimNotification(db: D1Database, now: number) {
   // never resend automatically and risk a duplicate.
   await db.prepare("UPDATE email_outbox SET status='failed',lease_until=NULL WHERE status='sending' AND lease_until<=?").bind(now).run();
   return db.prepare(`UPDATE email_outbox SET status='sending',attempts=attempts+1,lease_until=?
-    WHERE id=(SELECT id FROM email_outbox WHERE status='pending' AND next_attempt_at<=? AND purge_at>? AND attempts<3 ORDER BY created_at,id LIMIT 1)
+    WHERE id=(SELECT id FROM email_outbox WHERE status='pending' AND NOT EXISTS(SELECT 1 FROM registration_payments p WHERE p.registration_id=email_outbox.registration_id AND p.booking_state IS NOT NULL) AND next_attempt_at<=? AND purge_at>? AND attempts<3 ORDER BY created_at,id LIMIT 1)
     RETURNING id,attempts,locale,template,recipient`)
     .bind(now + 120000, now, now).first<{id: string; attempts: number; locale: 'en' | 'nl'; template: string; recipient: string}>();
 }
