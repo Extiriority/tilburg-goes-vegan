@@ -261,12 +261,14 @@ it('holds 24 guest places plus three helpers and three Main Chefs within thirty 
   expect(await db.prepare("SELECT count(*) n FROM confirmed_participants WHERE event_id='e' AND role='chef'").first('n')).toBe(3);
   expect(await db.prepare("SELECT count(*) n FROM confirmed_participants WHERE event_id='e' AND role='helper_chef'").first('n')).toBe(3);
 });
-it('charges a helper booking’s accompanying guests against the 24 guest places',async()=>{
+it('requires a helper first name and an individual booking without side effects',async()=>{
   await db.prepare("UPDATE events SET payment_pilot=1 WHERE id='e'").run();clock=cutoff-86400000;
-  await register(timed,secret,await reservation(22),clock,true);
-  await expect(register(timed,secret,{...await reservation(2),role:'helper_chef'},clock,true)).rejects.toMatchObject({code:'full'});
-  await register(timed,secret,{...await reservation(1),role:'helper_chef'},clock,true);
-  await expect(register(timed,secret,await reservation(),clock,true)).rejects.toMatchObject({code:'full'});
+  for(const change of [{extraGuests:2},{extraGuests:1},{fullName:'   '}]){
+    await expect(register(timed,secret,{...await reservation(),role:'helper_chef',...change},clock,true)).rejects.toMatchObject({code:'conflict'});
+  }
+  expect(await db.prepare("SELECT count(*) n FROM registrations").first('n')).toBe(0);
+  await register(timed,secret,{...await reservation(),role:'helper_chef'},clock,true);
+  expect(await db.prepare("SELECT extra_guests FROM registrations").first('extra_guests')).toBe(0);
 });
 it('does not assign a shared walk-in payment reference to a website booking',async()=>{
   const a=await person();clock=cutoff-86400000;

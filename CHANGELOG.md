@@ -424,3 +424,27 @@
 - Simplify quick registration copy: hide retention footer, keep payment deadline, identify Guest/Helper Chef role and show remaining helper places from the server.
 - Make public first name optional in both signup forms and server validation; handle unnamed guests in email, review and participant lists.
 - Remove the redundant place-allocation text from the admin gathering view.
+- Require helper-chef first names and individual signup; hide/reset extra guests for helpers and enforce on the server. Invitees must register separately.
+- Refine local participants/payments layout: collapse valid statement upload into a checked date summary; restyle participant cards, payment states and add/expand controls with reduced-motion-aware editor transitions.
+- Collapse payment review into a checked ready-to-confirm summary when no CSV exceptions remain; retain outstanding-booking notices. Distinguish individual review saving from the final matched-payment confirmation.
+- Tighten participant row padding and card gaps; arrange payment reference/status and amount/match on two compact lines while preserving tap targets.
+- Compact mobile participant payment metadata into two aligned lines; reduce editor spacing and field padding while retaining 44px controls and paired role/guest fields.
+- Align mobile participant cards to three rows: name/reference, role/amount and payment state/CSV match; retain extra payment details only when needed.
+- Move mobile participant payment status to the right and remove redundant party size from payment details.
+- Group the euro amount beside the participant payment-status badge.
+- Place the participant amount beside their role (Guest · €7), rather than beside payment status.
+- Give the role/price separator explicit equal spacing instead of relying on inline whitespace.
+- Show matched payments out of the remaining pending booking total, and remove the separate outstanding-bookings disclosure.
+- Keep review totals fixed to CSV row count; show matches and remaining exceptions together. Move reference guidance to accessible help, emphasize suffix letters, underline common issues and reduce mobile review typography.
+- Add separate actionable help beside unknown-reference, overpayment and underpayment headings; explain partial recording, participant follow-up and unconfirmed reservations.
+- Update underpayment help for late review: record received funds, leave unconfirmed and contact the participant to arrange a manual refund instead of requesting a top-up.
+- Spell out the matched count as “3 out of 5”; explain the AA–ZZ suffix sequence in reference help and remove redundant counter mechanics text.
+- Explain the complete payment-review workflow in help: automatic matches, manual exceptions and final confirmation updating the paid participant list without confirming unresolved bookings.
+- Move the overall three-step guide beside Payment review; focus step help on export, matching and final confirmation while retaining issue-specific actions.
+- Make closest-reference suggestions read-only; clarify payer selection, retain disabled review controls until selected, emphasize exception counts and expected/received amounts, and explain when to contact participants.
+- Prune manual payer options to bookings not referenced elsewhere in the CSV; show the sole unmatched booking without selecting it, with an explicit Show all bookings fallback and eligibility checks.
+- Explain repeated-reference exceptions beside the issue: distinguish duplicate export rows from real transfers, re-export clean statements, verify with the participant and handle refunds or split payments manually without double-counting.
+- Split issue help into short Check/Action sections with bounded scrolling. Add expandable duplicate-registration advice to review help and repeated-reference help, covering one or both bookings paid and manual cancellation/refund without assuming names prove duplication.
+- Show simultaneous reference and amount issues as separate headings with their own help after a booking is identified; repeated-reference help takes priority over individual recording actions.
+- Warn when manual payer selection has a weaker reference match than the closest suggestion or the previous selection; retain explicit payer checks and allow legitimate corrections.
+- Align the CSV-match indicator directly beneath the payment reference on desktop; retain its reference-column placement on mobile.

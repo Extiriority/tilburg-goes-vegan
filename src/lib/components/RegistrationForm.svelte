@@ -74,6 +74,7 @@
   let guestAvailable=$derived(!paymentPilot || selectedGathering?.canRegisterGuest!==false);
   let helperAvailable=$derived(!paymentPilot || selectedGathering?.canRegisterHelper!==false);
   let effectiveRole=$derived(roleChoice==='helper_chef' && helperAvailable?'helper_chef':guestAvailable?'guest':'helper_chef');
+  $effect(()=>{if(effectiveRole==='helper_chef'){extraGuests=0;extraOpen=false;}});
   let formatter = $derived(
     new Intl.DateTimeFormat($locale === 'nl' ? 'nl-NL' : 'en-GB', {
       timeZone: 'Europe/Amsterdam',
@@ -143,11 +144,12 @@
       />
       <div class="form-grid">
         <label class="full"
-          >{t.name} <span class="optional">({t.optional})</span><input
+          >{t.name}{#if effectiveRole!=='helper_chef'} <span class="optional">({t.optional})</span>{/if}<input
             name="fullName"
             bind:value={fullName}
             type="text"
             autocomplete="given-name"
+            required={effectiveRole==='helper_chef'}
             maxlength="160"
             aria-invalid={fields.includes('fullName')}
             aria-describedby={fields.includes('fullName') ? 'fullName-error' : undefined}
@@ -200,7 +202,7 @@
         {/if}
         {#if paymentPilot && available && !guestAvailable}<p class="small full">{$locale==='nl'?'Gastplaatsen zijn vol. Er is nog plek voor een hulpchef vanaf 17:00.':'Guest places are full. A Helper Chef place is still available from 17:00.'}</p>{/if}
         {#if !quickDetails}<p class="small full">{$locale === 'nl' ? 'Hoofdchef? Doe eerst een keer mee en meld je daarna via de WhatsApp-community.' : 'Main Chef? Join a dinner first, then sign up through our WhatsApp community.'}</p>{/if}
-        <details class="full form-extra" open={extraOpen || fields.includes('extraGuests')} ontoggle={(event) => extraOpen = event.currentTarget.open}>
+        {#if effectiveRole==='helper_chef'}<input type="hidden" name="extraGuests" value="0"/><p class="small full">{$locale==='nl'?'Als hulpchef meld je alleen jezelf aan. Nodig je iemand uit? Vraag die persoon om zich apart aan te melden.':'Helper chefs register individually. Inviting someone? Ask them to register separately.'}</p>{:else}<details class="full form-extra" open={extraOpen || fields.includes('extraGuests')} ontoggle={(event) => extraOpen = event.currentTarget.open}>
           <summary>{$locale === 'nl' ? 'Neem je iemand mee?' : 'Bringing someone?'}{#if extraGuests} <span class="optional">(+{extraGuests})</span>{/if}</summary>
         <label
           >{$locale === 'nl'
@@ -221,7 +223,7 @@
               : paymentPilot ? 'Excluding you · €7 per extra guest. Reserve and pay for the whole group.' : 'Excluding you · €7 per extra guest. Your group stays together, including on the waiting list.'}</span
           ></label
         >
-        </details>
+        </details>{/if}
         <DietaryFields nl={$locale === 'nl'} compact simple invalid={fields.includes('dietaryNotes')} expanded={fields.includes('dietaryConsent')} error={r.fields.dietaryNotes}>
         <label class="consent full"
           ><input

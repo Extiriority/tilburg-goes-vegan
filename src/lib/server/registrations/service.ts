@@ -61,6 +61,7 @@ function organizerIntents(db: D1Database, registrationId: string, key: string, t
 
 export async function register(db: D1Database, secret: string, input: RegistrationInput, now = Date.now(), localPilot = false, referenceAttempt = 0) {
   const extraGuests = input.extraGuests ?? 0;
+  if(input.role==='helper_chef' && (!input.fullName.trim() || extraGuests!==0))throw new RegistrationError('conflict');
   if(!Number.isInteger(extraGuests)||extraGuests<0||extraGuests>99) throw new RegistrationError('conflict');
   const id = await verifySubmissionToken(secret,input.submissionToken);
   if (!id) throw new RegistrationError('invalid_token');

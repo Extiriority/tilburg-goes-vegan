@@ -1,7 +1,7 @@
 import {describe,it,expect} from 'vitest';
 import {bunqPaymentUrl,walkInPaymentRequest,expectedPayment,paymentBudget,type PaymentBooking} from '../src/lib/payments';
 import {parseBankCsv,parseCents,reconcilePayments} from '../src/lib/payment-csv';
-import {referenceDistance,referenceCharacters} from '../src/lib/payment-reference-review';
+import {referenceDistance,referenceCharacters,paymentCandidates,paymentReviewIssues,isWeakerReferenceMatch} from '../src/lib/payment-reference-review';
 
 const ref='TGV-1234567890ABCDEF';
 const booking=(overrides:Partial<PaymentBooking>={}):PaymentBooking=>({registrationId:'a',eventId:'e',reference:ref,expectedCents:2100,receivedCents:0,refundedCents:0,state:'pending',version:0,status:'confirmed',role:'guest',extraGuests:2,fullName:'Synthetic guest',registrationVersion:0,...overrides});
@@ -90,4 +90,40 @@ it('splits verified paid places rather than deducting a fixed three chefs',()=>{
   const chefs=Array.from({length:3},()=>booking({role:'chef',extraGuests:0,expectedCents:0,state:'exempt'}));
   const result=paymentBudget([...paid,...chefs,booking(),booking({status:'cancelled',receivedCents:700,state:'refund_pending'})]);
   expect(result).toEqual({diners:18,receivedCents:10500,starterCents:3000,mainCents:4500,dessertCents:3000,retainedCancellationCents:700});
+});
+
+it('prunes bookings claimed by other CSV rows without automatically selecting the last candidate',()=>{
+  const a=booking({reference:'TGV-7K4M-AA',registrationId:'a',expectedCents:700});
+  const b=booking({reference:'TGV-7K4M-AB',registrationId:'b',expectedCents:700});
+  const c=booking({reference:'TGV-7K4M-AC',registrationId:'c',expectedCents:700});
+  const rows=[{row:2,description:'TGV-7K4M-AZ',cents:700},{row:3,description:b.reference,cents:700},{row:4,description:c.reference,cents:800}];
+  expect(paymentCandidates(rows,[a,b,c],'e',2).map(b=>b.reference)).toEqual([a.reference]);
+  expect(paymentCandidates(rows,[a,b,c],'e',2,true)).toHaveLength(3);
+  expect(a.receivedCents).toBe(0);expect(a.state).toBe('pending');
+});
+it('prunes known bank aliases but not outgoing rows, and never offers ineligible bookings',()=>{
+  const a=booking({reference:'TGV-7K4M-AA',bankReference:'TGV-7K4M-AZ'});
+  const rows=[{row:2,description:'TGV-7K4M-AX',cents:700},{row:3,description:'TGV-7K4M-AZ',cents:700}];
+  expect(paymentCandidates(rows,[a],'e',2)).toEqual([]);
+  expect(paymentCandidates([{...rows[1],cents:-700},rows[0]],[a],'e',2)).toEqual([a]);
+  for(const change of [{eventId:'other'},{status:'cancelled' as const},{state:'verified' as const},{receivedCents:700}])expect(paymentCandidates(rows,[{...a,...change}],'e',2,true)).toEqual([]);
+  expect(paymentCandidates(rows,[a],'e',99,true)).toEqual([]);
+});
+
+it('shows combined reference and amount issues only after identifying the booking',()=>{
+  expect(paymentReviewIssues('unknown',800)).toEqual(['unknown']);
+  expect(paymentReviewIssues('unknown',700,700)).toEqual(['unknown']);
+  expect(paymentReviewIssues('unknown',800,700)).toEqual(['unknown','overpayment']);
+  expect(paymentReviewIssues('unknown',600,700)).toEqual(['unknown','partial']);
+  expect(paymentReviewIssues('duplicate',600,700)).toEqual(['duplicate','partial']);
+  expect(paymentReviewIssues('overpayment',800,700)).toEqual(['overpayment']);
+  expect(paymentReviewIssues('outgoing',-700,700)).toEqual(['outgoing']);
+});
+
+it('warns only when a selected reference is strictly less accurate than the comparison',()=>{
+  expect(isWeakerReferenceMatch('TGV-7K4M-AZ','TGV-9P8Q-BB','TGV-7K4M-AA')).toBe(true);
+  expect(isWeakerReferenceMatch('TGV-7K4M-AZ','TGV-7K4M-AA','TGV-7K4M-AB')).toBe(false);
+  expect(isWeakerReferenceMatch('TGV-7K4M-AZ','TGV-7K4M-AZ','TGV-7K4M-AA')).toBe(false);
+  expect(isWeakerReferenceMatch('TGV-7K4M-AZ','','TGV-7K4M-AA')).toBe(false);
+  expect(isWeakerReferenceMatch('TGV-7K4M-AZ','TGV-7K4M-AA')).toBe(false);
 });

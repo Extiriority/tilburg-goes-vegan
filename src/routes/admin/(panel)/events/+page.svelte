@@ -10,7 +10,10 @@
   import { allergens } from '$lib/dietary';
   import DietaryFields from '$lib/components/DietaryFields.svelte';
   import { enhance } from '$app/forms';
-  import { tick } from 'svelte';
+  import { tick,onMount } from 'svelte';
+  import {slide} from 'svelte/transition';
+  let motionDuration=$state(180);
+  onMount(()=>{motionDuration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:180;});
   import type { SubmitFunction } from '@sveltejs/kit';
   let matchedReferences=$state<string[]>([]);
   let { data, form } = $props();
@@ -402,6 +405,7 @@
       <ul class="admin-list admin-people">
         {#each group.people as person, index (person.id)}<li
             class="card"
+            class:person-expanded={editingPerson===person.id}
             class:bank-match={!!person.payment && matchedReferences.includes(person.payment.reference)}
             class:admin-last-chef={group.status === 'main' && person.role === 'chef' && group.people[index + 1]?.role !== 'chef'}
           >
@@ -416,18 +420,18 @@
                   editingPerson = editingPerson === person.id ? null : person.id;
                 }}
               >
-                <span aria-hidden="true">{editingPerson === person.id ? '−' : '+'}</span><strong
+                <span class="person-expand-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 10h12"/>{#if editingPerson!==person.id}<path d="M10 4v12"/>{/if}</svg></span><strong
                   >{person.full_name || (nl?'Naam niet opgegeven':'Name not provided')}{person.extra_guests
                     ? ` + ${person.extra_guests}`
                     : ''}</strong
                 ><span class="admin-person-role"
-                  >{roles[person.role]?.[nl ? 0 : 1]}{person.walk_in
+                  >{roles[person.role]?.[nl ? 0 : 1]}{#if person.payment}<span class="role-amount">€{person.payment.expectedCents/100}</span>{/if}{person.walk_in
                     ? (person.source === 'whatsapp' ? '' : ' · ' + (person.source === 'unannounced' ? (nl ? 'Onaangekondigd' : 'Unannounced') : (nl ? 'Handmatig toegevoegd' : 'Added by organizer')))
                     : ''}</span
                 >
               </button>
               {#if person.payment}
-                <div class="participant-payment"><span class="booking-number">{person.payment.reference}</span><strong class:payment-approved={person.payment.state==='verified'}>{person.status==='cancelled'?(nl?'Geannuleerd':'Cancelled'):person.payment.bookingState==='reserved'?(nl?'Gereserveerd':'Reserved'):person.payment.state==='verified'?(nl?'Betaald ✓':'Paid ✓'):(nl?'Betaling open':'Payment pending')}</strong><span>€{person.payment.expectedCents/100} · {person.payment.extraGuests+1} {nl?(person.payment.extraGuests?'personen':'persoon'):(person.payment.extraGuests?'people':'person')}</span>{#if person.payment.receivedCents}<span>{nl?'Ontvangen':'Received'}: €{person.payment.receivedCents/100}</span>{/if}{#if person.payment.receivedCents>person.payment.expectedCents}<span>{nl?'Extra, apart beoordelen':'Extra, review separately'}: €{(person.payment.receivedCents-person.payment.expectedCents)/100}</span>{/if}{#if person.payment.bankReference && person.payment.bankReference!==person.payment.reference}<span class="linked-reference">{nl?'Gekoppelde bankreferentie':'Linked bank reference'}: {person.payment.bankReference}</span>{/if}{#if matchedReferences.includes(person.payment.reference)}<span class="match-label">✓ CSV match</span>{/if}{#if person.payment.undoId && person.status==='confirmed'}<form method="POST" action={`?event=${encodeURIComponent(gathering.id)}&/undoPayment`} use:enhance><input type="hidden" name="eventId" value={gathering.id}/><input type="hidden" name="reviewId" value={person.payment.undoId}/><input type="hidden" name="version" value={person.payment.version}/><button type="submit" class="undo-review">↶ {nl?'Ongedaan maken':'Undo review'}</button></form>{/if}</div>
+                <div class="participant-payment"><span class="booking-number">{person.payment.reference}</span><span class="payment-status-amount"><strong class="payment-state" class:payment-approved={person.payment.state==='verified'}>{person.status==='cancelled'?(nl?'Geannuleerd':'Cancelled'):person.payment.bookingState==='reserved'?(nl?'Gereserveerd':'Reserved'):person.payment.state==='verified'?(nl?'Betaald ✓':'Paid ✓'):(nl?'Betaling open':'Payment pending')}</strong></span>{#if person.payment.receivedCents}<span>{nl?'Ontvangen':'Received'}: €{person.payment.receivedCents/100}</span>{/if}{#if person.payment.receivedCents>person.payment.expectedCents}<span>{nl?'Extra, apart beoordelen':'Extra, review separately'}: €{(person.payment.receivedCents-person.payment.expectedCents)/100}</span>{/if}{#if person.payment.bankReference && person.payment.bankReference!==person.payment.reference}<span class="linked-reference">{nl?'Gekoppelde bankreferentie':'Linked bank reference'}: {person.payment.bankReference}</span>{/if}{#if matchedReferences.includes(person.payment.reference)}<span class="match-label">✓ CSV match</span>{/if}{#if person.payment.undoId && person.status==='confirmed'}<form method="POST" action={`?event=${encodeURIComponent(gathering.id)}&/undoPayment`} use:enhance><input type="hidden" name="eventId" value={gathering.id}/><input type="hidden" name="reviewId" value={person.payment.undoId}/><input type="hidden" name="version" value={person.payment.version}/><button type="submit" class="undo-review">↶ {nl?'Ongedaan maken':'Undo review'}</button></form>{/if}</div>
               {:else}<AdminPersonControls
                 {person}
                 onCostPreview={previewCost}
@@ -441,6 +445,7 @@
             </div>
             {#if editingPerson === person.id}<div
                 class="admin-editor"
+                transition:slide={{duration:motionDuration}}
                 id={`person-editor-${person.id}`}
               >
                 {#if gathering.status === 'scheduled' && gathering.ends_at > data.now}<form
@@ -543,4 +548,65 @@
  .bank-match{background:#edf6ec!important;box-shadow:inset 4px 0 #3f704b}.participant-payment{display:grid;gap:4px;padding:10px 12px;border-radius:10px;background:#f5f7f1;border:1px solid #cbd4c3;color:#243b29;font-size:.9rem;line-height:1.5;min-width:0}.booking-number{font-weight:700;font-size:1rem;color:#243b29;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;user-select:all}.participant-payment .payment-approved,.match-label{color:var(--color-forest)}
 
   .budget-copy-feedback:not(:empty) { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 100; max-width: calc(100vw - 32px); padding: 12px 20px; border-radius: 12px; background: #e0f2e4; color: #174a2a; box-shadow: 0 4px 16px rgb(0 0 0 / .15); }
+
+  .admin-people{list-style:none}
+  :global(.admin-participants-panel .admin-people){margin:18px 0 0;border:0;border-radius:0;gap:6px;background:transparent;overflow:visible}
+  :global(.admin-participants-panel .admin-people>li.card){padding:0;border:1px solid #dce1d5;border-radius:14px;background:#fff;box-shadow:0 2px 6px #263c2a05;overflow:hidden;transition:border-color 160ms,box-shadow 160ms}
+  :global(.admin-participants-panel .admin-people>li.card:hover){border-color:#aabf9f}
+  :global(.admin-participants-panel .admin-people>li.person-expanded){border-color:#77966a;box-shadow:0 3px 12px #31573a12}
+  :global(.admin-participants-panel .admin-people>li.bank-match){background:#f4f9f0!important;box-shadow:inset 3px 0 #669355}
+  .admin-person-header{display:grid;grid-template-columns:minmax(0,1fr) minmax(225px,1fr);gap:12px;padding:10px 14px;align-items:center}
+  .admin-person-toggle{display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:10px;row-gap:1px;align-items:center;padding:0;min-height:44px;outline-offset:5px;border-radius:7px}
+  .person-expand-icon{grid-row:1/3;display:grid;place-items:center;width:32px;height:32px;border:1px solid #c8d6bf;border-radius:50%;background:#f2f6ec;color:#31573a;transition:background 160ms,transform 160ms}.person-expand-icon svg{width:18px;height:18px}.admin-person-toggle:hover .person-expand-icon{background:#dcebd4;transform:scale(1.06)}.admin-person-toggle[aria-expanded=true] .person-expand-icon{background:#31573a;color:white;border-color:#31573a}.admin-person-toggle strong{font-size:.95rem;line-height:1.4;min-width:0}.admin-person-role{grid-column:2;color:#64705d;font-size:.78rem}
+  .participant-payment{border:0;border-left:1px solid #dce4d4;border-radius:0;background:transparent;padding:0 0 0 12px;gap:4px 10px;grid-template-columns:max-content minmax(0,1fr);align-items:center;font-size:.78rem}.booking-number{font-size:.85rem;letter-spacing:.025em}.payment-state{font-size:.75rem;font-weight:600;background:#f6edcf;color:#66531a;border-radius:999px;padding:2px 8px;justify-self:start}.payment-state.payment-approved{background:#e2efdc;color:#31573a}.match-label{font-size:.75rem;font-weight:600}.admin-people .admin-editor{background:#fafbf7;padding:18px;border-top:1px solid #dce4d4}
+  :global(.admin-participants-panel .admin-new-gathering>summary){border-radius:12px;border-color:#b9cbb0;background:#eff5e9;transition:background 150ms,transform 150ms}
+  :global(.admin-participants-panel .admin-new-gathering>summary:hover){background:#dfead7;transform:translateY(-1px)}
+  @media(max-width:600px){.admin-person-header{grid-template-columns:1fr;padding:10px 12px;gap:6px}.admin-person-toggle{width:100%}.participant-payment{margin-left:42px;padding:6px 0 0;border-left:0;border-top:1px solid #dce4d4;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.participant-payment .booking-number{flex-basis:auto}.participant-payment form,.linked-reference{flex-basis:100%}.admin-people .admin-editor{padding:16px}}
+  @media(prefers-reduced-motion:reduce){.person-expand-icon,:global(.admin-participants-panel .admin-people>li.card),:global(.admin-participants-panel .admin-new-gathering>summary){transition:none;transform:none!important}}
+.participant-payment>span:not(.booking-number):not(.payment-amount):not(.match-label):not(.payment-status-amount),.participant-payment>form{grid-column:1/-1}.payment-state{white-space:nowrap}.match-label{justify-self:start}@media(min-width:601px){.participant-payment .booking-number{white-space:nowrap}}
+
+  .admin-people .admin-editor{padding:12px 14px}
+  .admin-people .admin-editor :global(form){margin-top:0;gap:10px}
+  .admin-people .admin-editor :global(label){font-size:.85rem}
+  .admin-people .admin-editor :global(input:not([type=hidden])),.admin-people .admin-editor :global(select),.admin-people .admin-editor :global(textarea){margin-top:4px;padding:8px 10px;border-radius:7px}
+  .admin-people .admin-editor :global(input:not([type=hidden])),.admin-people .admin-editor :global(select){min-height:44px;height:44px}
+  .admin-people .admin-editor :global(textarea){min-height:64px}
+  .admin-people .admin-editor :global(.admin-role-guests){gap:10px}
+  .admin-people .admin-editor :global(p){margin:0;font-size:.8rem;line-height:1.45}
+  .admin-people .admin-editor :global(.button){padding:9px 16px;min-height:44px;justify-self:start}
+  .admin-people .admin-editor .participant-delete{margin-top:10px;padding-top:8px;border-top:1px solid #e0e5d9}
+  .admin-people .participant-delete>summary{padding:6px 0;min-height:36px;font-size:.8rem}
+  .admin-people .participant-delete>summary::before{font-size:1rem}
+  .admin-people .participant-delete>form{margin-top:8px}
+  @media(max-width:600px){
+    :global(.admin-participants-panel .admin-people){gap:6px;margin-top:12px}
+    :global(.admin-participants-panel .admin-people>li.card){border-radius:11px}
+    .admin-person-header{padding:8px 12px;gap:4px}
+    .admin-person-toggle{column-gap:8px;grid-template-columns:30px minmax(0,1fr);min-height:44px}
+    .person-expand-icon{width:30px;height:30px}.admin-person-toggle strong{font-size:.9rem}.admin-person-role{font-size:.74rem;line-height:1.25}
+    .participant-payment{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:3px 8px;margin-left:38px;padding:3px 0 0;border:0;font-size:.75rem}
+    .participant-payment .booking-number{grid-column:1;grid-row:1;font-size:.78rem;letter-spacing:0}
+
+    .participant-payment .payment-state{grid-column:1;grid-row:2;font-size:.7rem;padding:1px 7px}
+    .participant-payment .match-label{grid-column:2;grid-row:2;justify-self:end;font-size:.7rem}
+    .admin-people .admin-editor{padding:10px 12px}
+    .admin-people .admin-editor :global(.form-grid){gap:8px}
+    .admin-people .admin-editor :global(.admin-role-guests){grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px}
+    .admin-people .admin-editor :global(.button){width:100%;justify-content:center}
+  }
+
+  @media(max-width:600px){
+    .admin-person-header:has(.participant-payment){grid-template-columns:minmax(0,1fr) max-content;gap:3px 8px;align-items:center;padding:10px 12px}
+    .admin-person-header:has(.participant-payment) .admin-person-toggle{grid-column:1;grid-row:1/3;align-self:start;min-height:40px}
+    .admin-person-header:has(.participant-payment) .admin-person-toggle strong{font-size:.86rem;line-height:1.3}
+    .participant-payment{display:contents}
+    .participant-payment .booking-number{grid-column:2;grid-row:1;justify-self:end;font-size:.7rem;white-space:nowrap;line-height:1.4}
+
+    .participant-payment .payment-state{grid-column:1;grid-row:3;justify-self:start;margin-left:38px;line-height:1.4}
+    .participant-payment .match-label{grid-column:2;grid-row:3;justify-self:end;line-height:1.4}
+    .participant-payment>span:not(.booking-number):not(.payment-amount):not(.match-label):not(.payment-status-amount),.participant-payment>form{margin-left:38px;min-width:0}
+  }
+@media(max-width:600px){.participant-payment .payment-state{grid-column:2;grid-row:2;justify-self:end;margin-left:0}.participant-payment .match-label{grid-column:2;grid-row:3}}
+.payment-status-amount{display:inline-flex;align-items:center;gap:7px;flex-wrap:wrap}.participant-payment>.payment-status-amount{grid-column:2;grid-row:1}@media(min-width:601px){.participant-payment .match-label{grid-column:1;grid-row:2;justify-self:start}}@media(max-width:600px){.participant-payment>.payment-status-amount{grid-column:2;grid-row:2;justify-self:end;margin-left:0;justify-content:flex-end}.participant-payment .match-label{grid-column:2;grid-row:3}}
+.role-amount{display:inline-flex;align-items:baseline;gap:5px;margin-left:5px;white-space:nowrap;color:#31573a}.role-amount::before{content:"·";color:#64705d}
 </style>

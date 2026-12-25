@@ -1,3 +1,30 @@
+import type {BankRow} from './payment-csv';
+import type {PaymentBooking} from './payments';
+
+export function isWeakerReferenceMatch(source:string,selected:string,comparison?:string){
+  return !!selected && !!comparison && referenceDistance(source,selected)>referenceDistance(source,comparison);
+}
+
+/** Only compare an amount after a booking is identified, never from a suggestion. */
+export function paymentReviewIssues(primary:string,receivedCents:number,expectedCents?:number){
+  const issues=[primary];
+  if(['unknown','duplicate'].includes(primary) && expectedCents!==undefined && receivedCents>0 && receivedCents!==expectedCents){
+    issues.push(receivedCents<expectedCents?'partial':'overpayment');
+  }
+  return issues;
+}
+
+/** Suggestions never establish payer identity or approve a payment. */
+export function paymentCandidates(rows:BankRow[],bookings:PaymentBooking[],eventId:string,row:number,showAll=false){
+  const source=rows.find(value=>value.row===row);
+  if(!source)return [];
+  return bookings.filter(booking=>booking.eventId===eventId && booking.status==='confirmed'
+    && ['pending','review'].includes(booking.state) && !booking.receivedCents
+    && (showAll || !rows.some(other=>other.row!==row && other.cents>0
+      && (other.description===booking.reference || other.description===booking.bankReference))))
+    .sort((a,b)=>referenceDistance(source.description,a.reference)-referenceDistance(source.description,b.reference));
+}
+
 /** Visual suggestions only. A person must explicitly select and verify the booking. */
 export function referenceDistance(left:string,right:string){
   const a=left.replace(/^TGV-/,'').replaceAll('-',''),b=right.replace(/^TGV-/,'').replaceAll('-','');

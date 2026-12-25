@@ -393,3 +393,10 @@ it('accepts an omitted or blank first name while keeping email mandatory',async(
   expect(registrationInput.safeParse({...sample,fullName:'',email:''}).success).toBe(false);
   expect(registrationInput.safeParse({...sample,fullName:'x'.repeat(161)}).success).toBe(false);
 });
+
+it('requires a first name and no extra guests for public helper signup',async()=>{
+  const sample={...await input(),dietaryNotes:'',comments:'',role:'helper_chef'};
+  expect(registrationInput.safeParse({...sample,fullName:' '}).success).toBe(false);
+  expect(registrationInput.safeParse({...sample,extraGuests:1}).success).toBe(false);
+  expect(registrationInput.safeParse({...sample,fullName:'Test',extraGuests:0}).success).toBe(true);
+});
