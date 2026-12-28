@@ -59,13 +59,13 @@ An opaque, unguessable management token provides account-free access to the part
 
 ## Deadlines and waiting list
 
-Saturday before each Monday event: undecided reminder at 10:00, then public registration and undecided confirmation cutoff at 16:00, Europe/Amsterdam. Meal allocation is fixed at cutoff. Late cancellations are permitted with a warning; dietary changes after cutoff warn the participant and notify organizers.
+Undecided reminders are sent Friday at 10:00 Europe/Amsterdam. Public registration and undecided confirmation close Saturday at 16:00 before each Monday event. Meal allocation is fixed at cutoff. Late cancellations are permitted with a warning; dietary changes after cutoff warn the participant and notify organizers.
 Waiting list is first-come-first-served. Automatic promotion after a cancellation is permitted through Sunday, but must never exceed the Saturday meal allocation. On Monday, promotions are manual only: organizer contacts the next eligible person, then confirms the promotion by 19:00. No public new registrations after Saturday cutoff even if places open.
 Enforce deadlines in server actions independently of cron; a delayed job must not reopen registration or over-allocate meals.
 
 ## Participant communications
 
-Send registration confirmation, waiting-list placement/promotion, cancellation and management-link emails. Send a Sunday 18:00 local reminder to confirmed participants containing effective venue, event schedule, payment instructions and private management link. Send Saturday 10:00 reminder to undecided participants.
+Send registration confirmation, waiting-list placement/promotion, cancellation and management-link emails. Send a Sunday 18:00 local reminder to confirmed participants containing effective venue, event schedule, payment instructions and private management link. Send Friday 10:00 reminder to undecided participants.
 Notify organizers of new chef/helper-chef signups, volunteer cancellations, late dietary changes and Monday vacancies requiring manual attention. Notify confirmed and waiting-list participants of venue changes. Notify all registered participants when an event is cancelled. Do not notify organizers for every ordinary guest signup.
 Email language follows participant’s stored language. Delivery must be retryable, logged and idempotent; admin can view failures and retry.
 
