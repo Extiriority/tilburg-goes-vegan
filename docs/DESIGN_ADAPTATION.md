@@ -1,6 +1,6 @@
 # Designer handoff adaptation — 14 October 2026
 
-Subsequent organizer amendment: gray dates now indicate registration has not opened, superseding the original styling-only rule below. Cards and disabled form choices show the opening date; only the next two gatherings accept signup, subject to the existing cutoff. Openings are midnight Amsterdam after the dinner two occurrences earlier.
+Subsequent organizer amendment: gray dates now indicate registration has not opened, superseding the original styling-only rule below. Cards and disabled form choices show the opening date; only the next gathering accepts signup, subject to the existing cutoff. Openings are midnight Amsterdam after the immediately preceding dinner.
 
 The organizer supplied the official Instagram and Facebook profiles; these appear as external footer links without social embeds. Chef role copy now mentions help and tips from professional chefs. The organizer approved describing TGV as a nonprofit community initiative in the bilingual introduction.
 
@@ -10,7 +10,7 @@ Current registration status supersedes the initial disabled preview described be
 
 User approved the visual direction in `TGV-DESIGN.md` and the accompanying `index.html`, and confirmed V39, Veemarktstraat 39, 5038 CT Tilburg, and tilburg@goesvegan.nl. Product requirements take precedence over the mockup.
 
-Implemented in SvelteKit: paper/butter/forest palette with raspberry actions, Fredoka 400–600 and Karla, photo hero with mobile crop and dark overlay, a gently curved cream edge with sparse sprout silhouettes (a subsequent user-requested visual refinement), thin borders and 3px corners, subtle card shadow, evening cards, photo gallery, four-date agenda, volunteering roles, recipes empty state, registration preview, footer and mobile action bar. The first two agenda dates use normal styling; the following two are gray with readable contrast and dashed borders. Gray styling adds no opening restrictions.
+Implemented in SvelteKit: paper/butter/forest palette with raspberry actions, Fredoka 400–600 and Karla, photo hero with mobile crop and dark overlay, a gently curved cream edge with sparse sprout silhouettes (a subsequent user-requested visual refinement), thin borders and 3px corners, subtle card shadow, evening cards, photo gallery, four-date agenda, volunteering roles, recipes empty state, registration preview, footer and mobile action bar. The first agenda date uses normal styling; the following three are gray with readable contrast and dashed borders. Gray styling adds no opening restrictions.
 
 Both languages have localized copy and image descriptions. The POST language action validates its input and saves a preference cookie. Fonts are bundled locally; there are no Google Fonts calls. Only optimized image variants from the designer's `img/` directory are copied to `static/img/`; large originals remain outside the app. Published content uploads still target R2 in the later content increment.
 

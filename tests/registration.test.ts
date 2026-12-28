@@ -25,7 +25,7 @@ beforeEach(async () => {
   }
   // Most state-machine tests isolate participant mail; organizer delivery is tested explicitly below.
   await db.prepare('UPDATE settings SET organizer_email=NULL,additional_recipients=NULL WHERE id=1').run();
-  await db.prepare("INSERT INTO events (id,occurrence_key,slug,starts_at,ends_at,venue_id,capacity,registration_cutoff,created_at) VALUES ('e','test-occurrence','test-event',?,?,'tgv-v39',30,?,?)").bind(now+14*86400000,now+14*86400000+10800000,now+12*86400000,now).run();
+  await db.prepare("INSERT INTO events (id,occurrence_key,slug,starts_at,ends_at,venue_id,capacity,registration_cutoff,created_at) VALUES ('e','test-occurrence','test-event',?,?,'tgv-v39',30,?,?)").bind(now+7*86400000,now+7*86400000+10800000,now+5*86400000,now).run();
 });
 afterEach(async()=>{await mf?.dispose();});
 const input=async(email='test@example.invalid',role:'guest'|'chef'|'helper_chef'='guest',undecided=false)=>({...registrationInput.parse({eventId:'e',fullName:'Test person',email,role:role==='chef'?'guest':role,language:'nl',undecided,dietaryNotes:'',dietaryConsent:false,comments:'',submissionToken:await createSubmissionToken(secret)}),role});
@@ -142,7 +142,7 @@ it('records acceptance and leaves cancelled registrations unsent', async () => {
 
 it('rejects direct submissions for gray gatherings and opens exactly at local midnight',async()=>{
   const starts=Date.parse('2026-11-23T18:00:00Z');
-  const opens=Date.parse('2026-10-26T23:00:00Z');
+  const opens=Date.parse('2026-11-09T23:00:00Z');
   await db.prepare("UPDATE events SET starts_at=?,ends_at=?,registration_cutoff=? WHERE id='e'").bind(starts,starts+10800000,starts-3*86400000).run();
   // An isolated database clock lets us test a future whole-second boundary;
   // production code still always checks the real D1 clock as well as request time.

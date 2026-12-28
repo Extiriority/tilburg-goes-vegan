@@ -6,7 +6,7 @@ Registration decisions: management links expire at dinner end; offer an undecide
 
 Confirmed venue: V39, Veemarktstraat 39, 5038 CT Tilburg. Confirmed primary organizer/contact email: tilburg@goesvegan.nl. Visual design adopted from the supplied designer handoff; see DESIGN_ADAPTATION.md. Functional requirements override all mockup behavior. Fonts are self-hosted.
 
-Show four upcoming gatherings: first two dates in normal styling, following two dates in muted gray. Default total capacity is 30, including confirmed volunteers. Per-event capacity overrides remain supported. Gray dates are a visual treatment, not a new registration deadline. Until a real venue is configured, show schedule previews with registration coming soon; do not create fabricated venues. Generation preserves existing occurrences including cancellations and organizer edits.
+Show four upcoming gatherings: first date in normal styling, following three dates in muted gray. Default total capacity is 30, including confirmed volunteers. Per-event capacity overrides remain supported. Gray dates indicate signup opens at local midnight after the immediately preceding dinner; the Saturday 16:00 cutoff is unchanged. Until a real venue is configured, show schedule previews with registration coming soon; do not create fabricated venues. Generation preserves existing occurrences including cancellations and organizer edits.
 
 ## Executive summary and scope
 

@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-28
+- Open new public signup for one gathering at a time; later dates open at Amsterdam midnight after the immediately preceding dinner. Preserve existing registrations and the four-date public/six-date admin horizon.
 - Shorten the homepage chef invitation in Dutch and English.
 - Move the undecided reminder to Friday 10:00 Europe/Amsterdam; keep the Saturday 16:00 cutoff and Sunday 18:00 confirmed reminder unchanged.
 
