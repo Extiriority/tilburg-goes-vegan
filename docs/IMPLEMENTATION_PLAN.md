@@ -9,13 +9,13 @@ The local operations runner now maintains six upcoming fortnightly occurrences, 
 
 Recipe editor increment: growing ingredient/preparation/note fields, clickable numbered note references, automatic title slugs, optional grams/kcal and YouTube tutorial, existing optional photo workflow, and public Cook Mode. See RECIPES.md. Local-only; no deployment.
 
-Local scheduled reminder queuing is implemented: Saturday 10:00 undecided and Sunday 18:00 confirmed, with timezone conversion, conditional writes, catch-up limits and per-registration deduplication. The operations runner queues these after cleanup/cutoff cancellation/waiting-list promotion. SMTP transport, rendering, retries and production scheduler remain subsequent slices. See EMAIL_REMINDERS.md.
+Local scheduled reminder queuing is implemented: Friday 10:00 undecided and Sunday 18:00 confirmed, with timezone conversion, conditional writes, catch-up limits and per-registration deduplication. The operations runner queues these after cleanup/cutoff cancellation/waiting-list promotion. SMTP transport, rendering, retries and production scheduler remain subsequent slices. See EMAIL_REMINDERS.md.
 
 Local admin increment now covers the shared login, registration/waiting lists with safe edits, gathering editing/cancellation, gathering-day manual promotions and recipe/photo publication. Production auth validation, email/password-reset delivery, R2 provisioning approval and launch operations remain separate gates. See ADMIN.md.
 
 Local meal allocation and automatic waiting-list promotion through Sunday are implemented, with atomic notification intents and a combined privacy/waiting-list watcher. Authenticated contacted-person promotion is implemented locally; email delivery and production scheduling remain subsequent gates. See WAITING_LIST.md.
 
-The two-gathering registration window is enforced server-side with Amsterdam midnight opening dates and visible bilingual date notices. No cron or database migration is needed for opening; the next request evaluates the current time.
+The single-gathering registration window is enforced server-side with Amsterdam midnight opening dates and visible bilingual date notices. No cron or database migration is needed for opening; the next request evaluates the current time.
 
 Local privacy cleanup is implemented and tested, with once-only and minute-watch commands. Production Cron integration, backup restore gating and mailbox/Excel procedures remain launch gates. See PRIVACY_CLEANUP.md.
 

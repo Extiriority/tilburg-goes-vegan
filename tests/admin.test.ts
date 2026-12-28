@@ -431,14 +431,15 @@ it('bases a rescheduled registration window on actual earlier dinners', async ()
       .bind(id, id, id, t, t + 10800000, t - 3 * 86400000)
       .run();
   }
-  expect((await registrationWindow(db, 'third'))!.opensAt).toBe(Date.parse('2026-10-26T23:00:00Z'));
+  expect((await registrationWindow(db, 'second'))!.opensAt).toBe(Date.parse('2026-10-26T23:00:00Z'));
   await saveEvent(
     timed,
     'admin',
     { ...eventInput(), starts: '2026-10-28T19:00', ends: '2026-10-28T22:00' },
     clock,
   );
-  expect((await registrationWindow(db, 'third'))!.opensAt).toBe(Date.parse('2026-10-28T23:00:00Z'));
+  expect((await registrationWindow(db, 'second'))!.opensAt).toBe(Date.parse('2026-10-28T23:00:00Z'));
+  expect((await registrationWindow(db, 'third'))!.opensAt).toBe(Date.parse('2026-11-09T23:00:00Z'));
 });
 
 it('replaces a single recipe photo, rejects stale writes and deletes both variants safely', async () => {

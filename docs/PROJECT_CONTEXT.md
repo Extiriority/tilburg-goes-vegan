@@ -6,7 +6,7 @@ Registration decisions: management links expire at dinner end; offer an undecide
 
 Confirmed venue: V39, Veemarktstraat 39, 5038 CT Tilburg. Confirmed primary organizer/contact email: tilburg@goesvegan.nl. Visual design adopted from the supplied designer handoff; see DESIGN_ADAPTATION.md. Functional requirements override all mockup behavior. Fonts are self-hosted.
 
-Show four upcoming gatherings: first two dates in normal styling, following two dates in muted gray. Default total capacity is 30, including confirmed volunteers. Per-event capacity overrides remain supported. Gray dates are a visual treatment, not a new registration deadline. Until a real venue is configured, show schedule previews with registration coming soon; do not create fabricated venues. Generation preserves existing occurrences including cancellations and organizer edits.
+Show four upcoming gatherings: first date in normal styling, following three dates in muted gray. Default total capacity is 30, including confirmed volunteers. Per-event capacity overrides remain supported. Gray dates indicate signup opens at local midnight after the immediately preceding dinner; the Saturday 16:00 cutoff is unchanged. Until a real venue is configured, show schedule previews with registration coming soon; do not create fabricated venues. Generation preserves existing occurrences including cancellations and organizer edits.
 
 ## Executive summary and scope
 
@@ -59,13 +59,13 @@ An opaque, unguessable management token provides account-free access to the part
 
 ## Deadlines and waiting list
 
-Saturday before each Monday event: undecided reminder at 10:00, then public registration and undecided confirmation cutoff at 16:00, Europe/Amsterdam. Meal allocation is fixed at cutoff. Late cancellations are permitted with a warning; dietary changes after cutoff warn the participant and notify organizers.
+Undecided reminders are sent Friday at 10:00 Europe/Amsterdam. Public registration and undecided confirmation close Saturday at 16:00 before each Monday event. Meal allocation is fixed at cutoff. Late cancellations are permitted with a warning; dietary changes after cutoff warn the participant and notify organizers.
 Waiting list is first-come-first-served. Automatic promotion after a cancellation is permitted through Sunday, but must never exceed the Saturday meal allocation. On Monday, promotions are manual only: organizer contacts the next eligible person, then confirms the promotion by 19:00. No public new registrations after Saturday cutoff even if places open.
 Enforce deadlines in server actions independently of cron; a delayed job must not reopen registration or over-allocate meals.
 
 ## Participant communications
 
-Send registration confirmation, waiting-list placement/promotion, cancellation and management-link emails. Send a Sunday 18:00 local reminder to confirmed participants containing effective venue, event schedule, payment instructions and private management link. Send Saturday 10:00 reminder to undecided participants.
+Send registration confirmation, waiting-list placement/promotion, cancellation and management-link emails. Send a Sunday 18:00 local reminder to confirmed participants containing effective venue, event schedule, payment instructions and private management link. Send Friday 10:00 reminder to undecided participants.
 Notify organizers of new chef/helper-chef signups, volunteer cancellations, late dietary changes and Monday vacancies requiring manual attention. Notify confirmed and waiting-list participants of venue changes. Notify all registered participants when an event is cancelled. Do not notify organizers for every ordinary guest signup.
 Email language follows participant’s stored language. Delivery must be retryable, logged and idempotent; admin can view failures and retry.
 

@@ -1,6 +1,6 @@
 import { localInstant, registrationOpensAt, TIMEZONE } from './schedule.ts';
 // Includes cancelled recurrence records: cancellation must not shift the window.
-export const priorDinnerSql = `SELECT p.ends_at FROM events p WHERE p.starts_at<e.starts_at OR (p.starts_at=e.starts_at AND p.id<e.id) ORDER BY p.starts_at DESC,p.id DESC LIMIT 1 OFFSET 1`;
+export const priorDinnerSql = `SELECT p.ends_at FROM events p WHERE p.starts_at<e.starts_at OR (p.starts_at=e.starts_at AND p.id<e.id) ORDER BY p.starts_at DESC,p.id DESC LIMIT 1`;
 export async function registrationWindow(db: D1Database, eventId: string) {
   const row = await db
     .prepare(`SELECT e.starts_at,(${priorDinnerSql}) AS prior_end FROM events e WHERE e.id=?`)

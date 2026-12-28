@@ -10,7 +10,7 @@ export function reminderTimes(startsAt: number, cutoff: number) {
   const day = Date.parse(`${calendar.format(startsAt)}T00:00:00Z`);
   // Latest Sunday before the dinner's calendar date, converted in its own zone.
   const sunday = day - (new Date(day).getUTCDay() || 7) * DAY;
-  return { undecided: cutoff - 6 * 3_600_000, confirmed: localInstant(sunday, 18) };
+  return { undecided: cutoff - 30 * 3_600_000, confirmed: localInstant(sunday, 18) };
 }
 
 /** Queue durable intents only. No SMTP, rendered bodies or raw management links. */
