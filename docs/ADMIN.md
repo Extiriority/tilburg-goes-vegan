@@ -29,7 +29,7 @@ Setup preserves existing credentials; it does not reset a password. The organize
 - Registration closes at the latest Saturday 16:00 Amsterdam before dinner. For a Saturday evening dinner, that day's 16:00 cutoff applies; an earlier Saturday dinner uses the previous Saturday.
 - Automatic waiting-list promotion stops at midnight on the gathering day, including a gathering moved away from Monday.
 - On the gathering day, the organizer must contact the earliest eligible waiting-list person, tick the contact acknowledgement, then confirm their place before 19:00 Amsterdam. Finished/cancelled gatherings cannot be promoted. Capacity, volunteer role limits and fixed meals still apply.
-- Registration opening follows actual preceding dinners, so a date override updates the relevant later opening dates. The canonical calendar is the fallback when earlier stored occurrences are absent. Current first two signup dates remain available subject to the cutoff.
+- Registration opening follows actual preceding dinners, so a date override updates the relevant later opening dates. The canonical calendar is the fallback when earlier stored occurrences are absent. Current first signup date remains available subject to the cutoff.
 
 ## Security and consistency
 

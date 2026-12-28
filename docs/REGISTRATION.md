@@ -8,7 +8,7 @@ Late absence copy: politely request the €7 per-person contribution after the c
 
 ## Confirmed organizer decisions
 
-- Public signup is limited to the next two gatherings. Later dates open at local midnight following the occurrence two dinners before them. Both the UI and atomic registration/confirmation writes enforce the opening instant; clients cannot submit early by changing the form or request time. Existing records are preserved.
+- Public signup is limited to the next gathering. Later dates open at local midnight following the immediately preceding dinner. Both the UI and atomic registration/confirmation writes enforce the opening instant; clients cannot submit early by changing the form or request time. Existing records are preserved.
 
 - Private management links expire when dinner ends (22:00 Amsterdam for generated events).
 - Offer an optional undecided checkbox. Undecided reserves neither a seat nor a meal.

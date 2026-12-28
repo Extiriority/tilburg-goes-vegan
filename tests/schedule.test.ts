@@ -1,16 +1,16 @@
 import { expect, it } from 'vitest';
 import { upcomingOccurrences, availability, registrationOpensAt } from '../src/lib/server/events/schedule';
 
-it('opens later gatherings at Amsterdam midnight after the dinner two occurrences earlier', () => {
+it('opens later gatherings at Amsterdam midnight after the immediately preceding dinner', () => {
   const events=upcomingOccurrences(Date.parse('2026-10-14T12:00:00Z'));
-  expect(events.map(e=>registrationOpensAt(e.startsAt))).toEqual([0,0,Date.parse('2026-10-26T23:00:00Z'),Date.parse('2026-11-09T23:00:00Z')]);
+  expect(events.map(e=>registrationOpensAt(e.startsAt))).toEqual([0,Date.parse('2026-10-26T23:00:00Z'),Date.parse('2026-11-09T23:00:00Z'),Date.parse('2026-11-23T23:00:00Z')]);
   const opens=registrationOpensAt(events[2].startsAt);
   const event={status:'scheduled',capacity:30,registrationCutoff:events[2].registrationCutoff,registrationOpensAt:opens};
   expect(availability(event,0,opens-1)).toBe('not_open');
   expect(availability(event,0,opens)).toBe('available');
   expect(availability({...event,status:'cancelled'},0,opens)).toBe('cancelled');
-  expect(new Date(registrationOpensAt(Date.parse('2027-04-12T17:00:00Z')))).toEqual(new Date('2027-03-15T23:00:00Z'));
-  expect(new Date(registrationOpensAt(Date.parse('2027-11-08T18:00:00Z')))).toEqual(new Date('2027-10-11T22:00:00Z'));
+  expect(new Date(registrationOpensAt(Date.parse('2027-04-12T17:00:00Z')))).toEqual(new Date('2027-03-29T22:00:00Z'));
+  expect(new Date(registrationOpensAt(Date.parse('2027-11-08T18:00:00Z')))).toEqual(new Date('2027-10-25T22:00:00Z'));
 });
 
 it('shows four occurrences from the agreed anchor and advances after dinner ends', () => {

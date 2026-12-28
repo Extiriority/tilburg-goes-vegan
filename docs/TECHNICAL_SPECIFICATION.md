@@ -46,7 +46,7 @@ Registration layout amendment: initially show name, email, role and date. Use na
 
 Private management deadline amendment: participants can edit details before dinner starts and cancel only before Saturday 16:00. Their private link remains available for viewing until dinner ends. The earlier Saturday confirmation deadline still applies.
 
-Gathering horizon amendment: maintain six upcoming fortnightly occurrences for planning. The homepage and its registration picker receive only the next four, with the existing next-two registration opening rules. Dates beyond the public horizon are labelled admin-only in the organizer picker. Local operations replenish the horizon without replacing edits or cancellations; production scheduling remains pending.
+Gathering horizon amendment: maintain six upcoming fortnightly occurrences for planning. The homepage and its registration picker receive only the next four, with the existing next-one registration opening rules. Dates beyond the public horizon are labelled admin-only in the organizer picker. Local operations replenish the horizon without replacing edits or cancellations; production scheduling remains pending.
 
 Announcements amendment: authenticated organizers can post, edit, hide and delete plain-text announcements at /admin/announcements. The homepage cycles through up to five published announcements, newest first, and omits the section when empty. Visitors can pause and navigate manually; reduced-motion preferences disable autoplay by default. UI labels are bilingual; messages appear as written. Announcements do not send email.
 
@@ -56,7 +56,7 @@ Admin increment: local shared organizer login, editable registration/waiting lis
 
 Meal-allocation decision: freeze the confirmed participant count, including confirmed volunteers, at the Saturday 16:00 cutoff. Undecided and waiting-list participants reserve no meal. Local automatic FIFO promotion through Sunday is implemented within this ceiling; Monday manual actions and production scheduling remain pending. See WAITING_LIST.md.
 
-Registration-window amendment: only the next two gatherings accept new public registrations. Later gray gatherings open at 00:00 Europe/Amsterdam on the day after the occurrence two dinners earlier (23 November opens 27 October; 7 December opens 10 November). This supersedes the earlier statement that gray styling adds no opening restriction. Saturday cutoff, cancellations and role/capacity rules still apply. Existing registrations are preserved; undecided confirmations also respect opening dates.
+Registration-window amendment: only the next gathering accepts new public registrations. Later gray gatherings open at 00:00 Europe/Amsterdam on the day after the immediately preceding dinner (23 November opens 10 November; 7 December opens 24 November). This supersedes the earlier statement that gray styling adds no opening restriction. Saturday cutoff, cancellations and role/capacity rules still apply. Existing registrations are preserved; undecided confirmations also respect opening dates.
 
 Retention amendment: “one/seven days after the gathering” means elapsed +24 hours / +7×24 hours from scheduled dinner end, also for cancelled gatherings. Local cleanup deletes participant rows and linked credentials/email intents rather than retaining potentially linkable histories. See PRIVACY_CLEANUP.md; production scheduling remains pending.
 
@@ -64,7 +64,7 @@ Registration amendment: management links expire when dinner ends; public registr
 
 Design amendment: adopt the designer's visual style while preserving all functional requirements. Confirmed default venue is V39, Veemarktstraat 39, 5038 CT Tilburg; primary contact is tilburg@goesvegan.nl. See DESIGN_ADAPTATION.md for scope and implementation details.
 
-Organizer amendment, 14 October 2026: show four upcoming gatherings: first two dates in normal styling, following two dates in muted gray; default total capacity is 30 people including confirmed volunteers. Per-event overrides remain supported. Gray styling does not change deadlines. Calendar previews remain unavailable for registration until venue setup is complete.
+Organizer amendment, 14 October 2026: show four upcoming gatherings: first date in normal styling, following three dates in muted gray; default total capacity is 30 people including confirmed volunteers. Per-event overrides remain supported. Gray styling does not change deadlines. Calendar previews remain unavailable for registration until venue setup is complete.
 
 This is the editable source of truth for the 20-page technical specification. Any unresolved deployment capability must be verified before production.
 
@@ -119,13 +119,13 @@ An opaque, unguessable management token provides account-free access to the part
 
 ## 09. Deadlines and waiting list
 
-Saturday before each Monday event: undecided reminder at 10:00, then public registration and undecided confirmation cutoff at 16:00, Europe/Amsterdam. Meal allocation is fixed at cutoff. Participant cancellations close at the same cutoff; dietary changes after cutoff warn the participant and notify organizers.
+Undecided reminders are sent Friday at 10:00 Europe/Amsterdam. Public registration and undecided confirmation close Saturday at 16:00 before each Monday event. Meal allocation is fixed at cutoff. Participant cancellations close at the same cutoff; dietary changes after cutoff warn the participant and notify organizers.
 Waiting list is first-come-first-served. Automatic promotion after a cancellation is permitted through Sunday, but must never exceed the Saturday meal allocation. On Monday, promotions are manual only: organizer contacts the next eligible person, then confirms the promotion by 19:00. No public new registrations after Saturday cutoff even if places open.
 Enforce deadlines in server actions independently of cron; a delayed job must not reopen registration or over-allocate meals.
 
 ## 10. Participant communications
 
-Send registration confirmation, waiting-list placement/promotion, cancellation and management-link emails. Send a Sunday 18:00 local reminder to confirmed participants containing effective venue, event schedule, payment instructions and private management link. Send Saturday 10:00 reminder to undecided participants.
+Send registration confirmation, waiting-list placement/promotion, cancellation and management-link emails. Send a Sunday 18:00 local reminder to confirmed participants containing effective venue, event schedule, payment instructions and private management link. Send Friday 10:00 reminder to undecided participants.
 Notify organizers of new chef/helper-chef signups, volunteer cancellations, late dietary changes and Monday vacancies requiring manual attention. Notify confirmed and waiting-list participants of venue changes. Notify all registered participants when an event is cancelled. Do not notify organizers for every ordinary guest signup.
 Email language follows participant’s stored language. Delivery must be retryable, logged and idempotent; admin can view failures and retry.
 

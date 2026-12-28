@@ -252,8 +252,8 @@
 
       <ul class="agenda-grid">
         {#each data.gatherings as gathering, i}
-          <li class="date-card" class:date-future={i >= 2 || gathering.availability === 'not_open'}>
-            {#if i < 2 && gathering.canRegister}
+          <li class="date-card" class:date-future={i >= 1 || gathering.availability === 'not_open'}>
+            {#if i < 1 && gathering.canRegister}
               <a
                 class="agenda-select"
                 href="#join"

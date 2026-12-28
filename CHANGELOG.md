@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-28
+- Open new public signup for one gathering at a time; later dates open at Amsterdam midnight after the immediately preceding dinner. Preserve existing registrations and the four-date public/six-date admin horizon.
+- Shorten the homepage chef invitation in Dutch and English.
+- Move the undecided reminder to Friday 10:00 Europe/Amsterdam; keep the Saturday 16:00 cutoff and Sunday 18:00 confirmed reminder unchanged.
+
 ## 2026-12-22
 - Add a polite €7 contribution request for confirmed paying guests who cannot attend after the cancellation deadline, in the notice, FAQ and future participant emails.
 - Close participant cancellation at Saturday 16:00 with atomic deadline checks, a yellow private-page explanation and bilingual homepage/FAQ/email guidance; preserve organizer handling and dietary edits.

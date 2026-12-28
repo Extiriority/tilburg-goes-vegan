@@ -24,7 +24,7 @@ try {
   await db.prepare(`INSERT INTO events
     (id,occurrence_key,slug,starts_at,ends_at,venue_id,capacity,registration_cutoff,created_at)
     VALUES ('mail-test','mail-test','mail-test',?,?,'tgv-v39',30,?,?)`)
-    .bind(now + 14 * day, now + 14 * day + 10800000, now + 12 * day, now).run();
+    .bind(now + 7 * day, now + 7 * day + 10800000, now + 5 * day, now).run();
   const secret = crypto.randomUUID();
   const { registration } = await register(db, secret, {
     eventId: 'mail-test', fullName: 'Test Guest', email: recipient, role: 'guest',

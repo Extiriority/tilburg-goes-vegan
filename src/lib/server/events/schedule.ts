@@ -38,9 +38,9 @@ export function upcomingOccurrences(now: number, count = UPCOMING_COUNT) {
 export function registrationOpensAt(startsAt: number) {
   const date = Object.fromEntries(parts.formatToParts(startsAt).map(({ type, value }) => [type, value]));
   const day = Date.UTC(+date.year, +date.month - 1, +date.day);
-  // The launch's first two gatherings are open immediately. Later gatherings
-  // open the local day after the occurrence two dinners before them.
-  return day <= FIRST_DATE + 14 * DAY ? 0 : localInstant(day - 27 * DAY, 0);
+  // Only the first launch gathering opens immediately. Later gatherings open
+  // at local midnight after the immediately preceding fortnightly dinner.
+  return day <= FIRST_DATE ? 0 : localInstant(day - 13 * DAY, 0);
 }
 
 export function availability(event: { status: string; registrationCutoff: number; capacity: number; registrationOpensAt?: number }, confirmed: number, now: number) {
